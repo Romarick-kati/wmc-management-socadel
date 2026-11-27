@@ -1,35 +1,8 @@
-# dependencies and build output
-node_modules/
-vendor/
-dist/
-coverage/
-
-# local configuration and secrets (never commit)
-.env
-.env.*
-!.env.example
-backend/.env
-frontend/.env
-
-# runtime data written by the application
-backend/writable/*
-!backend/writable/index.html
-backend/writable/uploads/*
-!backend/writable/uploads/index.html
-backend/writable/logs/
-backend/writable/cache/
-backend/writable/session/
-backend/writable/debugbar/
-*.log
-
-# tooling and editor files
-__pycache__/
-*.pyc
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# packaging artefacts
-*.zip
-*.bundle
+/backend/.env
+/backend/vendor/
+/backend/writable/logs/*
+!/backend/writable/logs/index.html
+/backend/writable/uploads/*
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.env
