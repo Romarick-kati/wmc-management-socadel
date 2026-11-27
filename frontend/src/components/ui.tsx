@@ -1,0 +1,135 @@
+import { type ReactNode } from 'react';
+import { useI18n } from '../i18n';
+
+const TONE: Record<string, string> = {
+  slate: 'bg-slate-100 text-slate-700 ring-slate-200',
+  blue: 'bg-blue-50 text-blue-700 ring-blue-200',
+  green: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  amber: 'bg-amber-50 text-amber-800 ring-amber-200',
+  red: 'bg-red-50 text-red-700 ring-red-200',
+  violet: 'bg-violet-50 text-violet-700 ring-violet-200',
+};
+
+export function Badge({ tone = 'slate', children }: { tone?: keyof typeof TONE; children: ReactNode }) {
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${TONE[tone]}`}>{children}</span>;
+}
+
+const STATUS_TONE: Record<string, keyof typeof TONE> = {
+  New: 'blue', Assigned: 'violet', InProgress: 'amber', Resolved: 'green', Closed: 'slate', OnHold: 'slate',
+  Created: 'blue', Done: 'green', Blocked: 'red', WaitingResource: 'amber', WaitingConsignation: 'amber', WaitingAuthorisation: 'amber',
+  Available: 'green', InIntervention: 'amber', Unavailable: 'red', ToProcess: 'blue', Updated: 'green',
+};
+
+/** kind = dictionary prefix: st (incident) | wo | iv | av | net */
+export function StatusBadge({ kind, value }: { kind: string; value?: string | null }) {
+  const { t } = useI18n();
+  if (!value) return <span className="text-slate-400">—</span>;
+  return <Badge tone={STATUS_TONE[value] ?? 'slate'}>{t(`${kind}.${value}`)}</Badge>;
+}
+
+const PRIO: Record<string, string> = {
+  P0: 'bg-red-600 text-white', P1: 'bg-orange-500 text-white', P2: 'bg-socadel-yellow text-socadel-navy', P3: 'bg-emerald-600 text-white',
+};
+export function PriorityBadge({ value }: { value?: string | null }) {
+  const { t } = useI18n();
+  if (!value) return <span className="text-xs text-slate-400">—</span>;
+  return <span className={`inline-flex whitespace-nowrap rounded px-2 py-0.5 text-xs font-bold ${PRIO[value]}`}>{t(`p.${value}`)}</span>;
+}
+
+export function PageHeader({ icon, title, subtitle, actions }: { icon: string; title: string; subtitle?: string; actions?: ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-socadel-navy text-socadel-yellow"><i className={`fa-solid ${icon}`} /></span>
+        <div>
+          <h1 className="text-xl font-bold text-socadel-navy">{title}</h1>
+          {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+        </div>
+      </div>
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function Card({ title, icon, actions, children, className = '' }: { title?: ReactNode; icon?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`card ${className}`}>
+      {title && (
+        <header className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-socadel-navy">
+            {icon && <i className={`fa-solid ${icon} text-slate-400`} />}{title}
+          </h2>
+          {actions}
+        </header>
+      )}
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
+
+export function Empty({ text }: { text?: string }) {
+  const { t } = useI18n();
+  return <div className="py-8 text-center text-sm text-slate-400"><i className="fa-regular fa-folder-open mb-2 block text-2xl" />{text ?? t('c.empty')}</div>;
+}
+
+export function Spinner() {
+  return <div className="flex justify-center py-10 text-socadel-blue"><i className="fa-solid fa-circle-notch fa-spin text-xl" /></div>;
+}
+
+export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const { t } = useI18n();
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-socadel-navy/50 p-4 sm:p-8" onMouseDown={onClose}>
+      <div className={`card w-full ${wide ? 'max-w-3xl' : 'max-w-xl'} shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
+        <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+          <h2 className="font-bold text-socadel-navy">{title}</h2>
+          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t('a11y.close')}><i className="fa-solid fa-xmark" /></button>
+        </header>
+        <div className="p-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Kpi({ icon, label, value }: { icon: string; label: string; value: number | string }) {
+  return (
+    <div className="card flex items-start justify-between p-5">
+      <div>
+        <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+        <div className="mt-2 text-3xl font-semibold tabular-nums text-socadel-navy">{value}</div>
+      </div>
+      <i className={`fa-solid ${icon} mt-1 text-slate-300`} aria-hidden="true" />
+    </div>
+  );
+}
+
+export function Bars({ rows }: { rows: { label: string; value: number; color?: string }[] }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return (
+    <ul className="space-y-2.5">
+      {rows.map((r) => (
+        <li key={r.label} className="text-sm">
+          <div className="mb-1 flex justify-between"><span className="text-slate-600">{r.label}</span><span className="font-semibold text-slate-800">{r.value}</span></div>
+          <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: r.color ?? '#1C74BC' }} /></div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Notice({ tone = 'amber', icon = 'fa-circle-info', children }: { tone?: 'amber' | 'blue' | 'red'; icon?: string; children: ReactNode }) {
+  const c = { amber: 'border-amber-200 bg-amber-50 text-amber-900', blue: 'border-blue-200 bg-blue-50 text-blue-900', red: 'border-red-200 bg-red-50 text-red-800' }[tone];
+  return <div className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-sm ${c}`}><i className={`fa-solid ${icon} mt-0.5`} /><div>{children}</div></div>;
+}
+
+export function Pager({ page, pages, onChange }: { page: number; pages: number; onChange: (p: number) => void }) {
+  const { t } = useI18n();
+  if (pages <= 1) return null;
+  return (
+    <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-4 py-3 text-sm">
+      <button className="btn-ghost !py-1" disabled={page <= 1} onClick={() => onChange(page - 1)}><i className="fa-solid fa-chevron-left" />{t('c.prev')}</button>
+      <span className="text-slate-500">{t('c.page')} {page} / {pages}</span>
+      <button className="btn-ghost !py-1" disabled={page >= pages} onClick={() => onChange(page + 1)}>{t('c.next')}<i className="fa-solid fa-chevron-right" /></button>
+    </div>
+  );
+}
