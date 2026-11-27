@@ -43,9 +43,9 @@ def step(scope, id_, key, body, expect=201):
 
 step("incidents", inc, "safety", {}, 409)                 # order enforced
 step("incidents", inc, "qualify", {"confirmed_location": "Omnisport", "incident_type": "Réseau BT", "duplicate_checked": True})
-step("incidents", inc, "safety", {"danger_people": "Fil à terre"})
+step("incidents", inc, "safety", {"level": "Level 3 — Moderate", "danger_people": "Fil à terre"})
 step("incidents", inc, "priority", {"priority": "P1"}, 409)  # needs impact
-step("incidents", inc, "impact", {"customers_affected": 120})
+step("incidents", inc, "impact", {"level": "Level 3 — Moderate", "customers_affected": 120, "customers_band": "Modéré"})
 step("incidents", inc, "priority", {"priority": "P9"}, 422)
 step("incidents", inc, "priority", {"priority": "P1"})
 r = call("POST", "/units", T, json={"name": "Exploitation Test " + SFX}); uid = r.json()["unit"]["id"]

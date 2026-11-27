@@ -47,7 +47,9 @@ def reset_rules():
     """Documented defaults: no levels, no checklist, the operator performs every step (no delegation)."""
     a = token("admin")
     h = {"Authorization": f"Bearer {a}"}
-    rules = [("assessment.safety_levels", []), ("assessment.impact_levels", []), ("validation.checklist", []),
+    levels = ["Level 1 — Negligible", "Level 2 — Low", "Level 3 — Moderate", "Level 4 — High", "Level 5 — Critical"]
+    fieldinfo = ["On-site observation", "Customer call", "Field team report", "CCR information", "Other"]
+    rules = [("assessment.safety_levels", levels), ("assessment.impact_levels", levels), ("assessment.field_information", fieldinfo), ("validation.checklist", []),
              ("priority.matrix", {}), ("intervention.transitions", {}),
              ("workflow.step_roles", {k: ["wmc_operator"] for k in STEP_KEYS})]
     for k, v in rules:

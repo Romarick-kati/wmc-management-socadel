@@ -25,8 +25,8 @@ OP_H = {"Authorization": f"Bearer {OP}"}
 # Build an incident with a work order
 inc = call("POST", "/incidents", OP, json={"location": "Test suppression " + SFX, "channel": "phone", "reporter_phone": "6 99 00 11 22"}).json()["incident_id"]
 call("POST", f"/incidents/{inc}/steps/qualify", OP, json={"confirmed_location": "Test " + SFX})
-call("POST", f"/incidents/{inc}/steps/safety", OP, json={"danger_people": "x"})
-call("POST", f"/incidents/{inc}/steps/impact", OP, json={"customers_affected": 3})
+call("POST", f"/incidents/{inc}/steps/safety", OP, json={"level": "Level 3 — Moderate", "danger_people": "x"})
+call("POST", f"/incidents/{inc}/steps/impact", OP, json={"level": "Level 3 — Moderate", "customers_affected": 3, "customers_band": "Faible"})
 call("POST", f"/incidents/{inc}/steps/priority", OP, json={"priority": "P2"})
 u = int(call("POST", "/units", OP, json={"name": "Unité " + SFX}).json()["unit"]["id"])
 call("POST", f"/incidents/{inc}/steps/orient", OP, json={"target_unit_id": u})
@@ -44,7 +44,7 @@ check("reason too short refused", call("DELETE", f"/incidents/{inc}", AD, json={
 r = call("DELETE", f"/incidents/{inc}", AD, json={"reason": "Doublon de test " + SFX}); check("admin archives incident", r.status_code == 200, r.text[:150])
 check("archived incident hidden from list", not any(x["id"] == inc for x in call("GET", "/incidents?per_page=100", OP).json()["incidents"]))
 check("archived incident not openable", call("GET", f"/incidents/{inc}", OP).status_code == 404)
-check("steps refused on archived incident", call("POST", f"/incidents/{inc}/steps/safety", OP, json={"danger_people": "x"}).status_code == 404)
+check("steps refused on archived incident", call("POST", f"/incidents/{inc}/steps/safety", OP, json={"level": "Level 3 — Moderate", "danger_people": "x"}).status_code == 404)
 check("work order of archived incident hidden", call("GET", f"/work-orders/{wo}", OP).status_code == 404)
 check("archive refused twice", call("DELETE", f"/incidents/{inc}", AD, json={"reason": "again ok"}).status_code == 404)
 trash = call("GET", "/trash", AD).json()

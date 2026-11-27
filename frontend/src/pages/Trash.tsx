@@ -11,7 +11,7 @@ interface TrashWo { id: number; wo_number: string; incident_id: number; interven
 
 export default function Trash() {
   const { t, fmtDate } = useI18n();
-  const isAdmin = useAuth().user?.role === 'administrator';
+  const canView = ['administrator', 'wmc_operator'].includes(useAuth().user?.role ?? '');
   const reasonText = (r: string) => (r.startsWith('AUTO:incident:') ? `${t('trash.autoIncident')} ${r.slice('AUTO:incident:'.length)}` : r);
   const [data, setData] = useState<{ incidents: TrashIncident[]; work_orders: TrashWo[] } | null>(null);
   const [msg, setMsg] = useState('');
@@ -31,7 +31,7 @@ export default function Trash() {
     load();
   };
 
-  if (!isAdmin) return <Notice tone="amber" icon="fa-lock">{t('set.adminOnly')}</Notice>;
+  if (!canView) return <Notice tone="amber" icon="fa-lock">{t('set.adminOnly')}</Notice>;
   if (!data) return <Spinner />;
   const empty = data.incidents.length === 0 && data.work_orders.length === 0;
 

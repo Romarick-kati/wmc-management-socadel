@@ -65,7 +65,8 @@ python api_geocoding_test.py
 python api_time_duplicates_test.py
 python api_duplicates_auto_test.py
 python api_edit_place_test.py
-python e2e_ui_flow.py          # browser: the full 26-step flow
+python e2e_ui_smoke.py        # browser: main flow on the current screens (sign-in, registration,
+                               # qualification, work order, photos, archive)
 ```
 
 The tests write data to the database they are pointed at. Use a test database, not production.
@@ -75,7 +76,7 @@ The tests write data to the database they are pointed at. Use a test database, n
 ```
 backend/            API (CodeIgniter 4): controllers, libraries (workflow rules), migrations
 frontend/           web application (React)
-documentation/      test scripts and project documents (process, roles, coverage, field guide)
+documentation/      test scripts, English guides, and fr/ (French project documents)
 ```
 
 ## Important conventions
@@ -87,6 +88,10 @@ documentation/      test scripts and project documents (process, roles, coverage
 - **Translations.** All visible text lives in `frontend/src/i18n/translations.ts` (French and English,
   identical keys). Do not hard-code visible text in components.
 - **Choice lists.** Lists from the process document are in `frontend/src/lib/lists.ts`.
+- **Criticality levels.** The five levels of the safety and impact ratings are *proposed* values, kept in
+  Settings until the client confirms them. A level is required once a list is defined.
+
+See `UPGRADE.md` when moving from an earlier version, and `documentation/README.md` for the guides.
 
 ## Contributing
 

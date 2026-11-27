@@ -81,7 +81,9 @@ export default function IncidentDetail() {
   const [notFound, setNotFound] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [addingUnit, setAddingUnit] = useState(false);
-  const isAdmin = useAuth().user?.role === 'administrator';
+  const role = useAuth().user?.role ?? '';
+  // The operator controls the archive: archives and restores incidents and work orders.
+  const canArchive = ['administrator', 'wmc_operator'].includes(role);
 
   const load = useCallback(() => {
     api.get<Detail>(`/incidents/${id}`).then(setD).catch(() => setNotFound(true));
@@ -121,7 +123,7 @@ export default function IncidentDetail() {
   return (
     <>
       <PageHeader icon="fa-triangle-exclamation" title={inc.incident_number} subtitle={`${t('f.received_at')} : ${fmtDate(inc.received_at)}`}
-        actions={<>{isAdmin && <button className="btn-ghost !text-socadel-red" onClick={() => setArchiving(true)}><i className="fa-solid fa-box-archive" />{t('arch.incident')}</button>}
+        actions={<>{canArchive && <button className="btn-ghost !text-socadel-red" onClick={() => setArchiving(true)}><i className="fa-solid fa-box-archive" />{t('arch.incident')}</button>}
           <a className="btn-ghost" href={`/print/incident/${inc.id}`} target="_blank" rel="noreferrer"><i className="fa-solid fa-file-pdf" />{t('rep.printIncident')}</a>
           <button className="btn-ghost" onClick={() => nav('/incidents')}><i className="fa-solid fa-arrow-left" />{t('c.back')}</button></>} />
 

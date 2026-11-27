@@ -62,7 +62,9 @@ export default function WorkOrderDetail() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [bad, setBad] = useState(false);
   const [archiving, setArchiving] = useState(false);
-  const isAdmin = useAuth().user?.role === 'administrator';
+  const role = useAuth().user?.role ?? '';
+  // The operator controls the archive: archives and restores incidents and work orders.
+  const canArchive = ['administrator', 'wmc_operator'].includes(role);
 
   const load = useCallback(() => { api.get<Detail>(`/work-orders/${id}`).then(setD).catch(() => setBad(true)); }, [id]);
   useEffect(load, [load]);
@@ -99,7 +101,7 @@ export default function WorkOrderDetail() {
   return (
     <>
       <PageHeader icon="fa-file-lines" title={wo.wo_number} subtitle={wo.intervention_type}
-        actions={<>{isAdmin && <button className="btn-ghost !text-socadel-red" onClick={() => setArchiving(true)}><i className="fa-solid fa-box-archive" />{t('arch.workOrder')}</button>}
+        actions={<>{canArchive && <button className="btn-ghost !text-socadel-red" onClick={() => setArchiving(true)}><i className="fa-solid fa-box-archive" />{t('arch.workOrder')}</button>}
           <a className="btn-ghost" href={`/print/work-order/${wo.id}`} target="_blank" rel="noreferrer"><i className="fa-solid fa-file-pdf" />{t('rep.printWo')}</a>
           <button className="btn-ghost" onClick={() => nav(-1)}><i className="fa-solid fa-arrow-left" />{t('c.back')}</button></>} />
 
