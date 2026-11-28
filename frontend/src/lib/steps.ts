@@ -51,7 +51,7 @@ export const STEPS: Record<string, StepDef> = {
   orient: { key: 'orient', no: '5', scope: 'incident', requires: ['priority'], phase: 3, fields: [
     { name: 'target_unit_id', type: 'select', req: true }, { name: 'notification_means', type: 'select', options: opt('nm', ['message', 'phone', 'radio']) }, T('notes'),
   ] },
-  preparation: { key: 'preparation', no: '7', scope: 'work_order', requires: [], phase: 3, fields: [
+  preparation: { key: 'preparation', no: '7', scope: 'work_order', requires: [], phase: 3, fields: [ { name: 'competency', type: 'text' }, { name: 'materials_status', type: 'text' },
     B('competencies_checked'), B('materials_prepared'), B('resources_validated'), T('safety_instructions'), T('coordination_notes'),
   ] },
   planning: { key: 'planning', no: '8', scope: 'work_order', requires: ['preparation'], phase: 3, fields: [
@@ -81,7 +81,7 @@ export const STEPS: Record<string, StepDef> = {
     T('reason'), T('responsible', { type: 'text' }), T('expected_action'), T('delay', { type: 'text' }), T('escalation'),
   ] },
   blockage_resolved: { key: 'blockage_resolved', no: '15', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [T('resolution_notes')] },
-  execution: { key: 'execution', no: '16', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [
+  execution: { key: 'execution', no: '16', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [ { name: 'authorisation_status', type: 'text' },
     T('work_done', { req: true }), T('tests_checks'), { name: 'restoration', type: 'select', options: opt('rs', ['none', 'partial', 'complete']) },
   ] },
   t1: { key: 't1', no: '17', scope: 'work_order', requires: ['execution'], phase: 4, fields: [
@@ -102,7 +102,7 @@ export const STEPS: Record<string, StepDef> = {
   closure: { key: 'closure', no: '24', scope: 'incident', requires: ['wmc_validation'], phase: 5, fields: [
     B('supervisor_validation'), T('customer_satisfaction'), B('archiving_done'), T('notes'),
   ] },
-  rex: { key: 'rex', no: '26', scope: 'incident', requires: ['closure'], phase: 5, fields: [
+  rex: { key: 'rex', no: '26', scope: 'incident', requires: ['closure'], phase: 5, fields: [ { name: 'rex_status', type: 'text' },
     T('causes_analysis'), T('corrective_actions'), T('lessons_learned'), T('good_practices'),
   ] },
 };

@@ -79,7 +79,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(1200); pg.click('button:has-text("Traitement")'); pg.wait_for_timeout(600)
     pg.click('aside button:has-text("Ordres de travail")'); pg.wait_for_timeout(700)
     wo_form = pg.locator("section form").filter(has=pg.locator("textarea")).first
-    wo_form.locator("input").first.fill("Curative")
+    wo_form.locator("select").first.select_option("Repair")
     wo_form.locator("textarea").first.fill("Replace pole " + SFX)
     wo_form.locator("button.btn-primary").first.click(); pg.wait_for_timeout(1500)
     _, d = events(op, inc_id)

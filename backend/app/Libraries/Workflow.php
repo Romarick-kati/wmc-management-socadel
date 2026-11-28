@@ -91,6 +91,9 @@ class Workflow
             ]],
             // ---- Phase 3 : prepare and coordinate (work order scope)
             'preparation' => ['no' => '7', 'scope' => 'work_order', 'requires' => [], 'fields' => [
+                'competency' => ['t' => 'text'],
+                'materials_status' => ['t' => 'text'],
+
                 'competencies_checked' => ['t' => 'bool'],
                 'materials_prepared'   => ['t' => 'bool'],
                 'resources_validated'  => ['t' => 'bool'],
@@ -159,6 +162,8 @@ class Workflow
                 'resolution_notes' => ['t' => 'text'],
             ]],
             'execution' => ['no' => '16', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [
+                'authorisation_status' => ['t' => 'text'],
+
                 'work_done'    => ['t' => 'text', 'req' => true],
                 'tests_checks' => ['t' => 'text'],
                 'restoration'  => ['t' => 'enum', 'in' => ['none', 'partial', 'complete']],
@@ -199,6 +204,8 @@ class Workflow
                 'notes'                 => ['t' => 'text'],
             ]],
             'rex' => ['no' => '26', 'scope' => 'incident', 'requires' => ['closure'], 'fields' => [
+                'rex_status' => ['t' => 'text'],
+
                 'causes_analysis'    => ['t' => 'text'],
                 'corrective_actions' => ['t' => 'text'],
                 'lessons_learned'    => ['t' => 'text'],

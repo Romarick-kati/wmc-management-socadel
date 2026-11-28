@@ -3,6 +3,11 @@
  * the operator can pick a value or type another one. Keys are "step.field".
  */
 export const LISTS: Record<string, string[]> = {
+  'wo.intervention_type': ['Inspection', 'Diagnosis', 'Repair', 'Replacement', 'Preventive Maintenance', 'Corrective Maintenance', 'Network Restoration', 'Emergency Intervention', 'Other'],
+  'preparation.competency': ['Electrical Technician', 'Network Technician', 'Cable Technician', 'Transformer Technician', 'Civil Works Technician', 'Specialist Team', 'Other'],
+  'preparation.materials_status': ['Not Started', 'In Preparation', 'Ready', 'Incomplete', 'Not Required'],
+  'execution.authorisation_status': ['Pending', 'Approved', 'Rejected', 'Not Required'],
+  'rex.rex_status': ['Not Required', 'Required', 'Pending', 'In Progress', 'Completed'],
   'qualify.incident_type': ['Electrical Network Fault', 'Power Outage', 'Equipment Failure', 'Cable Fault', 'Transformer Fault', 'Pole or Structure Damage', 'Electrical Hazard', 'Voltage Problem', 'Fire or Smoke', 'Other'],
   'qualify.symptoms': ['No Power', 'Partial Power Loss', 'Low Voltage', 'High Voltage', 'Intermittent Supply', 'Abnormal Noise', 'Smoke or Burning Smell', 'Visible Equipment Damage', 'Sparks', 'Other'],
   'qualify.identified_asset': ['Transformer', 'Power Line', 'Cable', 'Pole', 'Switch', 'Circuit Breaker', 'Substation', 'Meter', 'Other Equipment', 'Equipment Not Identified'],

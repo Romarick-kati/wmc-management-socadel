@@ -916,6 +916,10 @@ export const fr = {
   "arch.continue": "Reprendre l’incident",
   "arch.deleteForever": "Supprimer définitivement",
   "arch.confirmDelete": "Supprimer définitivement cet incident et ses ordres de travail ? Cette action est irréversible.",
+  "f.competency": "Compétence de l’équipe",
+  "f.materials_status": "Statut de préparation du matériel",
+  "f.authorisation_status": "Statut de l’autorisation d’intervention",
+  "f.rex_status": "Statut du retour d’expérience",
 } as const;
 
 export const en = {
@@ -1835,6 +1839,10 @@ export const en = {
   "arch.continue": "Resume the incident",
   "arch.deleteForever": "Delete permanently",
   "arch.confirmDelete": "Delete this incident and its work orders permanently? This cannot be undone.",
+  "f.competency": "Team competency",
+  "f.materials_status": "Material preparation status",
+  "f.authorisation_status": "Intervention authorisation status",
+  "f.rex_status": "REX status",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
