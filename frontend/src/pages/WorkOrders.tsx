@@ -44,7 +44,8 @@ export default function WorkOrders() {
 
   return (
     <>
-      <PageHeader icon="fa-file-lines" title={t('wo.title')} subtitle={t('wo.hint')} />
+      <PageHeader icon="fa-file-lines" title={t('wo.title')} subtitle={t('wo.hint')}
+        actions={<Link to="/work-orders/new" className="btn-primary"><i className="fa-solid fa-plus" />{t('wo.new')}</Link>} />
       <Card className="!p-0">
         <div className="flex flex-wrap gap-3 border-b border-slate-100 p-4">
           <input className="input max-w-xs" placeholder={t('c.search')} value={q} onChange={(e) => setQ(e.target.value)} />

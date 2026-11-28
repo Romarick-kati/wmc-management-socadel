@@ -920,6 +920,19 @@ export const fr = {
   "f.materials_status": "Statut de préparation du matériel",
   "f.authorisation_status": "Statut de l’autorisation d’intervention",
   "f.rex_status": "Statut du retour d’expérience",
+  "wo.newTitle": "Nouvel ordre de travail",
+  "wo.newSubtitle": "Choisissez l’incident ouvert, décrivez le travail, puis continuez le traitement de l’incident.",
+  "wo.new": "Nouvel ordre de travail",
+  "wo.step1": "Choisir l’incident",
+  "wo.step2": "Décrire le travail",
+  "wo.step3": "Continuer le traitement",
+  "wo.chooseIncident": "Incidents ouverts prêts pour un ordre de travail",
+  "wo.searchIncident": "Rechercher par numéro, quartier ou lieu",
+  "wo.noEligible": "Aucun incident prêt : un incident doit d’abord être orienté vers une exploitation.",
+  "wo.existingCount": "ordre(s) existant(s)",
+  "wo.describeWork": "Décrire le travail",
+  "wo.pickFirst": "Sélectionnez un incident à gauche pour créer son ordre de travail.",
+  "wo.forIncident": "Incident concerné",
 } as const;
 
 export const en = {
@@ -1843,6 +1856,19 @@ export const en = {
   "f.materials_status": "Material preparation status",
   "f.authorisation_status": "Intervention authorisation status",
   "f.rex_status": "REX status",
+  "wo.newTitle": "New work order",
+  "wo.newSubtitle": "Choose the open incident, describe the work, then continue processing the incident.",
+  "wo.new": "New work order",
+  "wo.step1": "Choose the incident",
+  "wo.step2": "Describe the work",
+  "wo.step3": "Continue processing",
+  "wo.chooseIncident": "Open incidents ready for a work order",
+  "wo.searchIncident": "Search by number, district or place",
+  "wo.noEligible": "No incident ready: an incident must first be oriented to an exploitation unit.",
+  "wo.existingCount": "existing work order(s)",
+  "wo.describeWork": "Describe the work",
+  "wo.pickFirst": "Select an incident on the left to create its work order.",
+  "wo.forIncident": "Incident concerned",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

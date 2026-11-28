@@ -137,10 +137,10 @@ class AdminController extends ApiController
         ]);
     }
 
-    /** Permanent deletion of an archived incident (administrator only). Removes its journal, files and work orders. */
+    /** Permanent deletion of an archived incident (operator and administrator). Removes its journal, files and work orders. */
     public function deleteArchivedIncident($id = null)
     {
-        if ($deny = Guard::roles(['administrator'])) { return $deny; }
+        if ($deny = Guard::roles(['administrator', 'wmc_operator'])) { return $deny; }
         $db  = db_connect();
         $row = $db->table('incidents')->where('id', (int) $id)->where('deleted_at IS NOT NULL', null, false)->get()->getRowArray();
         if (! $row) { return $this->fail('Only an archived incident can be deleted permanently.', 409); }

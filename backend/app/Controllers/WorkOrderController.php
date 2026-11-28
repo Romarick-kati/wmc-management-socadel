@@ -114,4 +114,22 @@ class WorkOrderController extends ApiController
 
         return $this->ok(['message' => 'Work order created.', 'work_order' => $model->find($id)], 201);
     }
+
+    /**
+     * Open incidents that are ready for a work order (oriented to an exploitation unit, not closed or archived),
+     * so that the user can choose one. The incident keeps its own number; nothing is typed.
+     */
+    public function eligible()
+    {
+        if ($deny = Access::deny('work_orders')) { return $deny; }
+        $rows = db_connect()->table('incidents i')
+            ->select("i.id, i.incident_number, i.location, i.town, i.quarter, i.priority, i.status, i.received_at, i.target_unit_id,
+                      (SELECT COUNT(*) FROM work_orders w WHERE w.incident_id = i.id AND w.deleted_at IS NULL) AS work_orders_count", false)
+            ->where('i.deleted_at IS NULL', null, false)
+            ->where('i.status <>', 'Closed')
+            ->where('i.target_unit_id IS NOT NULL', null, false)
+            ->orderBy('i.received_at', 'DESC')->limit(200)->get()->getResultArray();
+
+        return $this->ok(['data' => array_map(fn ($r) => array_merge($r, ['id' => (int) $r['id'], 'work_orders_count' => (int) $r['work_orders_count']]), $rows)]);
+    }
 }

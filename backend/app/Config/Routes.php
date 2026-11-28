@@ -75,6 +75,7 @@ $routes->group('api', static function (RouteCollection $routes) {
         // Steps 6-21 (work order scope)
         $routes->get('work-orders', 'WorkOrderController::index');
         $routes->post('work-orders', 'WorkOrderController::create');
+        $routes->get('work-orders/eligible', 'WorkOrderController::eligible');
         $routes->get('work-orders/(:num)', 'WorkOrderController::show/$1');
         $routes->post('work-orders/(:num)/steps/(:segment)', 'WorkflowController::workOrderStep/$1/$2');
 

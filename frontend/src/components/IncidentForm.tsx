@@ -20,10 +20,13 @@ export function Help({ k }: { k: string }) {
 }
 
 /** Titled group of fields. Defined at module level so the typing focus is never lost. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, icon, children }: { title: string; icon?: string; children: React.ReactNode }) {
   return (
-    <fieldset className="space-y-4 rounded-lg border border-slate-200 p-4">
-      <legend className="px-2 text-xs font-bold uppercase tracking-wide text-socadel-navy">{title}</legend>
+    <fieldset className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <legend className="flex items-center gap-2 px-2 text-xs font-bold uppercase tracking-wide text-socadel-navy">
+        {icon && <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-50 text-socadel-blue"><i className={`fa-solid ${icon}`} /></span>}
+        {title}
+      </legend>
       {children}
     </fieldset>
   );
@@ -91,7 +94,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
     <form onSubmit={submit} className="space-y-5">
       {camera && <CameraCapture onClose={() => setCamera(false)} onCapture={(f) => setFiles((x) => [...x, f])} />}
 
-      <Section title={t('rec.sectionWhen')}>
+      <Section title={t('rec.sectionWhen')} icon="fa-clock">
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="label">{t('f.received_at')}</label><input type="datetime-local" className="input" value={v.received_at} onChange={(e) => set('received_at', e.target.value)} />{invalid('received_at')}</div>
           <div><label className="label">{t('f.occurred_at')}</label><input type="datetime-local" className="input" value={v.occurred_at} onChange={(e) => set('occurred_at', e.target.value)} /></div>
@@ -100,7 +103,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
         </div>
       </Section>
 
-      <Section title={t('rec.sectionWho')}>
+      <Section title={t('rec.sectionWho')} icon="fa-user">
         <div className="grid gap-4 sm:grid-cols-3">
           <div><label className="label">{t('f.source')}</label>
             <select className="input" value={v.source} onChange={(e) => set('source', e.target.value)}><option value="">{t('c.select')}</option>{sourceOptions.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}</select></div>
@@ -111,7 +114,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
         </div>
       </Section>
 
-      <Section title={t('rec.sectionWhere')}>
+      <Section title={t('rec.sectionWhere')} icon="fa-location-dot">
         <div className="grid gap-4 sm:grid-cols-3">
           <div><label className="label">{t('f.town')}</label>
             <select className="input" value={v.town} onChange={(e) => set('town', e.target.value)}>{TOWNS.map((tw) => <option key={tw} value={tw}>{t(`town.${tw === 'Yaoundé' ? 'yaounde' : tw === 'Limbé' ? 'limbe' : tw === 'other' ? 'other' : tw.toLowerCase()}`)}</option>)}</select></div>
@@ -120,7 +123,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
         </div>
       </Section>
 
-      <Section title={t('rec.sectionWhat')}>
+      <Section title={t('rec.sectionWhat')} icon="fa-circle-exclamation">
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="label">{t('f.related_equipment')}</label><input className="input" placeholder={t('ex.related_equipment')} value={v.related_equipment} onChange={(e) => set('related_equipment', e.target.value)} /></div>
           <div><label className="label">{t('f.description')}</label><textarea rows={3} className="input" placeholder={t('ex.description')} value={v.description} onChange={(e) => set('description', e.target.value)} /></div>
@@ -128,7 +131,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
       </Section>
 
       {!incident && (
-        <Section title={t('rec.attachments')}>
+        <Section title={t('rec.attachments')} icon="fa-paperclip">
           <div className="flex flex-wrap items-center gap-3">
             <select className="input max-w-[12rem]" value={fileCategory} onChange={(e) => setFileCategory(e.target.value as typeof fileCategory)}>
               <option value="incident_photo">{t('att.incident_photo')}</option>

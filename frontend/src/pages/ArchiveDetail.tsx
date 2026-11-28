@@ -21,7 +21,8 @@ export default function ArchiveDetail() {
   const { t, fmtDate } = useI18n();
   const nav = useNavigate();
   const role = useAuth().user?.role ?? '';
-  const isAdmin = role === 'administrator';
+  // Permanent deletion: the operator and the administrator.
+  const canDelete = ['administrator', 'wmc_operator'].includes(role);
   const [data, setData] = useState<Detail | null>(null);
   const [other, setOther] = useState<Full | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -109,7 +110,7 @@ export default function ArchiveDetail() {
         <p className="mb-4 text-sm text-slate-600">{t('arch.decisionHint')}</p>
         <div className="flex flex-wrap gap-3">
           <button className="btn-primary" onClick={restore}><i className="fa-solid fa-rotate-left" />{t('arch.continue')}</button>
-          {isAdmin && <button className="btn-ghost !text-socadel-red" onClick={deleteForever}><i className="fa-solid fa-trash" />{t('arch.deleteForever')}</button>}
+          {canDelete && <button className="btn-ghost !text-socadel-red" onClick={deleteForever}><i className="fa-solid fa-trash" />{t('arch.deleteForever')}</button>}
         </div>
       </Card>
     </>
