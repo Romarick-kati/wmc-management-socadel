@@ -35,6 +35,8 @@ $routes->group('api', static function (RouteCollection $routes) {
         $routes->delete('field-teams/(:num)', 'TrashController::deleteTeam/$1');
         $routes->delete('attachments/(:num)', 'TrashController::deleteAttachment/$1');
         $routes->get('trash', 'AdminController::trash');
+        $routes->get('trash/incidents/(:num)', 'AdminController::archivedIncident/$1');
+        $routes->delete('trash/incidents/(:num)/permanent', 'AdminController::deleteArchivedIncident/$1');
         $routes->post('trash/incidents/(:num)/restore', 'AdminController::restoreIncident/$1');
         $routes->post('trash/work-orders/(:num)/restore', 'AdminController::restoreWorkOrder/$1');
 

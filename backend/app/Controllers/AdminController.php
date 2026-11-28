@@ -115,4 +115,58 @@ class AdminController extends ApiController
 
         return array_values(array_diff($cols, self::HIDDEN[$table] ?? []));
     }
+
+    /** Archive detail with the incidents it duplicates (and the one it duplicates), for comparison. */
+    public function archivedIncident($id = null)
+    {
+        if ($deny = Guard::roles(['administrator', 'wmc_operator'])) { return $deny; }
+        $db = db_connect();
+        $cols = 'i.id, i.incident_number, i.status, i.priority, i.channel, i.source, i.received_at, i.occurred_at, i.created_at, i.town, i.quarter, i.location, i.reporter_information, i.reporter_phone, i.description, i.related_equipment, i.latitude, i.longitude, i.duplicate_of_id, i.deleted_at, i.deleted_reason, u.full_name AS deleted_by_name';
+        $row = $db->table('incidents i')->select($cols)->join('users u', 'u.id = i.deleted_by', 'left')
+            ->where('i.id', (int) $id)->where('i.deleted_at IS NOT NULL', null, false)->get()->getRowArray();
+        if (! $row) { return $this->fail('Archived incident not found.', 404); }
+        $brief = 'id, incident_number, status, town, quarter, location, received_at, latitude, longitude, deleted_at';
+        $original = $row['duplicate_of_id'] ? $db->table('incidents')->select($brief)->where('id', (int) $row['duplicate_of_id'])->get()->getRowArray() : null;
+        $dups = $db->table('incidents')->select($brief)->where('duplicate_of_id', (int) $id)->where('id <>', (int) $id)->get()->getResultArray();
+        $cast = fn ($r) => $r ? array_merge($r, ['id' => (int) $r['id']]) : null;
+
+        return $this->ok([
+            'incident'      => array_merge($row, ['id' => (int) $row['id']]),
+            'duplicate_of'  => $cast($original),
+            'duplicates'    => array_map($cast, $dups),
+        ]);
+    }
+
+    /** Permanent deletion of an archived incident (administrator only). Removes its journal, files and work orders. */
+    public function deleteArchivedIncident($id = null)
+    {
+        if ($deny = Guard::roles(['administrator'])) { return $deny; }
+        $db  = db_connect();
+        $row = $db->table('incidents')->where('id', (int) $id)->where('deleted_at IS NOT NULL', null, false)->get()->getRowArray();
+        if (! $row) { return $this->fail('Only an archived incident can be deleted permanently.', 409); }
+        $files = $db->table('attachments')->select('stored_name')->where('incident_id', (int) $id)->get()->getResultArray();
+        $wos   = array_column($db->table('work_orders')->select('id')->where('incident_id', (int) $id)->get()->getResultArray(), 'id');
+        $db->transStart();
+        $db->table('incidents')->where('duplicate_of_id', (int) $id)->update(['duplicate_of_id' => null]);
+        if ($wos) {
+            $db->table('workflow_events')->whereIn('work_order_id', $wos)->delete();
+            $db->table('attachments')->whereIn('work_order_id', $wos)->delete();
+            $db->table('network_tasks')->whereIn('work_order_id', $wos)->delete();
+            $db->table('work_orders')->whereIn('id', $wos)->delete();
+        }
+        $db->table('attachments')->where('incident_id', (int) $id)->delete();
+        $db->table('workflow_events')->where('incident_id', (int) $id)->delete();
+        if (in_array('incident_id', $db->getFieldNames('notifications'), true)) {
+            $db->table('notifications')->where('incident_id', (int) $id)->delete();
+        }
+        $db->table('incidents')->where('id', (int) $id)->delete();
+        $db->transComplete();
+        if (! $db->transStatus()) { return $this->fail('Could not delete the incident.', 500); }
+        foreach ($files as $f) {
+            $path = WRITEPATH . 'uploads/attachments/' . $f['stored_name'];
+            if (is_file($path)) { @unlink($path); }
+        }
+
+        return $this->ok(['message' => 'Incident deleted permanently.']);
+    }
 }

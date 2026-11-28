@@ -58,7 +58,7 @@ export default function Trash() {
                     <td className="td text-xs">{r.deleted_by_name ?? '—'}</td>
                     <td className="td max-w-xs text-xs text-slate-600">{reasonText(r.deleted_reason)}</td>
                     <td className="td whitespace-nowrap text-right">
-                      <Link to={`/incidents/${r.id}`} className="btn-ghost !py-1 mr-1" title={t('c.view')}><i className="fa-solid fa-eye" /></Link>
+                      <Link to={`/archives/${r.id}`} className="btn-ghost !py-1 mr-1" title={t('c.view')}><i className="fa-solid fa-eye" /></Link>
                       <button className="btn-primary !py-1" onClick={() => restore('incidents', r.id)}><i className="fa-solid fa-rotate-left" />{t('trash.restore')}</button>
                     </td>
                   </tr>

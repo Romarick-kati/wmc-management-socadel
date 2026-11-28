@@ -904,6 +904,18 @@ export const fr = {
   "cam.take": "Prendre la photo",
   "cam.unavailable": "Caméra indisponible sur ce poste. Choisissez une photo dans la galerie.",
   "arch.note": "L’incident et ses ordres de travail sortent des listes et restent aux archives avec leur journal. L’opérateur ou l’administrateur peut les restaurer.",
+  "arch.notFound": "Archive introuvable.",
+  "arch.archivedOn": "Archivé le",
+  "arch.isDuplicateOf": "Doublon de l’incident",
+  "arch.duplicatesOfThis": "Incidents signalés comme doublons de celui-ci",
+  "arch.compare": "Comparaison",
+  "arch.field": "Champ",
+  "arch.noCounterpart": "Aucun incident lié à comparer.",
+  "arch.decision": "Décision",
+  "arch.decisionHint": "Vérifiez la comparaison. Vous pouvez reprendre cet incident (il revient dans les listes) ou le supprimer définitivement.",
+  "arch.continue": "Reprendre l’incident",
+  "arch.deleteForever": "Supprimer définitivement",
+  "arch.confirmDelete": "Supprimer définitivement cet incident et ses ordres de travail ? Cette action est irréversible.",
 } as const;
 
 export const en = {
@@ -1811,6 +1823,18 @@ export const en = {
   "cam.take": "Take photo",
   "cam.unavailable": "Camera unavailable on this device. Choose a photo from the gallery.",
   "arch.note": "The incident and its work orders leave the lists and stay in the archive with their journal. The operator or an administrator can restore them.",
+  "arch.notFound": "Archive not found.",
+  "arch.archivedOn": "Archived on",
+  "arch.isDuplicateOf": "Duplicate of incident",
+  "arch.duplicatesOfThis": "Incidents reported as duplicates of this one",
+  "arch.compare": "Comparison",
+  "arch.field": "Field",
+  "arch.noCounterpart": "No linked incident to compare with.",
+  "arch.decision": "Decision",
+  "arch.decisionHint": "Check the comparison. You can resume this incident (it returns to the lists) or delete it permanently.",
+  "arch.continue": "Resume the incident",
+  "arch.deleteForever": "Delete permanently",
+  "arch.confirmDelete": "Delete this incident and its work orders permanently? This cannot be undone.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
