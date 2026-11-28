@@ -12,6 +12,7 @@ import WorkOrderForm from '../components/WorkOrderForm';
 import Timeline from '../components/Timeline';
 import Attachments from '../components/Attachments';
 import PointsMap from '../components/PointsMap';
+import RegistrationSummary from '../components/RegistrationSummary';
 import { parsePoints } from '../lib/geo';
 import ArchiveDialog from '../components/ArchiveDialog';
 
@@ -127,24 +128,7 @@ export default function IncidentDetail() {
           <a className="btn-ghost" href={`/print/incident/${inc.id}`} target="_blank" rel="noreferrer"><i className="fa-solid fa-file-pdf" />{t('rep.printIncident')}</a>
           <button className="btn-ghost" onClick={() => nav('/incidents')}><i className="fa-solid fa-arrow-left" />{t('c.back')}</button></>} />
 
-      {(
-        <section className="card mb-4 border-emerald-200 p-5">
-          <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-emerald-800"><i className="fa-solid fa-circle-check" />{t('reg.title')}</h2>
-          <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('auto.number')}</dt><dd className="font-semibold text-socadel-navy">{inc.incident_number}</dd></div>
-            <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('auto.received')}</dt><dd>{fmtDate(inc.received_at)}</dd></div>
-            <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('auto.recorded')}</dt><dd>{fmtDate(inc.created_at)}</dd></div>
-            <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('auto.occurred')}</dt><dd>{fmtDate(inc.occurred_at)}</dd></div>
-            <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('auto.status')}</dt><dd><StatusBadge kind="st" value={inc.status} /></dd></div>
-            <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('auto.step')}</dt><dd>{t('s.reception')}</dd></div>
-            <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('auto.by')}</dt><dd>{inc.created_by_name ?? '—'}</dd></div>
-          </dl>
-          <div className="mt-5 border-t border-slate-100 pt-4">
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{t('reg.attachments')}</div>
-            <Attachments listPath={`/incidents/${inc.id}/attachments`} uploadPath={`/incidents/${inc.id}/attachments`} categories={['incident_photo', 'document']} onChanged={load} />
-          </div>
-        </section>
-      )}
+      <RegistrationSummary inc={inc} onChanged={load} />
       <div className="card mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
         <div><span className="label !mb-0.5">{t('f.status')}</span><StatusBadge kind="st" value={inc.status} /></div>
         <div><span className="label !mb-0.5">{t('f.priority')}</span><PriorityBadge value={inc.priority} /></div>
