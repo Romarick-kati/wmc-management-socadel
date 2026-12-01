@@ -38,7 +38,7 @@ export default function Dashboard() {
       <PageHeader icon="fa-gauge-high" title={t('dash.title')}
         actions={canRegister ? <button className="btn-accent" onClick={() => nav('/incidents?new=1')}><i className="fa-solid fa-plus" />{t('dash.newIncident')}</button> : undefined} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="motion-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon="fa-triangle-exclamation" label={t('dash.open')} value={open} tone="blue" />
         <Kpi icon="fa-bell" label={t('dash.new')} value={I.by_status.New ?? 0} tone="green" />
         <Kpi icon="fa-screwdriver-wrench" label={t('dash.inProgress')} value={I.by_status.InProgress ?? 0} tone="amber" />
@@ -46,7 +46,7 @@ export default function Dashboard() {
       </div>
 
       <Card title={t('dash.phases')} icon="fa-route" className="mt-5">
-        <div className="grid divide-y divide-slate-100 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+        <div className="motion-stagger grid divide-y divide-slate-100 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
           {PHASES.map((p) => (
             <Link key={p.n} to={p.to} className="group flex flex-col gap-1 px-4 py-3 first:pl-0 last:pr-0 hover:bg-slate-50">
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t(`ph.${p.n}`)}</span>
@@ -57,7 +57,7 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
+      <div className="motion-stagger mt-5 grid gap-5 xl:grid-cols-3">
         <Card title={t('dash.recent')} icon="fa-clock-rotate-left" className="xl:col-span-2 [&>div]:!p-0"
           actions={<Link to="/incidents" className="text-xs font-semibold text-socadel-blue hover:underline">{t('c.view')} →</Link>}>
           <IncidentTable rows={s.recent} compact />

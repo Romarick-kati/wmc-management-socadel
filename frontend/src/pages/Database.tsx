@@ -84,7 +84,7 @@ export default function Database() {
                       </th>
                     ))}
                   </tr></thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 motion-rows">
                     {rows.rows.map((r, i) => (
                       <tr key={i} className="hover:bg-slate-50">
                         {rows.columns.map((c) => {

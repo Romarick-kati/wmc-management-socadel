@@ -33,7 +33,7 @@ export default function Network() {
             <thead className="border-b border-slate-100 bg-slate-50/60"><tr>
               <th className="th">{t('net.taskNo')}</th><th className="th">{t('wo.incident')}</th><th className="th">{t('f.wo_number')}</th><th className="th">{t('f.status')}</th><th className="th">{t('f.systems_updated')}</th><th className="th">{t('f.received_at')}</th><th className="th" />
             </tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 motion-rows">
               {rows.map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50/70">
                   <td className="td font-semibold text-socadel-navy">{r.task_number}</td>

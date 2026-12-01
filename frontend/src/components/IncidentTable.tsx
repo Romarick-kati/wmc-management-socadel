@@ -15,7 +15,7 @@ export default function IncidentTable({ rows, compact = false }: { rows: Inciden
             <th className="th">{t('f.priority')}</th><th className="th">{t('f.status')}</th>{!compact && <th className="th">{t('inc.nextStep')}</th>}<th className="th">{t('f.received_at')}</th><th className="th" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-slate-100 motion-rows">
           {rows.map((r) => (
             <tr key={r.id} className="hover:bg-slate-50/70">
               <td className="td whitespace-nowrap font-semibold text-socadel-navy"><Link to={`/incidents/${r.id}`} className="hover:underline">{r.incident_number}</Link></td>

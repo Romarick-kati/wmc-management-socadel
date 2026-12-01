@@ -88,7 +88,7 @@ export default function ArchiveDetail() {
                   <th className="px-4 py-2">{counterpart.incident_number}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 motion-rows">
                 {FIELDS.map((k) => {
                   const a = show(inc[k], k as string);
                   const b = other ? show(other[k], k as string) : '…';

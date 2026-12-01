@@ -44,7 +44,7 @@ export default function Teams() {
             <thead className="border-b border-slate-100 bg-slate-50/60"><tr>
               <th className="th">{t('f.name')}</th><th className="th">{t('f.base')}</th><th className="th">{t('f.zone')}</th><th className="th">{t('f.team_leader')}</th><th className="th">{t('f.availability')}</th><th className="th">{t('team.woCount')}</th><th className="th" />
             </tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 motion-rows">
               {rows.map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50/70">
                   <td className="td font-semibold text-socadel-navy">{r.name}</td><td className="td">{r.base ?? '—'}</td><td className="td">{r.zone ?? '—'}</td><td className="td">{r.leader_name ?? '—'}</td>

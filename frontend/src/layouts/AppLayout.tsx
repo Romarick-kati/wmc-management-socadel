@@ -128,7 +128,7 @@ export default function AppLayout() {
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-4 lg:p-6"><OfflineBanner />
-          <div key={pathname} className="animate-rise"><Outlet /></div></main>
+          <div key={pathname} className="motion-page"><Outlet /></div></main>
       </div>
     </div>
   );

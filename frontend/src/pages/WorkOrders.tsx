@@ -16,7 +16,7 @@ export function WorkOrderTable({ rows }: { rows: WorkOrder[] }) {
           <th className="th">{t('f.wo_number')}</th><th className="th">{t('wo.incident')}</th><th className="th">{t('f.intervention_type')}</th><th className="th">{t('f.priority')}</th>
           <th className="th">{t('f.team')}</th><th className="th">{t('f.status')}</th><th className="th">{t('f.intervention_status')}</th><th className="th">{t('f.received_at')}</th>
         </tr></thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-slate-100 motion-rows">
           {rows.map((w) => (
             <tr key={w.id} className="hover:bg-slate-50/70">
               <td className="td font-semibold text-socadel-navy"><Link to={`/work-orders/${w.id}`} className="hover:underline">{w.wo_number}</Link></td>

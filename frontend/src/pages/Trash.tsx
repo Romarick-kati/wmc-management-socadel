@@ -49,7 +49,7 @@ export default function Trash() {
                   <th className="th">{t('inc.number')}</th><th className="th">{t('f.location')}</th><th className="th">{t('f.status')}</th>
                   <th className="th">{t('trash.archivedAt')}</th><th className="th">{t('trash.by')}</th><th className="th">{t('trash.reason')}</th><th className="th" />
                 </tr></thead>
-                <tbody className="divide-y divide-slate-100">{data.incidents.filter((r) => match(r.incident_number, r.location, r.deleted_reason)).map((r) => (
+                <tbody className="divide-y divide-slate-100 motion-rows">{data.incidents.filter((r) => match(r.incident_number, r.location, r.deleted_reason)).map((r) => (
                   <tr key={r.id}>
                     <td className="td font-semibold text-socadel-navy">{r.incident_number}</td>
                     <td className="td">{r.location ?? '—'}</td>
@@ -73,7 +73,7 @@ export default function Trash() {
                   <th className="th">{t('f.wo_number')}</th><th className="th">{t('f.intervention_type')}</th><th className="th">{t('f.status')}</th>
                   <th className="th">{t('trash.archivedAt')}</th><th className="th">{t('trash.by')}</th><th className="th">{t('trash.reason')}</th><th className="th" />
                 </tr></thead>
-                <tbody className="divide-y divide-slate-100">{data.work_orders.filter((r) => match(r.wo_number, r.deleted_reason)).map((r) => (
+                <tbody className="divide-y divide-slate-100 motion-rows">{data.work_orders.filter((r) => match(r.wo_number, r.deleted_reason)).map((r) => (
                   <tr key={r.id}>
                     <td className="td font-semibold text-socadel-navy">{r.wo_number}</td>
                     <td className="td">{r.intervention_type}</td>

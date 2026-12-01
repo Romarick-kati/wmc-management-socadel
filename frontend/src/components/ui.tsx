@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 
 const TONE: Record<string, string> = {
@@ -39,11 +39,11 @@ export function PriorityBadge({ value }: { value?: string | null }) {
 
 export function PageHeader({ icon, title, subtitle, actions }: { icon: string; title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-socadel-navy text-socadel-yellow"><i className={`fa-solid ${icon}`} /></span>
         <div>
-          <h1 className="text-xl font-bold text-socadel-navy">{title}</h1>
+          <h1 className="page-title text-xl font-bold text-socadel-navy">{title}</h1>
           {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
         </div>
       </div>
@@ -81,6 +81,7 @@ export function Spinner({ label }: { label?: string }) {
       <div className="relative h-16 w-16">
         <span className="absolute inset-0 rounded-full border-[5px] border-slate-200" />
         <span className="absolute inset-0 animate-spin rounded-full border-[5px] border-transparent border-t-socadel-blue border-r-socadel-blue" />
+        <span className="loader-ring absolute inset-0 rounded-full" />
         <span className="absolute inset-0 flex items-center justify-center text-socadel-blue"><i className="fa-solid fa-bolt animate-pulse text-lg" aria-hidden="true" /></span>
       </div>
       <span className="text-sm font-medium text-slate-500">{label ?? t('c.loading')}</span>
@@ -98,8 +99,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
   }, [onClose]);
   return createPortal(
-    <div className="animate-overlay fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-socadel-navy/50 p-4 sm:p-8" onMouseDown={onClose} role="dialog" aria-modal="true" aria-label={title}>
-      <div className={`card my-auto w-full ${wide ? 'max-w-3xl' : 'max-w-xl'} shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-socadel-navy/50 p-4 sm:p-8" onMouseDown={onClose} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`card motion-modal my-auto w-full ${wide ? 'max-w-3xl' : 'max-w-xl'} shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <h2 className="font-bold text-socadel-navy">{title}</h2>
           <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t('a11y.close')}><i className="fa-solid fa-xmark" aria-hidden="true" /></button>
@@ -111,6 +112,28 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   );
 }
 
+/** Counts from zero to the value when the card first appears. */
+export function CountUp({ value }: { value: number | string }) {
+  const target = typeof value === 'number' ? value : Number(value);
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!Number.isFinite(target)) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || target === 0) { setV(target); return; }
+    const start = performance.now(); const dur = 700;
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / dur);
+      setV(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  if (!Number.isFinite(target)) return <>{value}</>;
+  return <>{v}</>;
+}
+
 const TONES: Record<string, string> = {
   blue: 'bg-blue-50 text-socadel-blue',
   green: 'bg-emerald-50 text-emerald-600',
@@ -118,13 +141,33 @@ const TONES: Record<string, string> = {
   violet: 'bg-violet-50 text-violet-600',
   red: 'bg-red-50 text-red-600',
 };
+function useCountUp(target: number | string) {
+  const [shown, setShown] = useState<number | string>(typeof target === 'number' ? 0 : target);
+  useEffect(() => {
+    if (typeof target !== 'number') { setShown(target); return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || target === 0) { setShown(target); return; }
+    const start = performance.now(), dur = 700;
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - k, 3);
+      setShown(Math.round(target * eased));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return shown;
+}
+
 export function Kpi({ icon, label, value, tone = 'blue' }: { icon: string; label: string; value: number | string; tone?: keyof typeof TONES }) {
+  const shown = useCountUp(value);
   return (
     <div className="card flex items-center gap-4 p-5">
       <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-xl ${TONES[tone]}`}><i className={`fa-solid ${icon} text-lg`} aria-hidden="true" /></span>
       <div>
         <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
-        <div className="mt-1 text-3xl font-semibold tabular-nums text-socadel-navy">{value}</div>
+        <div className="mt-1 text-3xl font-semibold tabular-nums text-socadel-navy">{shown}</div>
       </div>
     </div>
   );
@@ -137,7 +180,7 @@ export function Bars({ rows }: { rows: { label: string; value: number; color?: s
       {rows.map((r) => (
         <li key={r.label} className="text-sm">
           <div className="mb-1 flex justify-between"><span className="text-slate-600">{r.label}</span><span className="font-semibold text-slate-800">{r.value}</span></div>
-          <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: r.color ?? '#1C74BC' }} /></div>
+          <div className="h-2 rounded-full bg-slate-100"><div className="motion-bar h-2 rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: r.color ?? '#1C74BC' }} /></div>
         </li>
       ))}
     </ul>
