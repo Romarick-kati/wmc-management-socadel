@@ -303,7 +303,7 @@ function NewUnitDialog({ onClose, onDone }: { onClose: () => void; onDone: () =>
         <div><label className="label">{t('f.name')}<span className="text-red-500"> *</span></label><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoFocus /></div>
         <div><label className="label">{t('f.zone')}</label><input className="input" value={zone} onChange={(e) => setZone(e.target.value)} /></div>
         {err && <p className="text-sm text-red-600">{err}</p>}
-        <div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}>{t('c.cancel')}</button><button className="btn-primary">{t('c.create')}</button></div>
+        <div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={onClose}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button><button className="btn-primary">{t('c.create')}</button></div>
       </form>
     </Modal>
   );

@@ -151,7 +151,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
       {fail && <p className="text-sm text-red-600">{fail}</p>}
       {uploadMsg && <p className="text-sm text-amber-700">{uploadMsg}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" className="btn-ghost" onClick={onCancel}>{t('c.cancel')}</button>
+        <button type="button" className="btn-ghost" onClick={onCancel}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button>
         <button className="btn-primary" disabled={busy}>{busy && <i className="fa-solid fa-circle-notch fa-spin" />}{incident ? t('c.save') : t('inc.register')}</button>
       </div>
     </form>

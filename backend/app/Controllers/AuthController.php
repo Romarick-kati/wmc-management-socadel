@@ -17,12 +17,20 @@ class AuthController extends ApiController
             return $this->fail('Email and password are required.', 422, ['email' => 'required']);
         }
 
+        $key = 'login_fail_' . md5(strtolower($email) . '|' . $this->request->getIPAddress());
+        $fails = (int) (cache()->get($key) ?? 0);
+        if ($fails >= 5) {
+            return $this->fail('Too many attempts. Try again in 15 minutes.', 429, ['email' => 'throttled']);
+        }
+
         $users = new UserModel();
         $user  = $users->where('email', $email)->where('is_active', 1)->first();
 
         if (! $user || ! password_verify($pass, $user['password_hash'])) {
+            cache()->save($key, $fails + 1, 900);
             return $this->fail('Invalid credentials.', 401);
         }
+        cache()->delete($key);
 
         $token = bin2hex(random_bytes(32));
         $users->update($user['id'], [

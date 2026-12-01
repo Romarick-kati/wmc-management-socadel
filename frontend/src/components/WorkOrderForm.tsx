@@ -40,7 +40,7 @@ export default function WorkOrderForm({ incidentId, onCreated, onCancel }: { inc
       ))}
       {fail && <p className="text-sm text-red-600">{fail}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" className="btn-ghost" onClick={onCancel}>{t('c.cancel')}</button>
+        <button type="button" className="btn-ghost" onClick={onCancel}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button>
         <button className="btn-primary" disabled={busy}>{busy && <i className="fa-solid fa-circle-notch fa-spin" />}{t('wo.create')}</button>
       </div>
     </form>

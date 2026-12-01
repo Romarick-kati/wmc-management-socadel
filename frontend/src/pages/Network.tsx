@@ -63,7 +63,7 @@ export default function Network() {
               ))}</div></div>
             <div className="sm:col-span-2"><label className="label">{t('f.notes')}</label><textarea rows={2} className="input" value={String(v.notes)} onChange={(e) => set('notes', e.target.value)} /></div>
             {err && <p className="text-sm text-red-600 sm:col-span-2">{err}</p>}
-            <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" className="btn-ghost" onClick={() => setEdit(null)}>{t('c.cancel')}</button><button className="btn-primary">{t('c.save')}</button></div>
+            <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" className="btn-ghost" onClick={() => setEdit(null)}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button><button className="btn-primary"><i className="fa-solid fa-floppy-disk" aria-hidden="true" />{t('c.save')}</button></div>
           </form>
         </Modal>
       )}

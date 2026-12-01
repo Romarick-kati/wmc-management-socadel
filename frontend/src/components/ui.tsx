@@ -72,8 +72,19 @@ export function Empty({ text }: { text?: string }) {
   return <div className="py-8 text-center text-sm text-slate-400"><i className="fa-regular fa-folder-open mb-2 block text-2xl" />{text ?? t('c.empty')}</div>;
 }
 
-export function Spinner() {
-  return <div className="flex justify-center py-10 text-socadel-blue"><i className="fa-solid fa-circle-notch fa-spin text-xl" /></div>;
+/** SOCADEL loader: a rotating ring with the brand mark at its centre. Used for every loading state. */
+export function Spinner({ label }: { label?: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 py-16" role="status" aria-live="polite">
+      <div className="relative h-16 w-16">
+        <span className="absolute inset-0 rounded-full border-[5px] border-slate-200" />
+        <span className="absolute inset-0 animate-spin rounded-full border-[5px] border-transparent border-t-socadel-blue border-r-socadel-blue" />
+        <span className="absolute inset-0 flex items-center justify-center text-socadel-blue"><i className="fa-solid fa-bolt animate-pulse text-lg" aria-hidden="true" /></span>
+      </div>
+      <span className="text-sm font-medium text-slate-500">{label ?? t('c.loading')}</span>
+    </div>
+  );
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {

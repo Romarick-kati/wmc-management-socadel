@@ -174,7 +174,7 @@ export default function Settings() {
                   <div className="p-5">
                     {editor(r)}
                     <div className="mt-4 flex items-center gap-3">
-                      <button className="btn-primary !py-1.5" onClick={() => save(r)}><i className="fa-solid fa-floppy-disk" />{t('c.save')}</button>
+                      <button className="btn-primary !py-1.5" onClick={() => save(r)}><i className="fa-solid fa-floppy-disk" /><i className="fa-solid fa-floppy-disk" aria-hidden="true" />{t('c.save')}</button>
                       {saved === r.key && <span className="text-xs text-emerald-700">{t('set.saved')}</span>}
                       {errs[r.key] && <span className="text-xs text-red-600">{errs[r.key]}</span>}
                     </div>

@@ -68,7 +68,7 @@ export default function Teams() {
             {err && <p className="text-sm text-red-600 sm:col-span-2">{err}</p>}
             <div className="flex items-center justify-between gap-2 sm:col-span-2">
               {isAdmin && edit !== 'new' ? <button type="button" className="btn-ghost !text-socadel-red" onClick={() => remove(edit as Team)}><i className="fa-solid fa-trash-can" />{t('team.delete')}</button> : <span />}
-              <div className="flex gap-2"><button type="button" className="btn-ghost" onClick={() => setEdit(null)}>{t('c.cancel')}</button><button className="btn-primary">{t('c.save')}</button></div>
+              <div className="flex gap-2"><button type="button" className="btn-ghost" onClick={() => setEdit(null)}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button><button className="btn-primary"><i className="fa-solid fa-floppy-disk" aria-hidden="true" />{t('c.save')}</button></div>
             </div>
           </form>
         </Modal>

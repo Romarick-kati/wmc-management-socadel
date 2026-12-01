@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import Notifications from '../components/Notifications';
 import { useAuth } from '../lib/auth';
@@ -45,6 +45,7 @@ function DoualaClock() {
 }
 
 export default function AppLayout() {
+  const { pathname } = useLocation();
   const { t, lang, setLang } = useI18n();
   const { config } = useAuth();
   const can = (m: string | null) => !config || m === null || (config.allowed[m] ?? false);
@@ -127,7 +128,7 @@ export default function AppLayout() {
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-4 lg:p-6"><OfflineBanner />
-          <Outlet /></main>
+          <div key={pathname} className="animate-rise"><Outlet /></div></main>
       </div>
     </div>
   );

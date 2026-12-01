@@ -45,7 +45,7 @@ export default function CameraCapture({ onCapture, onClose }: { onCapture: (file
           <video ref={video} playsInline muted className="aspect-video w-full bg-black object-cover" />
         )}
         <div className="flex justify-end gap-2 border-t border-slate-200 px-4 py-3">
-          <button className="btn-ghost" onClick={onClose}>{t('c.cancel')}</button>
+          <button className="btn-ghost" onClick={onClose}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button>
           <button className="btn-primary" onClick={take} disabled={!!error}><i className="fa-solid fa-camera" />{t('cam.take')}</button>
         </div>
       </div>

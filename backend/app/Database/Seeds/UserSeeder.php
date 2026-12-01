@@ -13,7 +13,13 @@ class UserSeeder extends Seeder
 {
     public function run()
     {
-        $password = (string) env('wmc.seedPassword', 'Socadel@2026');
+        $password = (string) env('wmc.seedPassword', '');
+        if ($password === '') {
+            if (ENVIRONMENT === 'production') {
+                throw new \RuntimeException('Set wmc.seedPassword in .env before seeding a production database.');
+            }
+            $password = 'Socadel@2026'; // development and test only
+        }
         $now      = date('Y-m-d H:i:s');
 
         $accounts = [

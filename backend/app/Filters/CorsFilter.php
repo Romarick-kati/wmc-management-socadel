@@ -30,6 +30,14 @@ class CorsFilter implements FilterInterface
 
     public function before(RequestInterface $request, $arguments = null)
     {
+        // Security headers on every response (also refusals).
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: DENY');
+        header('Referrer-Policy: no-referrer');
+        header('Cross-Origin-Resource-Policy: same-site');
+        header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
+        header('Permissions-Policy: camera=(self), geolocation=(self), microphone=()');
+        header_remove('X-Powered-By');
         // Set for every request, so a refusal (401/403/422) is readable by the browser too.
         $allowed = array_map('trim', explode(',', (string) env('app.allowedOrigins', 'http://localhost:5173,http://127.0.0.1:5173')));
         $origin  = $request->getHeaderLine('Origin');

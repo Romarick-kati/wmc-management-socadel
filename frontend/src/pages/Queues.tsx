@@ -56,7 +56,7 @@ function Units() {
             <div><label className="label">{t('f.name')}</label><input required className="input" placeholder={t('ex.unit_name')} value={name} onChange={(e) => setName(e.target.value)} /></div>
             <div><label className="label">{t('f.zone')}</label><input className="input" placeholder={t('ex.zone')} value={zone} onChange={(e) => setZone(e.target.value)} /></div>
             {err && <p className="text-sm text-red-600">{err}</p>}
-            <div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={() => setAdding(false)}>{t('c.cancel')}</button><button className="btn-primary">{t('c.create')}</button></div>
+            <div className="flex justify-end gap-2"><button type="button" className="btn-ghost" onClick={() => setAdding(false)}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button><button className="btn-primary">{t('c.create')}</button></div>
           </form>
         </Modal>
       )}
