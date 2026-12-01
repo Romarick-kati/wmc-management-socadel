@@ -30,7 +30,10 @@ export default function RegistrationSummary({ inc, onChanged }: { inc: Incident 
             <div className="text-xl font-semibold tabular-nums text-socadel-navy">{inc.incident_number}</div>
           </div>
         </div>
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-socadel-blue">{t(`st.${inc.status}`)}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('reg.status')}</span>
+          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${inc.status === 'New' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-700'}`}><i className="fa-solid fa-circle mr-1.5 text-[7px]" aria-hidden="true" />{t(`st.${inc.status}`)}</span>
+        </div>
       </header>
 
       <div className="grid gap-3 border-b border-slate-100 bg-slate-50/60 px-6 py-4 sm:grid-cols-3">

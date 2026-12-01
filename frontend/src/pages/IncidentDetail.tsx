@@ -121,6 +121,19 @@ export default function IncidentDetail() {
     </div>
   );
 
+  // Right after registration the page shows the summary and the attachments only; processing opens with "Continue".
+  if (search.get('created') === '1' && d?.incident) {
+    return (
+      <>
+        <PageHeader icon="fa-triangle-exclamation" title={d.incident.incident_number} subtitle={t('reg.title')} />
+        <RegistrationSummary inc={d.incident} onChanged={load} />
+        <div className="mt-5 flex justify-end">
+          <button className="btn-primary" onClick={() => nav(`/incidents/${d.incident.id}`, { replace: true })}><i className="fa-solid fa-route" />{t('reg.continue')}<i className="fa-solid fa-arrow-right" /></button>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader icon="fa-triangle-exclamation" title={inc.incident_number} subtitle={`${t('f.received_at')} : ${fmtDate(inc.received_at)}`}

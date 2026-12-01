@@ -48,7 +48,7 @@ function TeamQuickCreate({ workOrderId, onDone }: { workOrderId: number; onDone:
         <div><label className="label">{t('f.zone')}</label><input className="input" placeholder={t('ex.zone')} value={zone} onChange={(e) => setZone(e.target.value)} /></div>
       </div>
       {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
-      <div className="mt-3 flex justify-end"><button className="btn-primary" disabled={busy || !name.trim()}>{busy && <i className="fa-solid fa-circle-notch fa-spin" />}<i className="fa-solid fa-check" />{t('team.quickSave')}</button></div>
+      <div className="mt-3 flex justify-end"><button className="btn-primary" disabled={busy}>{busy && <i className="fa-solid fa-circle-notch fa-spin" />}<i className="fa-solid fa-check" />{t('team.quickSave')}</button></div>
     </form>
   );
 }
@@ -88,7 +88,7 @@ export default function WorkOrderDetail() {
     let reason: string | undefined;
     if (closed) reason = t('st.Closed');
     else if (key === 'blockage_resolved' && !blockedNow) reason = t('c.locked');
-    else if (key === 'network_decision' && keys.has('wmc_validation') && !validated) reason = t('dec.rejected');
+    else if (key === 'network_decision' && keys.has('wmc_validation') && !validated) reason = t('wo.notApproved');
     return (
       <StepForm key={key} step={s} endpoint={`/work-orders/${wo.id}/steps/${key}`} events={d.events.filter((e) => e.step_key === key)}
         missing={s.requires.filter((r) => !keys.has(r))} disabledReason={reason} defaultOpen={nextKey === key} onDone={load}

@@ -122,7 +122,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
             <tbody className="divide-y divide-slate-100">
               {rows.map((a) => (
                 <tr key={a.id} className="hover:bg-slate-50/70">
-                  <td className="td"><div className="font-medium text-slate-800">{a.original_name}</div>
+                  <td className="td"><div className="flex items-center gap-2 font-medium text-slate-800"><i className={`fa-solid ${a.mime_type?.startsWith('image/') ? 'fa-image text-socadel-blue' : a.mime_type === 'application/pdf' ? 'fa-file-pdf text-red-600' : 'fa-file-lines text-slate-500'}`} aria-hidden="true" />{a.original_name}</div>
                     {a.description && <div className="text-xs text-slate-500">{a.description}</div>}
                     {a.wo_number && <div className="text-xs text-slate-400">{a.wo_number}</div>}</td>
                   <td className="td text-xs">{t(`att.${a.category}`)}</td>

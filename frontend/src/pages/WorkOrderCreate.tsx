@@ -17,6 +17,7 @@ export default function WorkOrderCreate() {
   const [rows, setRows] = useState<Eligible[] | null>(null);
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<Eligible | null>(null);
+  const [created, setCreated] = useState<{ id: number; incident: Eligible } | null>(null);
 
   useEffect(() => { api.get<{ data: Eligible[] }>('/work-orders/eligible').then((r) => setRows(r.data)).catch(() => setRows([])); }, []);
   const shown = useMemo(() => (rows ?? []).filter((r) => {
@@ -75,7 +76,16 @@ export default function WorkOrderCreate() {
         </Card>
 
         <div className="xl:col-span-3">
-          {!selected ? (
+          {created ? (
+            <Card title={t('wo.createdTitle')} icon="fa-circle-check">
+              <p className="mb-4 text-sm text-slate-600"><span className="font-semibold text-socadel-navy">{created.incident.incident_number}</span> — {[created.incident.quarter, created.incident.location].filter(Boolean).join(' · ')}</p>
+              <div className="flex flex-wrap gap-3">
+                <button className="btn-primary" onClick={() => nav(`/work-orders/${created.id}`)}><i className="fa-solid fa-file-lines" />{t('wo.openWo')}</button>
+                <button className="btn-ghost" onClick={() => { setCreated(null); }}><i className="fa-solid fa-plus" />{t('wo.addAnother')}</button>
+                <button className="btn-ghost" onClick={() => nav(`/incidents/${created.incident.id}`)}><i className="fa-solid fa-route" />{t('reg.continue')}</button>
+              </div>
+            </Card>
+          ) : !selected ? (
             <Card title={t('wo.describeWork')} icon="fa-pen-to-square">
               <p className="text-sm text-slate-500">{t('wo.pickFirst')}</p>
             </Card>
@@ -92,7 +102,7 @@ export default function WorkOrderCreate() {
               <WorkOrderForm
                 incidentId={selected.id}
                 onCancel={() => setSelected(null)}
-                onCreated={() => nav(`/incidents/${selected.id}?created=1`)}
+                onCreated={(woId) => { setCreated({ id: woId, incident: selected }); void api.get<{ data: Eligible[] }>('/work-orders/eligible').then((r) => setRows(r.data)).catch(() => undefined); }}
               />
             </Card>
           )}

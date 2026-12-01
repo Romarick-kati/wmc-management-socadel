@@ -15,7 +15,7 @@ export function Badge({ tone = 'slate', children }: { tone?: keyof typeof TONE; 
 }
 
 const STATUS_TONE: Record<string, keyof typeof TONE> = {
-  New: 'blue', Assigned: 'violet', InProgress: 'amber', Resolved: 'green', Closed: 'slate', OnHold: 'slate',
+  New: 'green', Assigned: 'violet', InProgress: 'amber', Resolved: 'green', Closed: 'slate', OnHold: 'slate',
   Created: 'blue', Done: 'green', Blocked: 'red', WaitingResource: 'amber', WaitingConsignation: 'amber', WaitingAuthorisation: 'amber',
   Available: 'green', InIntervention: 'amber', Unavailable: 'red', ToProcess: 'blue', Updated: 'green',
 };

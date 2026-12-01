@@ -68,7 +68,7 @@ export default function AppLayout() {
       <nav className="flex-1 overflow-y-auto px-3 pb-4">
         {NAV.map((g) => g.items.some((i) => can(i.module)) && (
           <div key={g.group} className="mb-4">
-            <p className="px-3 pb-1.5 pt-1 text-xs font-extrabold uppercase tracking-wider text-white">{t(g.group)}</p>
+            <p className="mx-3 mb-1 mt-4 flex items-center gap-2 border-b border-white/10 pb-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-socadel-yellow">{t(g.group)}</p>
             {g.items.filter((i) => can(i.module)).map((it) => (
               <NavLink key={it.to} to={it.to} end={it.to === '/'} onClick={() => setOpen(false)}
                 className={({ isActive }) => `group relative mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-white/10 text-white' : 'font-medium text-slate-200 hover:bg-white/5 hover:text-white'}`}>

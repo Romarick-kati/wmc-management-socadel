@@ -100,7 +100,7 @@ export const fr = {
   "c.create": "Créer",
   "c.edit": "Modifier",
   "c.empty": "Aucune donnée",
-  "c.error": "Une erreur est survenue",
+  "c.error": "Enregistrement impossible. Réessayez.",
   "c.forbidden": "Votre rôle ne permet pas cette action.",
   "c.inactive": "Inactif",
   "c.invalid": "Valeur invalide",
@@ -933,6 +933,15 @@ export const fr = {
   "wo.describeWork": "Décrire le travail",
   "wo.pickFirst": "Sélectionnez un incident à gauche pour créer son ordre de travail.",
   "wo.forIncident": "Incident concerné",
+  "c.fillRequired": "Complétez les champs obligatoires.",
+  "wo.notApproved": "Validation non approuvée : l’intervention revient au compte rendu terrain.",
+  "wo.createdTitle": "Ordre de travail créé",
+  "wo.openWo": "Ouvrir l’ordre de travail",
+  "wo.addAnother": "Ajouter un autre ordre de travail à cet incident",
+  "wo.backToList": "Retour à la liste des incidents",
+  "reg.status": "Statut",
+  "reg.continue": "Continuer le traitement",
+  "att.added": "fichier(s) ajouté(s)",
 } as const;
 
 export const en = {
@@ -1036,7 +1045,7 @@ export const en = {
   "c.create": "Create",
   "c.edit": "Edit",
   "c.empty": "No data",
-  "c.error": "An error occurred",
+  "c.error": "Could not save. Please try again.",
   "c.forbidden": "Your role does not allow this action.",
   "c.inactive": "Inactive",
   "c.invalid": "Invalid value",
@@ -1869,6 +1878,15 @@ export const en = {
   "wo.describeWork": "Describe the work",
   "wo.pickFirst": "Select an incident on the left to create its work order.",
   "wo.forIncident": "Incident concerned",
+  "c.fillRequired": "Please complete the required fields.",
+  "wo.notApproved": "Validation not approved: the work returns to the field report.",
+  "wo.createdTitle": "Work order created",
+  "wo.openWo": "Open the work order",
+  "wo.addAnother": "Add another work order to this incident",
+  "wo.backToList": "Back to the incident list",
+  "reg.status": "Status",
+  "reg.continue": "Continue processing",
+  "att.added": "file(s) added",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

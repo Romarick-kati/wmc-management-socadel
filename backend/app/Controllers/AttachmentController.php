@@ -42,6 +42,18 @@ class AttachmentController extends ApiController
         return $this->ok(['data' => $rows, 'limits' => $this->limits()]);
     }
 
+    public function listForWorkOrder($id = null)
+    {
+        if ($deny = Access::deny('attachments')) { return $deny; }
+        $rows = db_connect()->table('attachments a')
+            ->select('a.id, a.incident_id, a.work_order_id, a.category, a.original_name, a.mime_type, a.size_bytes, a.sha256, a.description, a.created_at, u.full_name AS uploaded_by_name, w.wo_number')
+            ->join('users u', 'u.id = a.uploaded_by', 'left')
+            ->join('work_orders w', 'w.id = a.work_order_id', 'left')
+            ->where('a.work_order_id', (int) $id)->orderBy('a.id', 'DESC')->get()->getResultArray();
+
+        return $this->ok(['data' => $rows, 'limits' => $this->limits()]);
+    }
+
     public function uploadToIncident($id = null)
     {
         $incident = db_connect()->table('incidents')->where('id', (int) $id)->where('deleted_at IS NULL', null, false)->get()->getRowArray();
