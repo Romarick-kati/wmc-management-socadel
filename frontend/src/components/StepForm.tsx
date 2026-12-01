@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, api, post } from '../lib/api';
+import { MiniSpinner } from './MiniSpinner';
 import type { FieldDef, StepDef } from '../lib/steps';
 import type { WfEvent } from '../lib/types';
 import { useI18n } from '../i18n';
@@ -190,7 +191,7 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
                 </fieldset>
               )}
               <div className="mt-4 flex items-center gap-3">
-                <button className="btn-primary" disabled={busy}>{busy ? <i className="fa-solid fa-circle-notch fa-spin" /> : <i className="fa-solid fa-floppy-disk" />}{t('c.save')}</button>
+                <button className="btn-primary" disabled={busy}>{busy ? <MiniSpinner /> : <i className="fa-solid fa-floppy-disk" />}{t('c.save')}</button>
                 {msg && <span className={`text-sm ${msg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{msg.text}</span>}
               </div>
             </>

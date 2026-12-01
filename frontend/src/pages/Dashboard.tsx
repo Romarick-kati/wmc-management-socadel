@@ -39,10 +39,10 @@ export default function Dashboard() {
         actions={canRegister ? <button className="btn-accent" onClick={() => nav('/incidents?new=1')}><i className="fa-solid fa-plus" />{t('dash.newIncident')}</button> : undefined} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi icon="fa-triangle-exclamation" label={t('dash.open')} value={open} />
-        <Kpi icon="fa-bell" label={t('dash.new')} value={I.by_status.New ?? 0} />
-        <Kpi icon="fa-screwdriver-wrench" label={t('dash.inProgress')} value={I.by_status.InProgress ?? 0} />
-        <Kpi icon="fa-clipboard-check" label={t('dash.pendingValidation')} value={s.work_orders.pending_validation} />
+        <Kpi icon="fa-triangle-exclamation" label={t('dash.open')} value={open} tone="blue" />
+        <Kpi icon="fa-bell" label={t('dash.new')} value={I.by_status.New ?? 0} tone="green" />
+        <Kpi icon="fa-screwdriver-wrench" label={t('dash.inProgress')} value={I.by_status.InProgress ?? 0} tone="amber" />
+        <Kpi icon="fa-clipboard-check" label={t('dash.pendingValidation')} value={s.work_orders.pending_validation} tone="violet" />
       </div>
 
       <Card title={t('dash.phases')} icon="fa-route" className="mt-5">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ApiError } from '../lib/api';
+import { MiniSpinner } from '../components/MiniSpinner';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../i18n';
 
@@ -52,7 +53,7 @@ export default function Login() {
           <label className="label">{t('login.password')}</label>
           <input className="input mb-5 !py-3 text-base" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && <p className="mb-3 text-sm text-red-600"><i className="fa-solid fa-circle-exclamation mr-1" />{error}</p>}
-          <button className="btn-primary w-full !py-3 text-base" disabled={busy}>{busy && <i className="fa-solid fa-circle-notch fa-spin" />}{t('login.submit')}</button>
+          <button className="btn-primary w-full !py-3 text-base" disabled={busy}>{busy && <MiniSpinner />}{t('login.submit')}</button>
         </form>
       </div>
     </div>

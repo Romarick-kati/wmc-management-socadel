@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { MiniSpinner } from '../components/MiniSpinner';
 import { api, ApiError, post } from '../lib/api';
 import type { Incident, NetworkTask, Team, WfEvent, WorkOrder } from '../lib/types';
 import { STEPS } from '../lib/steps';
@@ -48,7 +49,7 @@ function TeamQuickCreate({ workOrderId, onDone }: { workOrderId: number; onDone:
         <div><label className="label">{t('f.zone')}</label><input className="input" placeholder={t('ex.zone')} value={zone} onChange={(e) => setZone(e.target.value)} /></div>
       </div>
       {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
-      <div className="mt-3 flex justify-end"><button className="btn-primary" disabled={busy}>{busy && <i className="fa-solid fa-circle-notch fa-spin" />}<i className="fa-solid fa-check" />{t('team.quickSave')}</button></div>
+      <div className="mt-3 flex justify-end"><button className="btn-primary" disabled={busy}>{busy && <MiniSpinner />}<i className="fa-solid fa-check" />{t('team.quickSave')}</button></div>
     </form>
   );
 }

@@ -1,4 +1,5 @@
-import { type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { type ReactNode, useEffect } from 'react';
 import { useI18n } from '../i18n';
 
 const TONE: Record<string, string> = {
@@ -89,27 +90,42 @@ export function Spinner({ label }: { label?: string }) {
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const { t } = useI18n();
-  return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-socadel-navy/50 p-4 sm:p-8" onMouseDown={onClose}>
-      <div className={`card w-full ${wide ? 'max-w-3xl' : 'max-w-xl'} shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+  }, [onClose]);
+  return createPortal(
+    <div className="animate-overlay fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-socadel-navy/50 p-4 sm:p-8" onMouseDown={onClose} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`card my-auto w-full ${wide ? 'max-w-3xl' : 'max-w-xl'} shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <h2 className="font-bold text-socadel-navy">{title}</h2>
-          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t('a11y.close')}><i className="fa-solid fa-xmark" /></button>
+          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t('a11y.close')}><i className="fa-solid fa-xmark" aria-hidden="true" /></button>
         </header>
         <div className="p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
-export function Kpi({ icon, label, value }: { icon: string; label: string; value: number | string }) {
+const TONES: Record<string, string> = {
+  blue: 'bg-blue-50 text-socadel-blue',
+  green: 'bg-emerald-50 text-emerald-600',
+  amber: 'bg-amber-50 text-amber-600',
+  violet: 'bg-violet-50 text-violet-600',
+  red: 'bg-red-50 text-red-600',
+};
+export function Kpi({ icon, label, value, tone = 'blue' }: { icon: string; label: string; value: number | string; tone?: keyof typeof TONES }) {
   return (
-    <div className="card flex items-start justify-between p-5">
+    <div className="card flex items-center gap-4 p-5">
+      <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-xl ${TONES[tone]}`}><i className={`fa-solid ${icon} text-lg`} aria-hidden="true" /></span>
       <div>
         <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
-        <div className="mt-2 text-3xl font-semibold tabular-nums text-socadel-navy">{value}</div>
+        <div className="mt-1 text-3xl font-semibold tabular-nums text-socadel-navy">{value}</div>
       </div>
-      <i className={`fa-solid ${icon} mt-1 text-slate-300`} aria-hidden="true" />
     </div>
   );
 }

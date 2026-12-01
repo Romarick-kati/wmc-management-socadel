@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ApiError, del } from '../lib/api';
+import { MiniSpinner } from './MiniSpinner';
 import { useI18n } from '../i18n';
 import { Modal, Notice } from './ui';
 
@@ -33,7 +34,7 @@ export default function ArchiveDialog({ path, kind, onDone, onClose }: { path: s
         {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={onClose}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button>
-          <button className="btn-primary !bg-socadel-red hover:!bg-red-700" disabled={busy}>{busy && <i className="fa-solid fa-circle-notch fa-spin" />}<i className="fa-solid fa-box-archive" />{t('arch.confirm')}</button>
+          <button className="btn-primary !bg-socadel-red hover:!bg-red-700" disabled={busy}>{busy && <MiniSpinner />}<i className="fa-solid fa-box-archive" />{t('arch.confirm')}</button>
         </div>
       </form>
     </Modal>

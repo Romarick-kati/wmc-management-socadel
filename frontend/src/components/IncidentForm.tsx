@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ApiError, api, upload } from '../lib/api';
+import { MiniSpinner } from './MiniSpinner';
 import { useAuth } from '../lib/auth';
 import { channelOptions, sourceOptions } from '../lib/steps';
 import type { Incident } from '../lib/types';
@@ -152,7 +153,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
       {uploadMsg && <p className="text-sm text-amber-700">{uploadMsg}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-ghost" onClick={onCancel}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button>
-        <button className="btn-primary" disabled={busy}>{busy && <i className="fa-solid fa-circle-notch fa-spin" />}{incident ? t('c.save') : t('inc.register')}</button>
+        <button className="btn-primary" disabled={busy}>{busy && <MiniSpinner />}{incident ? t('c.save') : t('inc.register')}</button>
       </div>
     </form>
   );
