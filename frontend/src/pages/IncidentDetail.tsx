@@ -86,9 +86,18 @@ export default function IncidentDetail() {
   // The operator controls the archive: archives and restores incidents and work orders.
   const canArchive = ['administrator', 'wmc_operator'].includes(role);
 
+  // Work-order number of the form, so that it starts empty after each save.
+  const [woFormKey, setWoFormKey] = useState(0);
+  const currentId = useRef(id);
+  currentId.current = id;
   const load = useCallback(() => {
-    api.get<Detail>(`/incidents/${id}`).then(setD).catch(() => setNotFound(true));
+    const want = id;
+    api.get<Detail>(`/incidents/${want}`)
+      .then((r) => { if (String(currentId.current) === String(want)) setD(r); })
+      .catch(() => { if (String(currentId.current) === String(want)) setNotFound(true); });
   }, [id]);
+  // Moving to another incident clears what was shown for the previous one.
+  useEffect(() => { setD(null); setNotFound(false); }, [id]);
   useEffect(load, [load]);
   useEffect(() => { api.get<{ data: Unit[] }>('/units').then((r) => setUnits(r.data)).catch(() => undefined); }, []);
   const geoTried = useRef<number | null>(null);
@@ -101,7 +110,7 @@ export default function IncidentDetail() {
 
   const keys = useMemo(() => new Set(d?.events.map((e) => e.step_key)), [d]);
   if (notFound) return <p className="text-sm text-red-600">{t('c.error')}</p>;
-  if (!d) return <Spinner />;
+  if (!d || String(d.incident.id) !== String(id)) return <Spinner />;
   const inc = d.incident;
   const closed = inc.status === 'Closed';
 
@@ -126,10 +135,19 @@ export default function IncidentDetail() {
     return (
       <>
         <PageHeader icon="fa-triangle-exclamation" title={d.incident.incident_number} subtitle={t('reg.title')} />
+        <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-socadel-blue/25 bg-blue-50/70 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-socadel-blue text-white"><i className="fa-solid fa-route" aria-hidden="true" /></span>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-socadel-blue">{t('reg.nextStep')}</div>
+              <div className="font-semibold text-socadel-navy">{t('reg.nextStepText')}</div>
+            </div>
+          </div>
+          <button className="btn-primary !px-6 !py-3 text-base shadow-lg ring-4 ring-socadel-blue/20 animate-pulse" onClick={() => nav(`/incidents/${d.incident.id}`, { replace: true })}>
+            {t('reg.continue')}<i className="fa-solid fa-arrow-right" aria-hidden="true" />
+          </button>
+        </section>
         <RegistrationSummary inc={d.incident} onChanged={load} />
-        <div className="mt-5 flex justify-end">
-          <button className="btn-primary" onClick={() => nav(`/incidents/${d.incident.id}`, { replace: true })}><i className="fa-solid fa-route" />{t('reg.continue')}<i className="fa-solid fa-arrow-right" /></button>
-        </div>
       </>
     );
   }
@@ -244,7 +262,7 @@ export default function IncidentDetail() {
               </div>
               <div key={current} className="animate-fade-in">
                 {cur.kind === 'info' && <Card title={t('inc.reception')} icon="fa-circle-info"><p className="text-sm text-slate-600">{t('proc.receptionDone')}</p></Card>}
-                {cur.kind === 'create' && <Card title={t('inc.newWo')} icon="fa-file-lines"><p className="mb-4 text-sm text-slate-600">{t('proc.woHint')}</p>{d.work_orders.length > 0 && <ul className="mb-4 divide-y divide-slate-100 rounded-md border border-slate-200">{d.work_orders.map((w) => <li key={w.id} className="flex items-center justify-between px-3 py-2 text-sm"><span className="font-semibold text-socadel-navy">{w.wo_number}</span><Link to={`/work-orders/${w.id}`} className="btn-ghost !py-0.5 text-xs">{t('c.open')}</Link></li>)}</ul>}<WorkOrderForm incidentId={inc.id} onCancel={() => go(idx - 1)} onCreated={() => load()} /></Card>}
+                {cur.kind === 'create' && <Card title={t('inc.newWo')} icon="fa-file-lines"><p className="mb-4 text-sm text-slate-600">{t('proc.woHint')}</p>{d.work_orders.length > 0 && <ul className="mb-4 divide-y divide-slate-100 rounded-md border border-slate-200">{d.work_orders.map((w) => <li key={w.id} className="flex items-center justify-between px-3 py-2 text-sm"><span className="font-semibold text-socadel-navy">{w.wo_number}</span><Link to={`/work-orders/${w.id}`} className="btn-ghost !py-0.5 text-xs">{t('c.open')}</Link></li>)}</ul>}<WorkOrderForm key={`${inc.id}-${woFormKey}`} incidentId={inc.id} onCancel={() => go(idx - 1)} onCreated={() => { setWoFormKey((k) => k + 1); load(); }} /></Card>}
                 {cur.kind === 'link' && cur.key === 'woExec' && <Card title={t('proc.woExec')} icon="fa-screwdriver-wrench"><p className="mb-3 text-sm text-slate-600">{t('proc.woExecHint')}</p><button className="btn-primary" disabled={!d.work_orders.length} onClick={() => nav(`/work-orders/${d.work_orders[0]?.id}`)}><i className="fa-solid fa-arrow-right" />{t('proc.woExec')}</button></Card>}
                 {cur.kind === 'form' && form(cur.key, { defaultOpen: true, ...(extraFor[cur.key] ?? {}), ...(cur.key === 'qualify' ? { initial: { latitude: inc.latitude, longitude: inc.longitude }, above: <><label className="mb-3 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" className="h-4 w-4" checked={!!Number(inc.duplicate_checked)} disabled readOnly /><span>{t('q.duplicateChecked')}</span></label>{inc.duplicate_checked ? <DuplicateBox incidentId={inc.id} onArchive={() => setArchiving(true)} /> : null}<div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-2 text-sm"><span className="text-slate-600">{inc.latitude ? `${t('geo.coords')} : ${Number(inc.latitude).toFixed(5)}, ${Number(inc.longitude).toFixed(5)}` : t('geo.none')}</span><button type="button" className="btn-ghost !py-1" onClick={() => api.post(`/incidents/${inc.id}/geocode`).then(load).catch(() => undefined)}><i className="fa-solid fa-location-crosshairs" />{t('geo.calc')}</button></div></> } : {}), onDone: () => { load(); go(idx + 1); } })}
               </div>
@@ -280,7 +298,7 @@ export default function IncidentDetail() {
       {addingUnit && <NewUnitDialog onClose={() => setAddingUnit(false)} onDone={() => { setAddingUnit(false); api.get<{ data: Unit[] }>('/units').then((r) => setUnits(r.data)).catch(() => undefined); }} />}
       {archiving && <ArchiveDialog kind="incident" path={`/incidents/${inc.id}`} onClose={() => setArchiving(false)} onDone={() => nav('/trash')} />}
       {editing && <Modal title={t('inc.reception')} wide onClose={() => setEditing(false)}><IncidentForm incident={inc} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} /></Modal>}
-      {creatingWo && <Modal title={t('inc.newWo')} wide onClose={() => setCreatingWo(false)}><WorkOrderForm incidentId={inc.id} onCancel={() => setCreatingWo(false)} onCreated={(wid) => nav(`/work-orders/${wid}`)} /></Modal>}
+      {creatingWo && <Modal title={t('inc.newWo')} wide onClose={() => setCreatingWo(false)}><WorkOrderForm key={`dlg-${inc.id}`} incidentId={inc.id} onCancel={() => setCreatingWo(false)} onCreated={() => { setCreatingWo(false); setWoFormKey((k) => k + 1); load(); }} /></Modal>}
     </>
   );
 }

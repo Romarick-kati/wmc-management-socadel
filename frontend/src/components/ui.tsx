@@ -134,19 +134,11 @@ export function CountUp({ value }: { value: number | string }) {
   return <>{v}</>;
 }
 
-const TONES: Record<string, string> = { blue: 'blue', green: 'green', amber: 'amber', violet: 'violet', red: 'red' };
-const BARS: Record<string, string> = {
-  blue: 'bg-socadel-blue',
-  green: 'bg-emerald-500',
-  amber: 'bg-amber-500',
-  violet: 'bg-violet-500',
-  red: 'bg-red-500',
-};
 
-export function Kpi({ icon, label, value, tone = 'blue' }: { icon: string; label: string; value: number | string; tone?: keyof typeof TONES }) {
+/** Summary card. The tone is kept for callers; cards use one neutral style, so colour never competes with the figure. */
+export function Kpi({ icon, label, value }: { icon: string; label: string; value: number | string; tone?: string }) {
   return (
     <div className="card relative overflow-hidden p-5">
-      <span className={`absolute inset-y-0 left-0 w-1 ${BARS[tone]}`} aria-hidden="true" />
       <i className={`fa-solid ${icon} absolute right-5 top-5 text-base text-socadel-blue/80`} aria-hidden="true" />
       <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
       <div className="mt-2 text-3xl font-semibold tabular-nums text-socadel-navy"><CountUp value={value} /></div>

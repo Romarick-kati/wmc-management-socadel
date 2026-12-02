@@ -53,7 +53,7 @@ export default function WorkOrderCreate() {
             <ul className="max-h-[560px] divide-y divide-slate-100 overflow-y-auto">
               {shown.map((r) => (
                 <li key={r.id}>
-                  <button type="button" onClick={() => setSelected(r)}
+                  <button type="button" onClick={() => { setCreated(null); setSelected(r); }}
                     className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors ${selected?.id === r.id ? 'bg-blue-50' : 'hover:bg-slate-50'}`}>
                     <span className={`mt-1 h-2.5 w-2.5 flex-none rounded-full ${selected?.id === r.id ? 'bg-socadel-blue' : 'bg-slate-200'}`} />
                     <span className="min-w-0 flex-1">
@@ -100,6 +100,7 @@ export default function WorkOrderCreate() {
                 <PriorityBadge value={selected.priority} />
               </div>
               <WorkOrderForm
+                key={selected.id}
                 incidentId={selected.id}
                 onCancel={() => setSelected(null)}
                 onCreated={(woId) => { setCreated({ id: woId, incident: selected }); void api.get<{ data: Eligible[] }>('/work-orders/eligible').then((r) => setRows(r.data)).catch(() => undefined); }}

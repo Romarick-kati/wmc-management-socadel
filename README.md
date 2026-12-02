@@ -66,6 +66,7 @@ python api_time_duplicates_test.py
 python api_duplicates_auto_test.py
 python api_edit_place_test.py
 python api_archive_compare_test.py
+python e2e_work_order_isolation.py  # browser: work orders always belong to the incident they were created on
 python e2e_ui_smoke.py        # browser: main flow on the current screens (sign-in, registration,
                                # qualification, work order, photos, archive)
 ```

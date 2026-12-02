@@ -946,6 +946,8 @@ export const fr = {
   "f.sensitive_client": "Client sensible",
   "f.requalification_reason": "Motif de requalification",
   "f.unit_proposed_priority": "Priorité proposée par l’unité demandeuse",
+  "reg.nextStep": "Étape suivante",
+  "reg.nextStepText": "Qualifier l’incident et continuer le traitement",
 } as const;
 
 export const en = {
@@ -1895,6 +1897,8 @@ export const en = {
   "f.sensitive_client": "Sensitive client",
   "f.requalification_reason": "Requalification reason",
   "f.unit_proposed_priority": "Priority proposed by the requesting unit",
+  "reg.nextStep": "Next step",
+  "reg.nextStepText": "Qualify the incident and continue processing",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
