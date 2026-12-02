@@ -3,7 +3,7 @@ export interface User { id: number; full_name: string; email: string; role: stri
 export interface Incident {
   id: number; incident_number: string; received_at: string | null; occurred_at: string | null; duplicate_of_id: number | null; duplicate_checked: number | boolean; channel: string | null; channel_detail: string | null; reporter_phone: string | null; town: string | null; quarter: string | null; nearby_places: string | null; geo_status: string | null; geo_source: string | null; geo_query: string | null; geo_points: string | null; source: string | null; reported_location: string | null;
   reporter_information: string | null; location: string | null; latitude: string | null; longitude: string | null;
-  description: string | null; related_equipment: string | null; incident_type: string | null; priority: string | null;
+  description: string | null; related_equipment: string | null; incident_type: string | null; voltage_level: string | null; priority: string | null;
   status: string; current_step: string; target_unit_id: number | null; target_unit_name?: string | null; created_by_name?: string | null;
   created_at: string; updated_at: string | null;
 }

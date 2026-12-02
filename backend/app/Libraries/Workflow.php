@@ -73,6 +73,7 @@ class Workflow
                 'extent'               => ['t' => 'text'],
                 'service_impact'       => ['t' => 'text'],
                 'customers_affected'   => ['t' => 'int'],
+                'sensitive_client'     => ['t' => 'text'],
                 'customers_band'       => ['t' => 'enum', 'in' => self::IMPACT_BANDS],
                 'network_impact'       => ['t' => 'text'],
                 'zone_sensitivity'     => ['t' => 'text'],
@@ -82,6 +83,8 @@ class Workflow
             'priority' => ['no' => '4c', 'scope' => 'incident', 'requires' => ['safety', 'impact'], 'fields' => [
                 'priority'      => ['t' => 'enum', 'in' => self::PRIORITIES, 'req' => true],
                 'justification' => ['t' => 'text'],
+                'requalification_reason' => ['t' => 'text'],
+                'unit_proposed_priority' => ['t' => 'text'],
             ]],
             // ---- Phase 3 : orientation (incident scope)
             'orient' => ['no' => '5', 'scope' => 'incident', 'requires' => ['priority'], 'fields' => [

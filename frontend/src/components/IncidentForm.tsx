@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import ChoiceField from './ChoiceField';
+
+const VOLTAGES = ['LV — Low voltage (BT)', 'MV — Medium voltage (HTA)', 'HV — High voltage (HTB)'];
 import { ApiError, api, upload } from '../lib/api';
 import { MiniSpinner } from './MiniSpinner';
 import { useAuth } from '../lib/auth';
@@ -43,7 +46,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
     channel: incident?.channel ?? '', source: incident?.source ?? '',
     reporter_information: incident?.reporter_information ?? '', reporter_phone: incident?.reporter_phone ?? '',
     town: incident?.town ?? 'Douala', quarter: incident?.quarter ?? '', location: incident?.location ?? '',
-    description: incident?.description ?? '', related_equipment: incident?.related_equipment ?? '',
+    description: incident?.description ?? '', related_equipment: incident?.related_equipment ?? '', voltage_level: incident?.voltage_level ?? '',
   });
   const [files, setFiles] = useState<File[]>([]);
   const [camera, setCamera] = useState(false);
@@ -127,6 +130,8 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
       <Section title={t('rec.sectionWhat')} icon="fa-circle-exclamation">
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="label">{t('f.related_equipment')}</label><input className="input" placeholder={t('ex.related_equipment')} value={v.related_equipment} onChange={(e) => set('related_equipment', e.target.value)} /></div>
+
+          <div><label className="label">{t('f.voltage_level')}</label><ChoiceField label={t('f.voltage_level')} options={VOLTAGES} value={v.voltage_level} onChange={(x) => setV({ ...v, voltage_level: x })} /></div>
           <div><label className="label">{t('f.description')}</label><textarea rows={3} className="input" placeholder={t('ex.description')} value={v.description} onChange={(e) => set('description', e.target.value)} /></div>
         </div>
       </Section>

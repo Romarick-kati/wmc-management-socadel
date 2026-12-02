@@ -42,10 +42,10 @@ export const STEPS: Record<string, StepDef> = {
     { name: 'level', type: 'select' }, { name: 'imminent_danger', type: 'select' }, T('danger_people'), { name: 'field_information', type: 'select' }, T('consulted_actors', { type: 'text' }), T('notes'),
   ] },
   impact: { key: 'impact', no: '4b', scope: 'incident', requires: ['safety'], phase: 2, fields: [
-    { name: 'level', type: 'select' }, T('extent'), T('service_impact'), { name: 'customers_affected', type: 'int' }, { name: 'customers_band', type: 'select' }, T('network_impact'),
+    { name: 'level', type: 'select' }, T('extent'), T('service_impact'), { name: 'customers_affected', type: 'int' }, { name: 'sensitive_client', type: 'text' }, { name: 'customers_band', type: 'select' }, T('network_impact'),
     T('zone_sensitivity'), T('consulted_actors', { type: 'text' }), T('notes'),
   ] },
-  priority: { key: 'priority', no: '4c', scope: 'incident', requires: ['safety', 'impact'], phase: 2, fields: [
+  priority: { key: 'priority', no: '4c', scope: 'incident', requires: ['safety', 'impact'], phase: 2, fields: [ { name: 'requalification_reason', type: 'text' }, { name: 'unit_proposed_priority', type: 'text' },
     { name: 'priority', type: 'select', req: true, options: opt('p', PRIORITIES) }, T('justification'),
   ] },
   orient: { key: 'orient', no: '5', scope: 'incident', requires: ['priority'], phase: 3, fields: [

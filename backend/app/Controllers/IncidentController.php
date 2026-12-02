@@ -20,7 +20,7 @@ class IncidentController extends ApiController
         $errors = [];
         $data   = [];
 
-        foreach (['reporter_information', 'reporter_phone', 'location', 'town', 'quarter', 'description', 'related_equipment', 'incident_type'] as $f) {
+        foreach (['reporter_information', 'reporter_phone', 'location', 'town', 'quarter', 'description', 'related_equipment', 'incident_type', 'voltage_level'] as $f) {
             if (isset($in[$f]) && $in[$f] !== '') {
                 $data[$f] = mb_substr(trim((string) $in[$f]), 0, 5000);
             }

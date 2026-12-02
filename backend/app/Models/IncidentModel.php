@@ -15,7 +15,7 @@ class IncidentModel extends Model
     protected $allowedFields    = [
         'incident_number', 'received_at', 'channel', 'source', 'reporter_information',
         'location', 'reported_location', 'occurred_at', 'duplicate_of_id', 'town', 'quarter', 'reporter_phone', 'nearby_places', 'geo_status', 'geo_source', 'geo_query', 'geo_points', 'latitude', 'longitude', 'description', 'related_equipment',
-        'incident_type', 'priority', 'status', 'current_step', 'target_unit_id',
+        'incident_type', 'voltage_level', 'priority', 'status', 'current_step', 'target_unit_id',
         'created_by', 'created_at', 'updated_at',
     ];
 

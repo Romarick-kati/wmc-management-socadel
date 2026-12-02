@@ -942,6 +942,10 @@ export const fr = {
   "reg.status": "Statut",
   "reg.continue": "Continuer le traitement",
   "att.added": "fichier(s) ajouté(s)",
+  "f.voltage_level": "Niveau de tension (si connu)",
+  "f.sensitive_client": "Client sensible",
+  "f.requalification_reason": "Motif de requalification",
+  "f.unit_proposed_priority": "Priorité proposée par l’unité demandeuse",
 } as const;
 
 export const en = {
@@ -1887,6 +1891,10 @@ export const en = {
   "reg.status": "Status",
   "reg.continue": "Continue processing",
   "att.added": "file(s) added",
+  "f.voltage_level": "Voltage level (if known)",
+  "f.sensitive_client": "Sensitive client",
+  "f.requalification_reason": "Requalification reason",
+  "f.unit_proposed_priority": "Priority proposed by the requesting unit",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

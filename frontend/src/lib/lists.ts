@@ -3,6 +3,12 @@
  * the operator can pick a value or type another one. Keys are "step.field".
  */
 export const LISTS: Record<string, string[]> = {
+  // Priority presentation, rule 7: sensitive clients raise the impact
+  'impact.sensitive_client': ['Hospital or health centre', 'Emergency centre', 'Security infrastructure', 'Strategic installation', 'Critical telecommunication', 'Essential public infrastructure', 'Other priority client (reference list)'],
+  // Priority presentation, rule 8: a change of situation requalifies the priority
+  'priority.requalification_reason': ['Significant deterioration', 'Increased aggravation risk or stronger impact', 'Loss of redundancy or major aggravation', 'Immediate danger to people', 'Other'],
+  // Priority presentation, rule 9: the requesting unit may propose a priority, it cannot impose one
+  'priority.unit_proposed_priority': ['P0', 'P1', 'P2', 'P3'],
   'wo.intervention_type': ['Inspection', 'Diagnosis', 'Repair', 'Replacement', 'Preventive Maintenance', 'Corrective Maintenance', 'Network Restoration', 'Emergency Intervention', 'Other'],
   'preparation.competency': ['Electrical Technician', 'Network Technician', 'Cable Technician', 'Transformer Technician', 'Civil Works Technician', 'Specialist Team', 'Other'],
   'preparation.materials_status': ['Not Started', 'In Preparation', 'Ready', 'Incomplete', 'Not Required'],
