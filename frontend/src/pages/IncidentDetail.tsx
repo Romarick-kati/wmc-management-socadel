@@ -144,7 +144,7 @@ export default function IncidentDetail() {
               <div className="font-semibold text-socadel-navy">{t('reg.nextStepText')}</div>
             </div>
           </div>
-          <button className="btn-primary !px-6 !py-3 text-base shadow-lg ring-4 ring-socadel-blue/20 animate-pulse" onClick={() => nav(`/incidents/${d.incident.id}`, { replace: true })}>
+          <button className="btn-primary !px-6 !py-3 text-base shadow-lg cta-ring" onClick={() => nav(`/incidents/${d.incident.id}`, { replace: true })}>
             {t('reg.continue')}<i className="fa-solid fa-arrow-right" aria-hidden="true" />
           </button>
         </section>

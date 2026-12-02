@@ -969,6 +969,11 @@ export const fr = {
   "map.savePosition": "Enregistrer la position",
   "map.saved": "Position enregistrée.",
   "map.outside": "Position enregistrée, mais elle est hors du Cameroun : vérifiez le repère.",
+  "map.calculating": "Calcul de l’heure d’arrivée…",
+  "map.autoTitle": "Heure d’arrivée calculée automatiquement",
+  "map.optionalHint": "Le placement sur la carte est facultatif : il ne sert qu’en cas de base introuvable.",
+  "map.adjust": "Ajuster la position de l’équipe (facultatif)",
+  "map.recalculate": "Recalculer",
 } as const;
 
 export const en = {
@@ -1941,6 +1946,11 @@ export const en = {
   "map.savePosition": "Save the position",
   "map.saved": "Position saved.",
   "map.outside": "Position saved, but it is outside Cameroon: check the marker.",
+  "map.calculating": "Calculating the arrival time…",
+  "map.autoTitle": "Arrival time calculated automatically",
+  "map.optionalHint": "Placing the team on the map is optional: it is only needed when the base cannot be located.",
+  "map.adjust": "Adjust the team position (optional)",
+  "map.recalculate": "Recalculate",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

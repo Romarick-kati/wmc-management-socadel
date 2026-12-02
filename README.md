@@ -67,6 +67,7 @@ python api_duplicates_auto_test.py
 python api_edit_place_test.py
 python api_archive_compare_test.py
 python api_travel_test.py          # travel estimate with traffic; hand placement of the incident
+python api_auto_travel_test.py     # automatic arrival time from the team base (no manual input)
 python e2e_work_order_isolation.py  # browser: work orders always belong to the incident they were created on
 python e2e_ui_smoke.py        # browser: main flow on the current screens (sign-in, registration,
                                # qualification, work order, photos, archive)
@@ -91,6 +92,9 @@ documentation/      test scripts, English guides, and fr/ (French project docume
 - **Translations.** All visible text lives in `frontend/src/i18n/translations.ts` (French and English,
   identical keys). Do not hard-code visible text in components.
 - **Choice lists.** Lists from the process document are in `frontend/src/lib/lists.ts`.
+- **Automatic positions.** The incident position and the team base are calculated by the system from their names
+  (OpenStreetMap). This needs internet access on the server. If it is unavailable, the record says why, and the
+  operator can place the point on the map (optional).
 - **Travel estimate.** Without a routing server (`travel.routing_url`), the arrival time uses the straight-line
   distance x road factor, at an average speed adjusted for the traffic windows (Douala time). Live traffic needs a
   routing or traffic service with an account; it is not included. All travel settings are provisional: calibrate them.

@@ -27,16 +27,19 @@ interface Props {
   onDone: () => void;
   /** Values shown before the first save (e.g. coordinates already known). */
   initial?: Record<string, unknown>;
+  /** A value calculated outside the form (e.g. the arrival time), written into one field when n changes. */
+  fillField?: { name: string; value: string; n: number };
   /** Content shown above the fields (e.g. an inline team creation or a location button). */
   above?: React.ReactNode;
 }
 
-export default function StepForm({ step, endpoint, events, missing = [], dynamicOptions = {}, disabledReason, defaultOpen, onDone, checklist = [], initial, above }: Props) {
+export default function StepForm({ step, endpoint, events, missing = [], dynamicOptions = {}, disabledReason, defaultOpen, onDone, checklist = [], initial, above, fillField }: Props) {
   const { t, fmtDate, lang } = useI18n();
   const last = useMemo(() => [...events].sort((a, b) => b.id - a.id)[0], [events]);
   const [checked, setChecked] = useState<string[]>(() => (last?.data?.checklist as string[] | undefined) ?? []);
   const locked = missing.length > 0 || !!disabledReason;
   const [open, setOpen] = useState(!!defaultOpen);
+  useEffect(() => { if (fillField) setVals((v) => ({ ...v, [fillField.name]: fillField.value })); }, [fillField?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (defaultOpen) setOpen(true); }, [defaultOpen]);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});

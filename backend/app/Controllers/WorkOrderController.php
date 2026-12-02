@@ -132,4 +132,33 @@ class WorkOrderController extends ApiController
 
         return $this->ok(['data' => array_map(fn ($r) => array_merge($r, ['id' => (int) $r['id'], 'work_orders_count' => (int) $r['work_orders_count']]), $rows)]);
     }
+
+    /**
+     * Arrival time of the assigned team at the incident, calculated by the system from the team's base
+     * and the incident's position, with traffic (Libraries/Travel). No manual input is needed.
+     */
+    public function autoTravel($id = null)
+    {
+        if ($deny = Access::deny('work_orders')) { return $deny; }
+        $db = db_connect();
+        $wo = $db->table('work_orders w')->select('w.id, w.incident_id, w.team_id, t.latitude AS team_lat, t.longitude AS team_lng, t.name AS team_name, t.geo_status AS team_geo, i.latitude AS inc_lat, i.longitude AS inc_lng')
+            ->join('field_teams t', 't.id = w.team_id', 'left')->join('incidents i', 'i.id = w.incident_id', 'left')
+            ->where('w.id', (int) $id)->get()->getRowArray();
+        if (! $wo) { return $this->fail('Work order not found.', 404); }
+        if (empty($wo['team_id'])) { return $this->fail('A field team must be designated first (step 9).', 409); }
+        if ($wo['team_lat'] === null || $wo['team_lng'] === null) {
+            return $this->fail('The team base has not been located (' . ($wo['team_geo'] ?? 'no base') . '). Check the base name, or place the team on the map.', 409, ['team' => $wo['team_geo'] ?? 'no_base']);
+        }
+        if ($wo['inc_lat'] === null || $wo['inc_lng'] === null) {
+            return $this->fail('The incident has no position yet.', 409);
+        }
+        $depart = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        if (! empty($this->input()['depart_at'])) {
+            try { $depart = (new \DateTimeImmutable((string) $this->input()['depart_at']))->setTimezone(new \DateTimeZone('UTC')); }
+            catch (\Exception $e) { return $this->fail('Invalid departure time.', 422, ['depart_at' => 'invalid']); }
+        }
+        $est = \App\Libraries\Travel::estimate((float) $wo['team_lat'], (float) $wo['team_lng'], (float) $wo['inc_lat'], (float) $wo['inc_lng'], $depart);
+
+        return $this->ok(['data' => array_merge($est, ['team' => $wo['team_name'], 'origin' => 'team base (automatic)'])]);
+    }
 }

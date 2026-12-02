@@ -35,6 +35,7 @@ class ReferenceController extends ApiController
         if ($e) { return $this->fail('Invalid or missing values.', 422, $e); }
         if (isset($d['is_active'])) { $d['is_active'] = $d['is_active'] ? 1 : 0; }
         if ($d) { $d['updated_at'] = \App\Libraries\Clock::now(); $m->update((int) $id, $d); }
+        if (isset($d['base']) || isset($d['zone'])) { \App\Libraries\TeamLocator::apply((int) $id); }
 
         return $this->ok(['unit' => $m->find((int) $id)]);
     }
@@ -70,6 +71,7 @@ class ReferenceController extends ApiController
         $d['availability'] = $d['availability'] ?? 'Available';
         $d['created_at']   = \App\Libraries\Clock::now();
         $id = $m->insert($d, true);
+        \App\Libraries\TeamLocator::apply((int) $id);
 
         return $this->ok(['team' => $m->find($id)], 201);
     }
