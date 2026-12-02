@@ -58,6 +58,8 @@ $routes->group('api', static function (RouteCollection $routes) {
 
         // Attachments (incident photos/documents, field photos)
         $routes->get('incidents/(:num)/attachments', 'AttachmentController::listForIncident/$1');
+        $routes->post('incidents/(:num)/position', 'IncidentController::setPosition/$1');
+        $routes->post('incidents/(:num)/travel', 'IncidentController::travel/$1');
         $routes->post('incidents/(:num)/attachments', 'AttachmentController::uploadToIncident/$1');
         $routes->get('work-orders/(:num)/attachments', 'AttachmentController::listForWorkOrder/$1');
         $routes->post('work-orders/(:num)/attachments', 'AttachmentController::uploadToWorkOrder/$1');

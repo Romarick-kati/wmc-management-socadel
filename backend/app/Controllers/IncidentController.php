@@ -275,4 +275,52 @@ class IncidentController extends ApiController
 
         return $server->format('Y-m-d H:i:s');
     }
+
+    /** Position placed by hand on the map (exact position, instead of the place name). */
+    public function setPosition($id = null)
+    {
+        if ($deny = Access::deny('qualification')) { return $deny; }
+        $in  = $this->input();
+        $lat = filter_var($in['latitude'] ?? null, FILTER_VALIDATE_FLOAT);
+        $lng = filter_var($in['longitude'] ?? null, FILTER_VALIDATE_FLOAT);
+        if ($lat === false || $lng === false || $lat === null || $lng === null || abs($lat) > 90 || abs($lng) > 180) {
+            return $this->fail('Invalid coordinates.', 422, ['latitude' => 'invalid']);
+        }
+        $db = db_connect();
+        $row = $db->table('incidents')->where('id', (int) $id)->where('deleted_at IS NULL', null, false)->get()->getRowArray();
+        if (! $row) { return $this->fail('Incident not found.', 404); }
+        $db->table('incidents')->where('id', (int) $id)->update([
+            'latitude' => round((float) $lat, 7), 'longitude' => round((float) $lng, 7),
+            'geo_status' => 'found', 'geo_source' => 'Placed by hand on the map', 'geo_query' => null,
+        ]);
+        \App\Libraries\Duplicates::check((int) $id);
+        // Inside Cameroon: 1.6 to 13.1 N, 8.4 to 16.3 E (a warning only, the position is kept)
+        $inside = $lat >= 1.6 && $lat <= 13.1 && $lng >= 8.4 && $lng <= 16.3;
+
+        return $this->ok(['message' => 'Position saved.', 'latitude' => (float) $lat, 'longitude' => (float) $lng, 'inside_cameroon' => $inside]);
+    }
+
+    /** Time to reach the incident from a team position, with traffic (see Libraries/Travel). */
+    public function travel($id = null)
+    {
+        if ($deny = Access::deny('work_orders')) { return $deny; }
+        $in   = $this->input();
+        $from = [filter_var($in['from_lat'] ?? null, FILTER_VALIDATE_FLOAT), filter_var($in['from_lng'] ?? null, FILTER_VALIDATE_FLOAT)];
+        if (in_array(false, $from, true) || in_array(null, $from, true) || abs($from[0]) > 90 || abs($from[1]) > 180) {
+            return $this->fail('Invalid team position.', 422, ['from' => 'invalid']);
+        }
+        $db  = db_connect();
+        $row = $db->table('incidents')->select('latitude, longitude')->where('id', (int) $id)->get()->getRowArray();
+        if (! $row) { return $this->fail('Incident not found.', 404); }
+        if ($row['latitude'] === null || $row['longitude'] === null) {
+            return $this->fail('The incident has no position yet. Place it on the map first.', 409);
+        }
+        $depart = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        if (! empty($in['depart_at'])) {
+            try { $depart = (new \DateTimeImmutable((string) $in['depart_at']))->setTimezone(new \DateTimeZone('UTC')); }
+            catch (\Exception $e) { return $this->fail('Invalid departure time.', 422, ['depart_at' => 'invalid']); }
+        }
+
+        return $this->ok(['data' => \App\Libraries\Travel::estimate((float) $from[0], (float) $from[1], (float) $row['latitude'], (float) $row['longitude'], $depart)]);
+    }
 }

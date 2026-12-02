@@ -10,6 +10,7 @@ import { Card, Notice, PageHeader, PriorityBadge, Spinner, StatusBadge } from '.
 import StepForm from '../components/StepForm';
 import Timeline from '../components/Timeline';
 import Attachments from '../components/Attachments';
+import TravelPanel from '../components/TravelPanel';
 import ArchiveDialog from '../components/ArchiveDialog';
 
 interface Detail { work_order: WorkOrder; incident: Incident; events: WfEvent[]; network_tasks: NetworkTask[] }
@@ -55,6 +56,8 @@ function TeamQuickCreate({ workOrderId, onDone }: { workOrderId: number; onDone:
 }
 
 export default function WorkOrderDetail() {
+  // Arrival time calculated on the departure step (seeds that step's ETA field).
+  const [etaSeed, setEtaSeed] = useState<{ v: string; n: number } | null>(null);
   const { id } = useParams();
   const { t } = useI18n();
   const { config, user } = useAuth();
@@ -91,10 +94,11 @@ export default function WorkOrderDetail() {
     else if (key === 'blockage_resolved' && !blockedNow) reason = t('c.locked');
     else if (key === 'network_decision' && keys.has('wmc_validation') && !validated) reason = t('wo.notApproved');
     return (
-      <StepForm key={key} step={s} endpoint={`/work-orders/${wo.id}/steps/${key}`} events={d.events.filter((e) => e.step_key === key)}
+      <StepForm key={key === 'departure' ? `departure-${etaSeed?.n ?? 0}` : key} step={s} endpoint={`/work-orders/${wo.id}/steps/${key}`} events={d.events.filter((e) => e.step_key === key)}
         missing={s.requires.filter((r) => !keys.has(r))} disabledReason={reason} defaultOpen={nextKey === key} onDone={load}
         checklist={key === 'wmc_validation' ? (config?.checklist ?? []) : []}
-        above={key === 'field_report' ? <Attachments listPath={`/work-orders/${wo.id}/attachments`} uploadPath={`/work-orders/${wo.id}/attachments`} categories={['field_photo', 'document']} onChanged={load} /> : key === 'team_designation' && (config?.step_roles?.team_designation ?? []).includes(user?.role ?? '') && !keys.has('team_designation') && s.requires.every((r) => keys.has(r)) ? <TeamQuickCreate workOrderId={wo.id} onDone={load} /> : undefined}
+        {...(key === 'departure' ? { initial: etaSeed ? { eta: etaSeed.v } : undefined } : {})}
+        above={key === 'departure' ? <TravelPanel incidentId={wo.incident_id} onEta={(v: string) => setEtaSeed((p) => ({ v, n: (p?.n ?? 0) + 1 }))} /> : key === 'field_report' ? <Attachments listPath={`/work-orders/${wo.id}/attachments`} uploadPath={`/work-orders/${wo.id}/attachments`} categories={['field_photo', 'document']} onChanged={load} /> : key === 'team_designation' && (config?.step_roles?.team_designation ?? []).includes(user?.role ?? '') && !keys.has('team_designation') && s.requires.every((r) => keys.has(r)) ? <TeamQuickCreate workOrderId={wo.id} onDone={load} /> : undefined}
         dynamicOptions={key === 'team_designation' ? { team_id: teams.map((x) => ({ value: String(x.id), label: x.name })) } : {}} />
     );
   };
