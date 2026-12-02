@@ -134,41 +134,22 @@ export function CountUp({ value }: { value: number | string }) {
   return <>{v}</>;
 }
 
-const TONES: Record<string, string> = {
-  blue: 'bg-blue-50 text-socadel-blue',
-  green: 'bg-emerald-50 text-emerald-600',
-  amber: 'bg-amber-50 text-amber-600',
-  violet: 'bg-violet-50 text-violet-600',
-  red: 'bg-red-50 text-red-600',
+const TONES: Record<string, string> = { blue: 'blue', green: 'green', amber: 'amber', violet: 'violet', red: 'red' };
+const BARS: Record<string, string> = {
+  blue: 'bg-socadel-blue',
+  green: 'bg-emerald-500',
+  amber: 'bg-amber-500',
+  violet: 'bg-violet-500',
+  red: 'bg-red-500',
 };
-function useCountUp(target: number | string) {
-  const [shown, setShown] = useState<number | string>(typeof target === 'number' ? 0 : target);
-  useEffect(() => {
-    if (typeof target !== 'number') { setShown(target); return; }
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || target === 0) { setShown(target); return; }
-    const start = performance.now(), dur = 700;
-    let raf = 0;
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - k, 3);
-      setShown(Math.round(target * eased));
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target]);
-  return shown;
-}
 
 export function Kpi({ icon, label, value, tone = 'blue' }: { icon: string; label: string; value: number | string; tone?: keyof typeof TONES }) {
-  const shown = useCountUp(value);
   return (
-    <div className="card flex items-center gap-4 p-5">
-      <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-xl ${TONES[tone]}`}><i className={`fa-solid ${icon} text-lg`} aria-hidden="true" /></span>
-      <div>
-        <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
-        <div className="mt-1 text-3xl font-semibold tabular-nums text-socadel-navy">{shown}</div>
-      </div>
+    <div className="card relative overflow-hidden p-5">
+      <span className={`absolute inset-y-0 left-0 w-1 ${BARS[tone]}`} aria-hidden="true" />
+      <i className={`fa-solid ${icon} absolute right-5 top-5 text-base text-socadel-blue/80`} aria-hidden="true" />
+      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="mt-2 text-3xl font-semibold tabular-nums text-socadel-navy"><CountUp value={value} /></div>
     </div>
   );
 }

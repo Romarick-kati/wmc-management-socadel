@@ -212,7 +212,7 @@ export default function IncidentDetail() {
             <aside className="card h-fit p-3 lg:sticky lg:top-4">
               {[1, 2, 3, 4, 5].map((ph) => (
                 <div key={ph} className="mb-3 last:mb-0">
-                  <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">{t(`ph.${ph}`)}</div>
+                  <div className="flex items-center gap-2 px-2 pb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-socadel-blue"><span className="h-px flex-1 bg-socadel-blue/20" />{t(`ph.${ph}`)}</div>
                   <ul>
                     {FLOW.filter((f) => f.phase === ph).map((f) => {
                       const isDone = done(f.key);
@@ -220,9 +220,9 @@ export default function IncidentDetail() {
                       return (
                         <li key={f.key}>
                           <button onClick={() => setSel(f.key)} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors ${isCur ? 'bg-socadel-navy text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
-                            <i className={`fa-solid ${isDone ? 'fa-circle-check text-emerald-500' : 'fa-circle text-slate-300'} text-xs`} />
+                            <i className={`${isCur ? 'fa-solid fa-circle-dot text-white' : isDone ? 'fa-solid fa-circle-check text-emerald-500' : 'fa-regular fa-circle text-slate-400'} text-xs`} aria-hidden="true" />
                             <span className="flex-1">{label(f.key)}</span>
-                            {isDone && !isCur && <span className="text-[10px] font-semibold text-emerald-600">{t('proc.done')}</span>}
+                            {isDone && !isCur && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{t('proc.done')}</span>}
                           </button>
                         </li>
                       );

@@ -25,7 +25,7 @@ export default function IncidentTable({ rows, compact = false }: { rows: Inciden
               <td className="td"><StatusBadge kind="st" value={r.status} /></td>
               {!compact && <td className="td text-xs text-slate-500">{r.status === 'Closed' ? '—' : t(`w.${r.current_step}`)}</td>}
               <td className="td whitespace-nowrap text-slate-500">{fmtDate(r.received_at)}</td>
-              <td className="td text-right"><Link to={`/incidents/${r.id}`} className="btn-ghost !py-1" aria-label={t('c.view')}><i className="fa-solid fa-arrow-right" /></Link></td>
+              <td className="td text-right"><Link to={`/incidents/${r.id}`} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-socadel-blue/30 text-socadel-blue transition hover:border-socadel-blue hover:bg-socadel-blue hover:text-white" aria-label={t('c.view')}><i className="fa-solid fa-arrow-right" aria-hidden="true" /></Link></td>
             </tr>
           ))}
         </tbody>
