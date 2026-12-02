@@ -38,6 +38,13 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
   const [category, setCategory] = useState(categories[0]);
   const [description, setDescription] = useState('');
   const [camera, setCamera] = useState(false);
+  const [drag, setDrag] = useState(false);
+  // incident folder: one ZIP with everything attached to the incident
+  const folderPath = listPath.match(/^\/incidents\/\d+/) ? `${listPath}/folder` : null;
+  const downloadFolder = async () => {
+    try { saveBlob(await fetchBlob(folderPath!), `${listPath.split('/')[2]}-folder.zip`); }
+    catch { setMsg({ tone: 'red', text: t('c.error') }); }
+  };
   const [msg, setMsg] = useState<{ tone: 'blue' | 'red'; text: string; list?: { name: string; reason: string }[] } | null>(null);
   const canDelete = ['administrator', 'wmc_operator', 'wmc_supervisor'].includes(useAuth().user?.role ?? '');
 
@@ -85,7 +92,20 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
 
   return (
     <div className="space-y-4">
-      <form onSubmit={(e) => e.preventDefault()} className="rounded-lg border border-dashed border-slate-300 p-4">
+      {folderPath && (
+        <div className="mb-3 flex justify-end">
+          <button type="button" className="btn-ghost" onClick={downloadFolder}><i className="fa-solid fa-folder-open" aria-hidden="true" />{t('att.folder')}</button>
+        </div>
+      )}
+      <form onSubmit={(e) => e.preventDefault()}
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); const list = Array.from(e.dataTransfer.files); if (list.length) sendFiles(list); }}
+        className={`attach-zone flex min-h-[200px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-300 ${drag ? 'border-socadel-blue bg-blue-50 scale-[1.01]' : 'border-slate-300 bg-slate-50/60 hover:border-socadel-blue/60 hover:bg-white'}`}>
+        <span className={`flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-200 transition-transform duration-300 ${drag ? '-translate-y-1' : ''}`}>
+          <i className="fa-solid fa-cloud-arrow-up text-2xl text-socadel-blue" aria-hidden="true" />
+        </span>
+        <div className="text-sm font-semibold text-socadel-navy">{t('att.dropHere')}</div>
         <div className="grid gap-3 sm:grid-cols-3">
           <div><label className="label">{t('att.category')}</label>
             <select className="input" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
@@ -96,7 +116,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
           <div className="sm:col-span-3">
             <label className="label">{t('att.file')}</label>
             {category !== 'document' && (
-              <button type="button" className="btn-ghost" onClick={() => setCamera(true)}><i className="fa-solid fa-camera" />{t('att.takePhoto')}</button>
+              <button type="button" className="btn-primary" onClick={() => setCamera(true)}><i className="fa-solid fa-camera" />{t('att.takePhoto')}</button>
             )}
             <label className="btn-ghost cursor-pointer"><i className="fa-solid fa-image" />{category === 'document' ? t('att.chooseFiles') : t('att.fromGallery')}
               <input type="file" multiple accept={(category === 'document' ? docExt : photoExt).map((e) => `.${e}`).join(',')} className="hidden" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ''; sendFiles(list); }} /></label>

@@ -62,7 +62,7 @@ with sync_playwright() as p:
     # 2. qualification in the process view
     pg.wait_for_selector("text=Traitement", timeout=10000); pg.click('button:has-text("Traitement")'); pg.wait_for_timeout(800)
     pg.click('aside button:has-text("Qualification de l’incident")'); pg.wait_for_timeout(700)
-    q = pg.locator("section form").filter(has=pg.locator("button.btn-primary")).first
+    q = pg.locator("section form").filter(has=pg.get_by_role("button", name="Enregistrer", exact=True)).first
     q.locator("input").first.fill("Carrefour Akwa " + SFX)
     q.locator("button.btn-primary").first.click(); pg.wait_for_timeout(1500)
     evs, _ = events(op, inc_id)
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     # 4. work order created inside the process
     pg.reload(); pg.wait_for_timeout(1200); pg.click('button:has-text("Traitement")'); pg.wait_for_timeout(600)
     pg.click('aside button:has-text("Ordres de travail")'); pg.wait_for_timeout(700)
-    wo_form = pg.locator("section form").filter(has=pg.locator("textarea")).first
+    wo_form = pg.locator("section form").filter(has=pg.locator("textarea")).filter(has=pg.locator("select")).first
     wo_form.locator("select").first.select_option("Repair")
     wo_form.locator("textarea").first.fill("Replace pole " + SFX)
     wo_form.locator("button.btn-primary").first.click(); pg.wait_for_timeout(1500)

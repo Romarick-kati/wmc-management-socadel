@@ -974,6 +974,11 @@ export const fr = {
   "map.optionalHint": "Le placement sur la carte est facultatif : il ne sert qu’en cas de base introuvable.",
   "map.adjust": "Ajuster la position de l’équipe (facultatif)",
   "map.recalculate": "Recalculer",
+  "att.folder": "Télécharger le dossier de l’incident (ZIP)",
+  "att.dropHere": "Glissez vos photos et documents ici, ou utilisez les boutons ci-dessous",
+  "cam.hint": "Cadrez la photo, puis prenez-la.",
+  "cam.retake": "Reprendre",
+  "cam.use": "Utiliser cette photo",
 } as const;
 
 export const en = {
@@ -1951,6 +1956,11 @@ export const en = {
   "map.optionalHint": "Placing the team on the map is optional: it is only needed when the base cannot be located.",
   "map.adjust": "Adjust the team position (optional)",
   "map.recalculate": "Recalculate",
+  "att.folder": "Download the incident folder (ZIP)",
+  "att.dropHere": "Drop your photos and documents here, or use the buttons below",
+  "cam.hint": "Frame the photo, then take it.",
+  "cam.retake": "Retake",
+  "cam.use": "Use this photo",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

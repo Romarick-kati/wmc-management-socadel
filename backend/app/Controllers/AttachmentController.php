@@ -167,4 +167,38 @@ class AttachmentController extends ApiController
             ->setHeader('Cache-Control', 'private, max-age=300')
             ->setBody(file_get_contents($path));
     }
+
+    /** The incident folder: all its attachments, grouped by work order and category, as one ZIP download. */
+    public function folderForIncident($id = null)
+    {
+        if ($deny = Access::deny('attachments')) { return $deny; }
+        $db = db_connect();
+        $inc = $db->table('incidents')->select('incident_number')->where('id', (int) $id)->get()->getRowArray();
+        if (! $inc) { return $this->fail('Incident not found.', 404); }
+        $rows = $db->table('attachments a')->select('a.stored_name, a.original_name, a.category, a.work_order_id, w.wo_number')
+            ->join('work_orders w', 'w.id = a.work_order_id', 'left')
+            ->groupStart()->where('a.incident_id', (int) $id)->orWhere('w.incident_id', (int) $id)->groupEnd()
+            ->orderBy('a.id', 'ASC')->get()->getResultArray();
+
+        $zip = new \App\Libraries\StoredZip();
+        $used = [];
+        $missing = 0;
+        foreach ($rows as $r) {
+            $path = WRITEPATH . 'uploads/attachments/' . $r['stored_name'];
+            if (! is_file($path)) { $missing++; continue; }
+            $folder = $r['wo_number'] ? preg_replace('/[^A-Za-z0-9._-]/', '_', (string) $r['wo_number']) : 'incident';
+            $name = $folder . '/' . preg_replace('/[^A-Za-z0-9._-]/', '_', (string) $r['category']) . '/' . preg_replace('/[^\p{L}\p{N}._ -]/u', '_', (string) $r['original_name']);
+            $base = $name; $n = 2;
+            while (isset($used[$name])) { $name = preg_replace('/(\.[^.\/]*)?$/', ' (' . $n++ . ')$0', $base, 1); }
+            $used[$name] = true;
+            $zip->add($name, (string) file_get_contents($path));
+        }
+        if ($rows === []) { return $this->fail('This incident has no attachments.', 404); }
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/zip')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $inc['incident_number'] . '-folder.zip"')
+            ->setHeader('X-Content-Type-Options', 'nosniff')
+            ->setBody($zip->output());
+    }
 }

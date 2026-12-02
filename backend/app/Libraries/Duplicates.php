@@ -26,15 +26,27 @@ class Duplicates
     {
         $db  = db_connect();
         $inc = $db->table('incidents')->where('id', $incidentId)->get()->getRowArray();
-        if (! $inc || $inc['latitude'] === null || $inc['longitude'] === null) {
-            $db->table('incidents')->where('id', $incidentId)->update(['duplicate_checked' => 0, 'duplicate_of_id' => null]);
+        if (! $inc) { return []; }
+        $days  = (int) (Settings::get('duplicates.window_days') ?? 30);
+        $since = date('Y-m-d H:i:s', strtotime(Clock::now()) - $days * 86400);
+        $hasPos = $inc['latitude'] !== null && $inc['longitude'] !== null;
+        if (! $hasPos) {
+            // No position yet (no internet, or not calculated): the same town, district and place name is a duplicate.
+            $norm = fn ($v) => mb_strtolower(trim(preg_replace('/\s+/', ' ', (string) $v)));
+            $rows = $db->table('incidents')->select('id, incident_number, location, quarter, town, received_at, status')
+                ->where('id <>', $incidentId)->where('deleted_at IS NULL', null, false)->where('status <>', 'Closed')
+                ->where('received_at >=', $since)->get()->getResultArray();
+            $found = [];
+            foreach ($rows as $r) {
+                if ($norm($r['location']) !== '' && $norm($r['location']) === $norm($inc['location']) && $norm($r['quarter']) === $norm($inc['quarter']) && $norm($r['town']) === $norm($inc['town'])) {
+                    $found[] = ['id' => (int) $r['id'], 'incident_number' => $r['incident_number'], 'location' => $r['location'], 'quarter' => $r['quarter'], 'received_at' => $r['received_at'], 'status' => $r['status'], 'distance_m' => null, 'match' => 'place_name'];
+                }
+            }
+            $db->table('incidents')->where('id', $incidentId)->update(['duplicate_checked' => $found ? 1 : 0, 'duplicate_of_id' => $found ? $found[0]['id'] : null]);
 
-            return [];
+            return $found;
         }
         $radius = (float) (Settings::get('duplicates.radius_m') ?? 100);
-        $days   = (int) (Settings::get('duplicates.window_days') ?? 30);
-        $since  = date('Y-m-d H:i:s', strtotime(Clock::now()) - $days * 86400);
-
         $rows = $db->table('incidents')
             ->select('id, incident_number, location, quarter, town, received_at, status, latitude, longitude')
             ->where('id <>', $incidentId)->where('deleted_at IS NULL', null, false)
