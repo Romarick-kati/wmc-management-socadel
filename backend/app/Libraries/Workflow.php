@@ -169,10 +169,10 @@ class Workflow
 
                 'work_done'    => ['t' => 'text', 'req' => true],
                 'tests_checks' => ['t' => 'text'],
-                'restoration'  => ['t' => 'enum', 'in' => ['none', 'partial', 'complete']],
             ]],
             't1' => ['no' => '17', 'scope' => 'work_order', 'requires' => ['execution'], 'fields' => [
                 'restored_at'        => ['t' => 'dt'],
+                'restoration_status' => ['t' => 'text'],
                 'service_restored'   => ['t' => 'text'],
                 'temporary_solution' => ['t' => 'text'],
                 'follow_up_needed'   => ['t' => 'text'],

@@ -34,8 +34,9 @@ export const LISTS: Record<string, string[]> = {
   'arrival.contact_status': ['Contact Not Made', 'Contact Made', 'Contact Unavailable', 'Not Applicable'],
   'diagnosis.diagnosis_result': ['Fault Confirmed', 'Fault Not Confirmed', 'Fault Located', 'Fault Not Located', 'Multiple Faults Identified', 'Further Investigation Required'],
   'execution.tests_checks': ['Not Tested', 'Testing in Progress', 'Passed', 'Failed', 'Further Testing Required'],
-  'execution.restoration': ['Not Started', 'In Progress', 'Restored', 'Not Required'],
-  'execution.service_restored': ['Not Restored', 'Partially Restored', 'Temporarily Restored', 'Fully Restored'],
+  // T1 (temporary restoration) is step 17, not step 16 (process document)
+  't1.restoration_status': ['Not Started', 'In Progress', 'Restored', 'Not Required'],
+  't1.service_restored': ['Not Restored', 'Partially Restored', 'Temporarily Restored', 'Fully Restored'],
   'execution.resolution': ['Not Started', 'In Progress', 'Completed', 'Not Required'],
   'execution.final_tests': ['Pending', 'Passed', 'Failed', 'Requires Further Work'],
   'field_report.report_status': ['Draft', 'Submitted', 'Returned for Correction', 'Resubmitted'],

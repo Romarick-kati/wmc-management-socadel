@@ -82,10 +82,10 @@ export const STEPS: Record<string, StepDef> = {
   ] },
   blockage_resolved: { key: 'blockage_resolved', no: '15', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [T('resolution_notes')] },
   execution: { key: 'execution', no: '16', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [ { name: 'authorisation_status', type: 'text' },
-    T('work_done', { req: true }), T('tests_checks'), { name: 'restoration', type: 'select', options: opt('rs', ['none', 'partial', 'complete']) },
+    T('work_done', { req: true }), T('tests_checks'),
   ] },
   t1: { key: 't1', no: '17', scope: 'work_order', requires: ['execution'], phase: 4, fields: [
-    DT('restored_at'), T('service_restored'), T('temporary_solution'), T('follow_up_needed'),
+    DT('restored_at'), { name: 'restoration_status', type: 'text' }, T('service_restored'), T('temporary_solution'), T('follow_up_needed'),
   ] },
   t2: { key: 't2', no: '18', scope: 'work_order', requires: ['execution'], phase: 4, fields: [
     DT('completed_at'), T('resolution'), T('final_tests'), B('returned_to_service'),

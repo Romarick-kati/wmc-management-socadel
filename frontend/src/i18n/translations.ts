@@ -980,6 +980,7 @@ export const fr = {
   "cam.retake": "Reprendre",
   "cam.use": "Utiliser cette photo",
   "team.duplicate": "Une équipe porte déjà ce nom. Choisissez un autre nom.",
+  "f.restoration_status": "Statut du rétablissement temporaire (T1)",
 } as const;
 
 export const en = {
@@ -1963,6 +1964,7 @@ export const en = {
   "cam.retake": "Retake",
   "cam.use": "Use this photo",
   "team.duplicate": "A team with this name already exists. Choose another name.",
+  "f.restoration_status": "Temporary restoration status (T1)",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
