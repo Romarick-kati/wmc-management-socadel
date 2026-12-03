@@ -78,9 +78,10 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
     });
     if (checklist.length) payload.checklist = checked;
     try {
-      await api.post(endpoint, payload);
+      const res = await api.post<{ queued?: boolean }>(endpoint, payload);
       setOpen(false);
-      setMsg({ ok: true, text: t('c.saved') });
+      // Offline: the change is kept on this device and sent when the connection returns. Say so.
+      setMsg({ ok: true, text: res?.queued ? t('offline.queued') : t('c.saved') });
       onDone();
     } catch (err) {
       if (err instanceof ApiError) {

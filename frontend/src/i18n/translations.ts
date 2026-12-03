@@ -985,6 +985,7 @@ export const fr = {
   "val.Rejected": "Refusé",
   "val.Requires Correction": "À corriger",
   "c.records": "enregistrements",
+  "offline.queued": "Enregistré sur cet appareil. Il sera envoyé au serveur dès que la connexion reviendra.",
 } as const;
 
 export const en = {
@@ -1973,6 +1974,7 @@ export const en = {
   "val.Rejected": "Rejected",
   "val.Requires Correction": "To correct",
   "c.records": "records",
+  "offline.queued": "Saved on this device. It will be sent to the server as soon as the connection returns.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
