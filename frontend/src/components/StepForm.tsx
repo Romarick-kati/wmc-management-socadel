@@ -29,11 +29,13 @@ interface Props {
   initial?: Record<string, unknown>;
   /** A value calculated outside the form (e.g. the arrival time), written into one field when n changes. */
   fillField?: { name: string; value: string; n: number };
+  /** Outcome of the step when it is a decision (e.g. the WMC validation). */
+  outcome?: { label: string; tone: 'emerald' | 'amber' | 'red' };
   /** Content shown above the fields (e.g. an inline team creation or a location button). */
   above?: React.ReactNode;
 }
 
-export default function StepForm({ step, endpoint, events, missing = [], dynamicOptions = {}, disabledReason, defaultOpen, onDone, checklist = [], initial, above, fillField }: Props) {
+export default function StepForm({ step, endpoint, events, missing = [], dynamicOptions = {}, disabledReason, defaultOpen, onDone, checklist = [], initial, above, fillField, outcome }: Props) {
   const { t, fmtDate, lang } = useI18n();
   const last = useMemo(() => [...events].sort((a, b) => b.id - a.id)[0], [events]);
   const [checked, setChecked] = useState<string[]>(() => (last?.data?.checklist as string[] | undefined) ?? []);
@@ -94,15 +96,19 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
   const set = (n: string, v: unknown) => setVals((p) => ({ ...p, [n]: v }));
   const err = (f: FieldDef) => errors[f.name] && <p className="mt-1 text-xs text-red-600">{errors[f.name] === 'required' ? t('c.required') : t('c.invalid')}</p>;
 
+    const tone = outcome ? outcome.tone : last ? 'emerald' : null;
+    const ring = tone === 'red' ? 'border-red-200' : tone === 'amber' ? 'border-amber-200' : tone === 'emerald' ? 'border-emerald-200' : 'border-slate-200';
+    const disc = tone === 'red' ? 'bg-red-600' : tone === 'amber' ? 'bg-amber-500' : tone === 'emerald' ? 'bg-emerald-600' : '';
+
   return (
-    <div className={`rounded-xl border ${last ? 'border-emerald-200' : 'border-slate-200'} bg-white`}>
+    <div className={`rounded-xl border ${ring} bg-white`}>
       <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-        <span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-bold ${last ? 'bg-emerald-600 text-white' : locked ? 'bg-slate-200 text-slate-500' : 'bg-socadel-navy text-white'}`}>
-          {last ? <i className="fa-solid fa-check" /> : step.no}
+        <span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-bold ${tone ? `${disc} text-white` : locked ? 'bg-slate-200 text-slate-500' : 'bg-socadel-navy text-white'}`}>
+          {tone === 'red' ? <i className="fa-solid fa-xmark" /> : tone === 'amber' ? <i className="fa-solid fa-rotate-left" /> : last ? <i className="fa-solid fa-check" /> : step.no}
         </span>
         <span className="flex-1">
-          <span className="block text-sm font-semibold text-slate-800">{t(`s.${step.key}`)}</span>
-          {last && <span className="block text-xs text-slate-500">{fmtDate(last.created_at)}{last.user_name ? ` · ${t('c.by')} ${last.user_name}` : ''}{events.length > 1 ? ` · ×${events.length}` : ''}</span>}
+          <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-800">{t(`s.${step.key}`)}{outcome && <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${outcome.tone === 'red' ? 'bg-red-50 text-red-700' : outcome.tone === 'amber' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700'}`}>{outcome.label}</span>}</span>
+          {last && <span className="block text-xs text-slate-500">{fmtDate(last.created_at)}{last.user_name ? ` · ${t('c.by')} ${last.user_name}` : ''}{events.length > 1 ? ` · ${events.length} ${t('c.records')}` : ''}</span>}
         </span>
         {locked && !last && <Badge><i className="fa-solid fa-lock mr-1" />{t('c.locked')}</Badge>}
         <i className={`fa-solid fa-chevron-${open ? 'up' : 'down'} text-xs text-slate-400`} />

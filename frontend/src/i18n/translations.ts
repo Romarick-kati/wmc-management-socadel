@@ -934,7 +934,7 @@ export const fr = {
   "wo.pickFirst": "Sélectionnez un incident à gauche pour créer son ordre de travail.",
   "wo.forIncident": "Incident concerné",
   "c.fillRequired": "Complétez les champs obligatoires.",
-  "wo.notApproved": "Validation non approuvée : l’intervention revient au compte rendu terrain.",
+  "wo.notApproved": "Validation non approuvée : corrigez et réenregistrez le compte rendu terrain (étape 19).",
   "wo.createdTitle": "Ordre de travail créé",
   "wo.openWo": "Ouvrir l’ordre de travail",
   "wo.addAnother": "Ajouter un autre ordre de travail à cet incident",
@@ -981,6 +981,10 @@ export const fr = {
   "cam.use": "Utiliser cette photo",
   "team.duplicate": "Une équipe porte déjà ce nom. Choisissez un autre nom.",
   "f.restoration_status": "Statut du rétablissement temporaire (T1)",
+  "val.Approved": "Approuvé",
+  "val.Rejected": "Refusé",
+  "val.Requires Correction": "À corriger",
+  "c.records": "enregistrements",
 } as const;
 
 export const en = {
@@ -1918,7 +1922,7 @@ export const en = {
   "wo.pickFirst": "Select an incident on the left to create its work order.",
   "wo.forIncident": "Incident concerned",
   "c.fillRequired": "Please complete the required fields.",
-  "wo.notApproved": "Validation not approved: the work returns to the field report.",
+  "wo.notApproved": "Validation not approved: correct and save the field report again (step 19).",
   "wo.createdTitle": "Work order created",
   "wo.openWo": "Open the work order",
   "wo.addAnother": "Add another work order to this incident",
@@ -1965,6 +1969,10 @@ export const en = {
   "cam.use": "Use this photo",
   "team.duplicate": "A team with this name already exists. Choose another name.",
   "f.restoration_status": "Temporary restoration status (T1)",
+  "val.Approved": "Approved",
+  "val.Rejected": "Rejected",
+  "val.Requires Correction": "To correct",
+  "c.records": "records",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

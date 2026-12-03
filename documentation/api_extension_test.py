@@ -67,6 +67,7 @@ setv("validation.checklist", [{"id": "photos", "fr": "Photos présentes", "en": 
 check("required checklist item blocks validation", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved"}).status_code == 422)
 r = call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "checklist": ["photos", "bogus"]})
 check("checklist stored, unknown ids dropped", r.status_code == 201 and r.json()["event"]["data"]["checklist"] == ["photos"], r.text[:200])
+call("POST", f"/work-orders/{wo}/steps/field_report", OP, json={"work_summary": "Resubmitted", "team_signature": True})  # a new validation needs a resubmitted field report
 check("rejection needs no checklist", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Rejected"}).status_code == 201)
 call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "checklist": ["photos"]})
 setv("validation.checklist", []); setv("closure.require_customer_satisfaction", True)

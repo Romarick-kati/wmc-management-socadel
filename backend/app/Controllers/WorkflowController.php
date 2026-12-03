@@ -190,6 +190,14 @@ class WorkflowController extends ApiController
         return ($s && $i) ? ($matrix["$s|$i"] ?? null) : null;
     }
 
+    private function latestId(int $workOrderId, string $key): int
+    {
+        $row = db_connect()->table('workflow_events')->select('id')->where('work_order_id', $workOrderId)
+            ->where('step_key', $key)->orderBy('id', 'DESC')->get(1)->getRowArray();
+
+        return $row ? (int) $row['id'] : 0;
+    }
+
     private function latest(int $workOrderId, string $key): ?array
     {
         $row = db_connect()->table('workflow_events')->where('work_order_id', $workOrderId)
@@ -208,6 +216,13 @@ class WorkflowController extends ApiController
     private function preconditions(string $key, array $incident, ?array $wo, array $data)
     {
         $db = db_connect();
+
+        if ($key === 'wmc_validation' && $wo) {
+            $previous = $this->latestId((int) $wo['id'], 'wmc_validation');
+            if ($previous > 0 && $this->latestId((int) $wo['id'], 'field_report') <= $previous) {
+                return $this->fail('The field report must be corrected and saved again (step 19) before a new WMC validation.', 409, ['requires' => 'field_report']);
+            }
+        }
 
         if ($key === 'orient' && ! $db->table('exploitation_units')->where('id', $data['target_unit_id'])->where('is_active', 1)->countAllResults()) {
             return $this->fail('Exploitation unit not found.', 422, ['target_unit_id' => 'invalid']);
@@ -323,7 +338,11 @@ class WorkflowController extends ApiController
                 break;
             case 'wmc_validation':
                 if ($data['decision'] === 'Approved') {
+                    $ord(['status' => 'Done']);
                     $inc(['status' => 'Resolved', 'current_step' => '21']);
+                } elseif (in_array($data['decision'], ['Rejected', 'Requires Correction'], true)) {
+                    // refused or to correct: the work is not finished until the field report is saved again
+                    $ord(['status' => 'InProgress']);
                 }
                 break;
             case 'network_decision':
