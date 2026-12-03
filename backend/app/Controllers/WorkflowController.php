@@ -233,6 +233,14 @@ class WorkflowController extends ApiController
         if ($key === 'network_decision' && Settings::get('workflow.enforce_order') && ! $this->isValidated((int) $wo['id'])) {
             return $this->fail('The field report must be validated by WMC (step 20) first.', 409);
         }
+        if ($key === 'closure') {
+            // Closing the incident closes all its work orders: each must be finished first (field report saved = Done).
+            $open = $db->table('work_orders')->where('incident_id', $incident['id'])
+                ->whereNotIn('status', ['Done', 'Closed'])->where('deleted_at IS NULL', null, false)->countAllResults();
+            if ($open > 0) {
+                return $this->fail('Every work order must be finished (Done) before the incident is closed.', 409, ['work_orders' => 'open']);
+            }
+        }
         if ($key === 'closure' && Settings::get('closure.require_validated_reports')) {
             $ids = array_column($db->table('work_orders')->select('id')->where('incident_id', $incident['id'])->get()->getResultArray(), 'id');
             if (! $ids) {
