@@ -231,7 +231,7 @@ export default function IncidentDetail() {
             <aside className="card h-fit p-3 lg:sticky lg:top-4">
               {[1, 2, 3, 4, 5].map((ph) => (
                 <div key={ph} className="mb-3 last:mb-0">
-                  <div className="flex items-center gap-2 px-2 pb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-socadel-blue"><span className="h-px flex-1 bg-socadel-blue/20" />{t(`ph.${ph}`)}</div>
+                  <div className="flex items-center gap-2 px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500"><span className="h-px flex-1 bg-slate-200" />{t(`ph.${ph}`)}</div>
                   <ul>
                     {FLOW.filter((f) => f.phase === ph).map((f) => {
                       const isDone = done(f.key);

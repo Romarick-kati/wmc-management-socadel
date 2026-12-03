@@ -31,7 +31,11 @@ export default function Teams() {
     try {
       edit === 'new' ? await api.post('/field-teams', v) : await api.put(`/field-teams/${(edit as Team).id}`, v);
       setEdit(null); load();
-    } catch (x) { setErr(x instanceof ApiError && x.status === 409 ? t('c.invalid') : t('c.error')); }
+    } catch (x) {
+      if (x instanceof ApiError && x.status === 409) setErr(t('team.duplicate'));
+      else if (x instanceof ApiError && x.status === 422) setErr(t('c.fillRequired'));
+      else setErr(t('c.error'));
+    }
   }
   const set = (k: string, x: string) => setV((p) => ({ ...p, [k]: x }));
 

@@ -979,6 +979,7 @@ export const fr = {
   "cam.hint": "Cadrez la photo, puis prenez-la.",
   "cam.retake": "Reprendre",
   "cam.use": "Utiliser cette photo",
+  "team.duplicate": "Une équipe porte déjà ce nom. Choisissez un autre nom.",
 } as const;
 
 export const en = {
@@ -1961,6 +1962,7 @@ export const en = {
   "cam.hint": "Frame the photo, then take it.",
   "cam.retake": "Retake",
   "cam.use": "Use this photo",
+  "team.duplicate": "A team with this name already exists. Choose another name.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
