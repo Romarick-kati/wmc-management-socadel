@@ -986,6 +986,18 @@ export const fr = {
   "val.Requires Correction": "À corriger",
   "c.records": "enregistrements",
   "offline.queued": "Enregistré sur cet appareil. Il sera envoyé au serveur dès que la connexion reviendra.",
+  "arch2.title": "Archive des pièces jointes",
+  "arch2.subtitle": "Tous les fichiers de cet incident, réunis automatiquement sous son numéro.",
+  "arch2.open": "Ouvrir l’archive",
+  "arch2.back": "Retour à l’incident",
+  "arch2.total": "Total",
+  "arch2.photos": "Photos",
+  "arch2.docs": "Documents",
+  "arch2.files": "fichier(s)",
+  "arch2.workOrders": "ordre(s) de travail",
+  "arch2.noneShort": "Aucune pièce jointe",
+  "arch2.emptyTitle": "Archive vide",
+  "arch2.empty": "Aucune pièce jointe n’a été ajoutée à cet incident. Vous pouvez en ajouter ci-dessous : elles seront rangées automatiquement ici.",
 } as const;
 
 export const en = {
@@ -1975,6 +1987,18 @@ export const en = {
   "val.Requires Correction": "To correct",
   "c.records": "records",
   "offline.queued": "Saved on this device. It will be sent to the server as soon as the connection returns.",
+  "arch2.title": "Attachment archive",
+  "arch2.subtitle": "Every file of this incident, gathered automatically under its number.",
+  "arch2.open": "Open the archive",
+  "arch2.back": "Back to the incident",
+  "arch2.total": "Total",
+  "arch2.photos": "Photos",
+  "arch2.docs": "Documents",
+  "arch2.files": "file(s)",
+  "arch2.workOrders": "work order(s)",
+  "arch2.noneShort": "No attachments",
+  "arch2.emptyTitle": "Empty archive",
+  "arch2.empty": "No attachment has been added to this incident. You can add some below: they will be filed here automatically.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

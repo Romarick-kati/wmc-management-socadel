@@ -148,7 +148,7 @@ export default function IncidentDetail() {
             {t('reg.continue')}<i className="fa-solid fa-arrow-right" aria-hidden="true" />
           </button>
         </section>
-        <RegistrationSummary inc={d.incident} onChanged={load} />
+        <RegistrationSummary inc={d.incident} />
       </>
     );
   }
@@ -160,7 +160,7 @@ export default function IncidentDetail() {
           <a className="btn-ghost" href={`/print/incident/${inc.id}`} target="_blank" rel="noreferrer"><i className="fa-solid fa-file-pdf" />{t('rep.printIncident')}</a>
           <button className="btn-ghost" onClick={() => nav('/incidents')}><i className="fa-solid fa-arrow-left" />{t('c.back')}</button></>} />
 
-      <RegistrationSummary inc={inc} onChanged={load} />
+      <RegistrationSummary inc={inc} />
       <div className="card mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
         <div><span className="label !mb-0.5">{t('f.status')}</span><StatusBadge kind="st" value={inc.status} /></div>
         <div><span className="label !mb-0.5">{t('f.priority')}</span><PriorityBadge value={inc.priority} /></div>

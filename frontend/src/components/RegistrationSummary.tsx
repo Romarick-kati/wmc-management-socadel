@@ -1,9 +1,9 @@
 import { useI18n } from '../i18n';
-import Attachments from './Attachments';
+import AttachmentArchiveCard from './AttachmentArchiveCard';
 import type { Incident } from '../lib/types';
 
 /** Shown on the incident page after registration: the number, the three times, the report, and its attachments. */
-export default function RegistrationSummary({ inc, onChanged }: { inc: Incident & { created_by_name?: string | null }; onChanged: () => void }) {
+export default function RegistrationSummary({ inc }: { inc: Incident & { created_by_name?: string | null } }) {
   const { t, fmtDate } = useI18n();
   const times = [
     { icon: 'fa-clock', label: t('auto.received'), value: fmtDate(inc.received_at) },
@@ -64,11 +64,8 @@ export default function RegistrationSummary({ inc, onChanged }: { inc: Incident 
         </div>
       )}
 
-      <div className="border-t border-slate-100 px-6 py-5">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-          <i className="fa-solid fa-paperclip" aria-hidden="true" />{t('reg.attachments')}
-        </div>
-        <Attachments listPath={`/incidents/${inc.id}/attachments`} uploadPath={`/incidents/${inc.id}/attachments`} categories={['incident_photo', 'document']} onChanged={onChanged} />
+      <div className="border-t border-slate-100">
+        <AttachmentArchiveCard incidentId={inc.id} incidentNumber={inc.incident_number} />
       </div>
     </section>
   );

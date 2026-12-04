@@ -19,6 +19,7 @@ const PrintReport = lazy(() => import('./pages/PrintReport'));
 const Trash = lazy(() => import('./pages/Trash'));
 const ArchiveDetail = lazy(() => import('./pages/ArchiveDetail'));
 const WorkOrderCreate = lazy(() => import('./pages/WorkOrderCreate'));
+const IncidentArchive = lazy(() => import('./pages/IncidentArchive'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const MapPage = lazy(() => import('./pages/MapPage'));
 const Database = lazy(() => import('./pages/Database'));
@@ -87,6 +88,7 @@ function AppRoutes() {
         <Route path="trash" element={<Trash />} />
         <Route path="archives/:id" element={<ArchiveDetail />} />
         <Route path="work-orders/new" element={<WorkOrderCreate />} />
+        <Route path="incidents/:id/archive" element={<IncidentArchive />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="map" element={<MapPage />} />
         <Route path="database" element={<Database />} />
