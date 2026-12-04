@@ -689,7 +689,7 @@ export const fr = {
   "rec.reportedHint": "Saisissez seulement ce qui vous est communiqué. Une information manquante n’empêche pas l’enregistrement.",
   "geo.label": "Localisation automatique",
   "geo.coords": "Coordonnées",
-  "geo.found": "Coordonnées trouvées automatiquement",
+  "geo.found": "Position trouvée automatiquement sur la carte",
   "geo.not_found": "Lieu non reconnu : corrigez le nom du lieu, puis relancez la localisation.",
   "geo.unavailable": "Service de localisation indisponible pour le moment. Relancez plus tard.",
   "geo.no_place": "Aucun lieu indiqué : aucune coordonnée calculée.",
@@ -998,6 +998,10 @@ export const fr = {
   "arch2.noneShort": "Aucune pièce jointe",
   "arch2.emptyTitle": "Archive vide",
   "arch2.empty": "Aucune pièce jointe n’a été ajoutée à cet incident. Vous pouvez en ajouter ci-dessous : elles seront rangées automatiquement ici.",
+  "att.keptCount": "fichier(s) enregistré(s)",
+  "att.refusedCount": "refusé(s)",
+  "att.reason.no_extension": "Nom de fichier sans extension",
+  "geo.approximate": "Position approximative : seul le quartier ou la ville a été trouvé. Placez le point exact sur la carte.",
 } as const;
 
 export const en = {
@@ -1690,7 +1694,7 @@ export const en = {
   "rec.reportedHint": "Enter only what you are told. Missing information does not prevent registration.",
   "geo.label": "Automatic location",
   "geo.coords": "Coordinates",
-  "geo.found": "Coordinates found automatically",
+  "geo.found": "Position found automatically on the map",
   "geo.not_found": "Place not recognised: correct the place name, then run the location lookup again.",
   "geo.unavailable": "Location service unavailable for now. Try again later.",
   "geo.no_place": "No place given: no coordinates calculated.",
@@ -1999,6 +2003,10 @@ export const en = {
   "arch2.noneShort": "No attachments",
   "arch2.emptyTitle": "Empty archive",
   "arch2.empty": "No attachment has been added to this incident. You can add some below: they will be filed here automatically.",
+  "att.keptCount": "file(s) saved",
+  "att.refusedCount": "refused",
+  "att.reason.no_extension": "File name has no extension",
+  "geo.approximate": "Approximate position: only the district or the town was found. Place the exact point on the map.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

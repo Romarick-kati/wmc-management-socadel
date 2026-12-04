@@ -157,3 +157,6 @@ a { transition: color 160ms ease; }
 @keyframes wmcCta { 0% { box-shadow: 0 0 0 0 rgba(28,116,188,.55); } 70% { box-shadow: 0 0 0 14px rgba(28,116,188,0); } 100% { box-shadow: 0 0 0 0 rgba(28,116,188,0); } }
 .cta-ring { animation: wmcCta 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .cta-ring { animation: none !important; } }
+
+/* Outlined brand button: secondary actions such as Back. */
+.btn-outline { @apply btn border border-socadel-blue text-socadel-blue bg-white hover:bg-socadel-blue hover:text-white; }

@@ -18,13 +18,14 @@ interface Props {
 
 const sizeOf = (b: number) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`);
 
-/** Client-side pre-check (the server re-checks type, size and real content). */
-function precheck(files: File[], photoExt: string[], docExt: string[], maxMb: number, category: string) {
-  const allowed = category === 'document' ? docExt : photoExt;
+/** Client-side pre-check: any file type is accepted, except the types that can run code (the server re-checks). */
+const BLOCKED = ['php', 'phtml', 'phar', 'asp', 'aspx', 'jsp', 'cgi', 'pl', 'py', 'rb', 'sh', 'bash', 'bat', 'cmd', 'com', 'exe', 'msi', 'scr', 'dll', 'vbs', 'ps1', 'js', 'jse', 'wsf', 'jar', 'app', 'apk', 'html', 'htm', 'svg', 'xhtml', 'xml'];
+function precheck(files: File[], _photoExt: string[], _docExt: string[], maxMb: number, _category: string) {
   const bad: { name: string; reason: string }[] = [];
   const ok = files.filter((f) => {
-    const ext = f.name.split('.').pop()?.toLowerCase() ?? '';
-    if (!allowed.includes(ext)) { bad.push({ name: f.name, reason: 'att.reason.type_not_allowed' }); return false; }
+    const ext = f.name.includes('.') ? f.name.split('.').pop()!.toLowerCase() : '';
+    if (!ext) { bad.push({ name: f.name, reason: 'att.reason.no_extension' }); return false; }
+    if (BLOCKED.includes(ext)) { bad.push({ name: f.name, reason: 'att.reason.type_not_allowed' }); return false; }
     if (f.size > maxMb * 1048576 || f.size === 0) { bad.push({ name: f.name, reason: 'att.reason.size' }); return false; }
     return true;
   });
@@ -65,7 +66,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
   async function sendFiles(list: File[]) {
     if (!list.length) return;
     const { ok, bad } = precheck(list, photoExt, docExt, maxMb, category);
-    if (!ok.length) { setMsg({ tone: 'red', text: t('att.rejected'), list: bad.map((b) => ({ ...b, reason: t(b.reason) })) }); return; }
+    if (!ok.length) { setMsg({ tone: 'red', text: `0 ${t('att.keptCount')} · ${bad.length} ${t('att.refusedCount')}`, list: bad.map((b) => ({ ...b, reason: t(b.reason) })) }); return; }
     setMsg(null);
     const form = new FormData();
     form.append('category', category);
@@ -74,7 +75,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
     try {
       const r = await upload<{ saved: { id: number; name: string }[]; rejected: { name: string; reason: string }[] }>(uploadPath, form);
       const rej = [...bad, ...r.rejected];
-      setMsg({ tone: rej.length ? 'red' : 'blue', text: rej.length ? t('att.rejected') : t('c.saved'), list: rej.map((x) => ({ name: x.name, reason: t(`att.reason.${x.reason}`) })) });
+      setMsg({ tone: rej.length ? 'red' : 'blue', text: `${r.saved.length} ${t('att.keptCount')}${rej.length ? ` · ${rej.length} ${t('att.refusedCount')}` : ''}`, list: rej.map((x) => ({ name: x.name, reason: t(`att.reason.${x.reason}`) })) });
       setDescription('');
       load(); onChanged?.();
     } catch {
@@ -119,7 +120,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
               <button type="button" className="btn-primary" onClick={() => setCamera(true)}><i className="fa-solid fa-camera" />{t('att.takePhoto')}</button>
             )}
             <label className="btn-ghost cursor-pointer"><i className="fa-solid fa-image" />{category === 'document' ? t('att.chooseFiles') : t('att.fromGallery')}
-              <input type="file" multiple accept={(category === 'document' ? docExt : photoExt).map((e) => `.${e}`).join(',')} className="hidden" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ''; sendFiles(list); }} /></label>
+              <input type="file" multiple accept="*/*" className="hidden" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ''; sendFiles(list); }} /></label>
             <p className="mt-1 text-xs text-slate-500">{t('att.limits')} : {(category === 'document' ? docExt : photoExt).join(', ')} · {t('att.maxSize')} {maxMb} Mo</p>
           </div>
         </div>

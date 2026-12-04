@@ -15,6 +15,8 @@ use App\Libraries\Settings;
 class AttachmentController extends ApiController
 {
     private const CATEGORIES_INCIDENT = ['incident_photo', 'document'];
+    /** Files that can run code (scripts, executables, server pages) are never accepted. */
+    private const BLOCKED_EXT = ['php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'asp', 'aspx', 'jsp', 'cgi', 'pl', 'py', 'rb', 'sh', 'bash', 'zsh', 'bat', 'cmd', 'com', 'exe', 'msi', 'scr', 'dll', 'vbs', 'vbe', 'ps1', 'js', 'jse', 'wsf', 'jar', 'app', 'apk', 'html', 'htm', 'svg', 'xhtml', 'xml'];
     private const CATEGORIES_WO       = ['field_photo', 'document'];
 
     /** Accepted real content types (checked with finfo, never trusting the browser) per extension. */
@@ -118,10 +120,12 @@ class AttachmentController extends ApiController
             $name = $file->getClientName();
             if (! $file->isValid() || $file->hasMoved()) { $rejected[] = ['name' => $name, 'reason' => 'upload_failed']; continue; }
             $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-            if (! in_array($ext, $allowedExt, true) || ! isset(self::MIMES[$ext])) { $rejected[] = ['name' => $name, 'reason' => 'type_not_allowed']; continue; }
+            // Any type is accepted, except files that can run code on a computer or a server (security).
+            if (in_array($ext, self::BLOCKED_EXT, true) || $ext === '') { $rejected[] = ['name' => $name, 'reason' => $ext === '' ? 'no_extension' : 'type_not_allowed']; continue; }
             if ($file->getSize() > $maxBytes || $file->getSize() === 0) { $rejected[] = ['name' => $name, 'reason' => 'size']; continue; }
-            $real = (new \finfo(FILEINFO_MIME_TYPE))->file($file->getTempName());
-            if (! in_array($real, self::MIMES[$ext], true)) { $rejected[] = ['name' => $name, 'reason' => 'content_mismatch']; continue; }
+            $real = (new \finfo(FILEINFO_MIME_TYPE))->file($file->getTempName()) ?: 'application/octet-stream';
+            // a photo must really be an image (a file renamed .png is refused); documents of any type are accepted
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'heic'], true) && ! str_starts_with($real, 'image/')) { $rejected[] = ['name' => $name, 'reason' => 'content_mismatch']; continue; }
 
             $dir = WRITEPATH . 'uploads/attachments/' . date('Y/m');
             if (! is_dir($dir) && ! mkdir($dir, 0775, true) && ! is_dir($dir)) { $rejected[] = ['name' => $name, 'reason' => 'storage']; continue; }

@@ -25,25 +25,24 @@ class Locator
             return 'no_place';
         }
 
-        $points = [];
-        $error  = null;
-        foreach ($names as $name) {
-            $query  = trim($name) . ', ' . $town . ', Cameroun';
-            $result = Geocoder::locate($query);
-            if (is_array($result)) {
-                $points[] = ['name' => trim($name), 'lat' => $result['lat'], 'lon' => $result['lon']];
-            } elseif (is_string($result)) {
-                $error = $result;
-                break;
-            }
+        // the place (as typed, translated to French if needed) in its quarter; spelling of the quarter corrected
+        $place   = (string) ($inc['location'] ?? '');
+        $quarter = (string) ($inc['quarter'] ?? '');
+        $result  = Geocoder::locatePlace($place, $quarter, $town);
+        $points  = [];
+        $error   = null;
+        if (is_array($result)) {
+            $points[] = ['name' => trim($place) ?: trim($quarter), 'lat' => $result['lat'], 'lon' => $result['lon'], 'display' => $result['display'], 'precision' => $result['precision']];
+        } elseif (is_string($result)) {
+            $error = $result;
         }
-        $first = trim($names[0]) . ', ' . $town . ', Cameroun';
+        $first = Geocoder::candidates($place, $quarter, $town)[0]['query'] ?? (trim($place) . ', ' . $town . ', Cameroun');
 
         if ($points) {
-            $status = 'found';
+            $status = $points[0]['precision'] === 'precise' ? 'found' : 'approximate';
             $db->table('incidents')->where('id', $incidentId)->update([
                 'latitude' => $points[0]['lat'], 'longitude' => $points[0]['lon'], 'geo_status' => $status,
-                'geo_source' => 'OpenStreetMap (Nominatim)', 'geo_query' => mb_substr($first, 0, 255),
+                'geo_source' => 'OpenStreetMap (Nominatim) — ' . mb_substr($points[0]['display'], 0, 180), 'geo_query' => mb_substr($first, 0, 255),
                 'geo_points' => json_encode($points, JSON_UNESCAPED_UNICODE), 'updated_at' => \App\Libraries\Clock::now(),
             ]);
 

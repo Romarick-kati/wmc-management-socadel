@@ -83,9 +83,9 @@ class Settings
             'attachments.max_size_mb' => ['type' => 'int', 'status' => 'provisional', 'group' => 'attachments',
                 'source' => 'Documents mention attachments but give no size limit.', 'default' => 10],
             'attachments.photo_types' => ['type' => 'list', 'status' => 'provisional', 'group' => 'attachments',
-                'source' => 'Documents mention photographs but no format list.', 'default' => ['jpg', 'jpeg', 'png', 'webp']],
+                'source' => 'Documents mention photographs but no format list.', 'default' => ['jpg', 'jpeg', 'png', 'webp', 'heic', 'gif', 'bmp', 'tif', 'tiff']],
             'attachments.document_types' => ['type' => 'list', 'status' => 'provisional', 'group' => 'attachments',
-                'source' => 'Documents mention attachments but no format list.', 'default' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'jpg', 'jpeg', 'png']],
+                'source' => 'Documents mention attachments but no format list.', 'default' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'jpg', 'jpeg', 'png', 'zip', 'rar', '7z', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'dwg', 'dxf', 'kml', 'kmz', 'gpx', 'mp4', 'mov', 'mp3', 'wav', 'msg', 'eml']],
             'notifications.rules' => ['type' => 'json', 'status' => 'provisional', 'group' => 'notifications',
                 'source' => 'Notifications are not described in the documents; recipients per event are provisional.',
                 'default' => [
