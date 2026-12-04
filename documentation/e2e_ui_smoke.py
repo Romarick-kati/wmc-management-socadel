@@ -53,7 +53,7 @@ with sync_playwright() as p:
     text.nth(0).fill("Smoke " + SFX); text.nth(1).fill("Akwa"); text.nth(2).fill("Smoke place")
     form.locator("input[inputmode=tel]").fill("6 99 00 11 22")
     form.locator("textarea").first.fill("Smoke test " + SFX)
-    form.locator("button.btn-primary").click()
+    form.locator("button.btn-primary").last.click()
     pg.wait_for_url("**/incidents/*", timeout=15000); pg.wait_for_timeout(1500)
     inc_id = pg.url.split("?")[0].rstrip("/").split("/")[-1]
     evs, d = events(op, inc_id)
