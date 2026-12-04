@@ -32,7 +32,7 @@ def sign_in(pg, email):
 def png(path):
     import struct, zlib
     raw = b"\x00\xff\x00\x00"; ch = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw + b"\x00\x00")) + ch(b"IEND", b""))
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw + b"\x00\x00")) + ch(b"IEND", b"") + path.encode())  # distinct file content per name
 
 png("/tmp/smoke_a.png"); png("/tmp/smoke_b.png")
 
