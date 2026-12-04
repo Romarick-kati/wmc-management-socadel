@@ -200,6 +200,11 @@ class Workflow
             'network_decision' => ['no' => '21', 'scope' => 'work_order', 'requires' => ['wmc_validation'], 'fields' => [
                 'network_modified' => ['t' => 'bool', 'req' => true],
             ]],
+            'reference_update' => ['no' => '23', 'scope' => 'work_order', 'requires' => ['network_decision'], 'fields' => [
+                'update_status'  => ['t' => 'text'],
+                'systems_updated' => ['t' => 'text'],
+                'notes'          => ['t' => 'text'],
+            ]],
             'closure' => ['no' => '24', 'scope' => 'incident', 'requires' => ['wmc_validation'], 'fields' => [
                 'supervisor_validation' => ['t' => 'bool'],
                 'customer_satisfaction' => ['t' => 'text'],

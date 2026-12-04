@@ -77,6 +77,7 @@ W("network_decision", {"network_modified": True})
 tasks = call("GET", "/network-tasks", T).json()["data"]; check("step 22: GTR task auto-created", any(t["work_order_id"] == wo for t in tasks))
 tk = [t for t in tasks if t["work_order_id"] == wo][0]
 r = call("PUT", f"/network-tasks/{tk['id']}", T, json={"status": "Updated", "systems_updated": ["sig", "scada"]}); check("step 23: reference update", r.status_code == 200, r.text)
+W("reference_update", {"update_status": "Updated", "systems_updated": "SIG, SCADA"})  # step 23: the network reference is updated first
 step("incidents", inc, "closure", {"supervisor_validation": True, "customer_satisfaction": "ok", "archiving_done": True})
 check("incident Closed", call("GET", f"/incidents/{inc}", T).json()["incident"]["status"] == "Closed")
 step("incidents", inc, "rex", {"lessons_learned": "x"})

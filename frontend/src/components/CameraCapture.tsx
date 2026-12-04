@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n';
 
 const MAX_SIDE = 1600; // larger photos are reduced before saving
@@ -43,12 +44,12 @@ export default function CameraCapture({ onCapture, onClose }: { onCapture: (file
   };
   const cancel = () => { stop(); onClose(); };
 
-  return (
+  return createPortal(
     <div className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-socadel-navy/60 p-4" role="dialog" aria-modal="true" aria-label={t('cam.title')}>
       <div className="modal-panel w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
           <span className="flex items-center gap-2 font-semibold text-socadel-navy"><i className="fa-solid fa-camera text-socadel-blue" aria-hidden="true" />{t('cam.title')}</span>
-          <button onClick={cancel} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t('c.close')}><i className="fa-solid fa-xmark" aria-hidden="true" /></button>
+          <button type="button" onClick={cancel} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t('c.close')}><i className="fa-solid fa-xmark" aria-hidden="true" /></button>
         </div>
         <div className="bg-black">
           {error ? <p className="p-10 text-center text-sm text-red-300">{error}</p>
@@ -60,18 +61,19 @@ export default function CameraCapture({ onCapture, onClose }: { onCapture: (file
           <div className="flex flex-wrap gap-2">
             {shot ? (
               <>
-                <button className="btn-ghost" onClick={() => setShot(null)}><i className="fa-solid fa-rotate-left" aria-hidden="true" />{t('cam.retake')}</button>
-                <button className="btn-primary" onClick={keep}><i className="fa-solid fa-circle-check" aria-hidden="true" />{t('cam.use')}</button>
+                <button type="button" className="btn-ghost" onClick={() => setShot(null)}><i className="fa-solid fa-rotate-left" aria-hidden="true" />{t('cam.retake')}</button>
+                <button type="button" className="btn-primary" onClick={keep}><i className="fa-solid fa-circle-check" aria-hidden="true" />{t('cam.use')}</button>
               </>
             ) : (
               <>
-                <button className="btn-ghost" onClick={cancel}>{t('c.cancel')}</button>
-                <button className="btn-primary" onClick={take} disabled={!!error || !stream}><i className="fa-solid fa-camera" aria-hidden="true" />{t('cam.take')}</button>
+                <button type="button" className="btn-ghost" onClick={cancel}>{t('c.cancel')}</button>
+                <button type="button" className="btn-primary" onClick={take} disabled={!!error || !stream}><i className="fa-solid fa-camera" aria-hidden="true" />{t('cam.take')}</button>
               </>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

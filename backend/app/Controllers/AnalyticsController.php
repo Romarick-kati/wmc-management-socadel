@@ -32,7 +32,21 @@ class AnalyticsController extends ApiController
 
         $counts = fn (string $sql) => array_map(fn ($r) => ['label' => $r['k'] ?? 'none', 'count' => (int) $r['n']], $db->query($sql)->getResultArray());
 
+        // Step 25 KPIs, calculated from the recorded times. MTBF and SLA need values the client has not yet given.
+        $mttr = $db->query("SELECT AVG(TIMESTAMPDIFF(MINUTE, i.received_at, c.created_at)) m, COUNT(*) n FROM incidents i
+            JOIN workflow_events c ON c.incident_id = i.id AND c.step_key = 'closure'
+            WHERE i.deleted_at IS NULL AND i.status = 'Closed'")->getRowArray();
+        $kpi = [
+            'mttr_hours'       => $mttr && $mttr['m'] !== null ? round(((float) $mttr['m']) / 60, 1) : null,
+            'closed_measured'  => $mttr ? (int) $mttr['n'] : 0,
+            'work_orders_done' => (int) $db->query("SELECT COUNT(*) n FROM work_orders WHERE deleted_at IS NULL AND status IN ('Done','Closed')")->getRow()->n,
+            'work_orders_open' => (int) $db->query("SELECT COUNT(*) n FROM work_orders WHERE deleted_at IS NULL AND status NOT IN ('Done','Closed')")->getRow()->n,
+            'mtbf'             => null,
+            'sla'              => null,
+        ];
+
         return $this->ok([
+            'kpi' => $kpi,
             'incidents_per_day' => $days,
             'by_priority' => $counts("SELECT priority k, COUNT(*) n FROM incidents WHERE deleted_at IS NULL GROUP BY priority"),
             'by_channel'  => $counts("SELECT channel k, COUNT(*) n FROM incidents WHERE deleted_at IS NULL GROUP BY channel"),

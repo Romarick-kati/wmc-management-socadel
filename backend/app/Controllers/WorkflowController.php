@@ -245,8 +245,25 @@ class WorkflowController extends ApiController
                 return $this->fail("Transition {$from} → {$to} is not allowed by the configured rules.", 409, ['status' => 'transition']);
             }
         }
+        if ($key === 'reference_update' && $wo) {
+            $modified = db_connect()->table('work_orders')->select('network_modified')->where('id', (int) $wo['id'])->get()->getRowArray();
+            if (empty($modified['network_modified'])) {
+                return $this->fail('Not required: the network was not modified at step 21.', 409, ['requires' => 'network_modified']);
+            }
+        }
         if ($key === 'network_decision' && Settings::get('workflow.enforce_order') && ! $this->isValidated((int) $wo['id'])) {
             return $this->fail('The field report must be validated by WMC (step 20) first.', 409);
+        }
+        if ($key === 'closure') {
+            // Where the network was modified (step 21), the network reference must be updated first (step 23).
+            $pending = [];
+            foreach ($db->table('work_orders')->select('id, wo_number')->where('incident_id', $incident['id'])->where('network_modified', 1)->where('deleted_at IS NULL', null, false)->get()->getResultArray() as $w) {
+                $last = $this->latest((int) $w['id'], 'reference_update');
+                if (! in_array($last['update_status'] ?? '', ['Updated', 'Verified'], true)) { $pending[] = $w['wo_number']; }
+            }
+            if ($pending) {
+                return $this->fail('The network reference must be updated (step 23) before closure: ' . implode(', ', $pending), 409, ['reference_update' => 'pending']);
+            }
         }
         if ($key === 'closure') {
             // Closing the incident closes all its work orders: each must be finished first (field report saved = Done).

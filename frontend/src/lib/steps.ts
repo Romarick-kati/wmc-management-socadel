@@ -99,6 +99,9 @@ export const STEPS: Record<string, StepDef> = {
   network_decision: { key: 'network_decision', no: '21', scope: 'work_order', requires: ['wmc_validation'], phase: 5, fields: [
     B('network_modified', { req: true }),
   ] },
+  reference_update: { key: 'reference_update', no: '23', scope: 'work_order', requires: ['network_decision'], phase: 5, fields: [
+    { name: 'update_status', type: 'text', req: true }, { name: 'systems_updated', type: 'text' }, T('notes'),
+  ] },
   closure: { key: 'closure', no: '24', scope: 'incident', requires: ['wmc_validation'], phase: 5, fields: [
     B('supervisor_validation'), T('customer_satisfaction'), B('archiving_done'), T('notes'),
   ] },
@@ -109,7 +112,7 @@ export const STEPS: Record<string, StepDef> = {
 
 export const WO_STEP_ORDER = [
   'preparation', 'planning', 'team_designation', 'monitoring', 'ccr', 'departure', 'arrival', 'diagnosis',
-  'blockage', 'blockage_resolved', 'execution', 't1', 't2', 'field_report', 'wmc_validation', 'network_decision',
+  'blockage', 'blockage_resolved', 'execution', 't1', 't2', 'field_report', 'wmc_validation', 'network_decision', 'reference_update',
 ];
 
 /** The 26 official steps (step 4 has three sub-steps). actor = lane of the consolidated workflow chart. */

@@ -3,6 +3,9 @@
  * the operator can pick a value or type another one. Keys are "step.field".
  */
 export const LISTS: Record<string, string[]> = {
+  // Process document, step 23: network reference update
+  'reference_update.update_status': ['Not Started', 'In Progress', 'Updated', 'Verified', 'Not Required'],
+  'reference_update.systems_updated': ['SIG — Geographic information system', 'SCADA — Supervision and control', 'DAO — Drawings and works data', 'Technical data', 'Plans / schematics', 'Knowledge base'],
   // Priority presentation, rule 7: sensitive clients raise the impact
   'impact.sensitive_client': ['Hospital or health centre', 'Emergency centre', 'Security infrastructure', 'Strategic installation', 'Critical telecommunication', 'Essential public infrastructure', 'Other priority client (reference list)'],
   // Priority presentation, rule 8: a change of situation requalifies the priority

@@ -48,7 +48,8 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
     town: incident?.town ?? 'Douala', quarter: incident?.quarter ?? '', location: incident?.location ?? '',
     description: incident?.description ?? '', related_equipment: incident?.related_equipment ?? '', voltage_level: incident?.voltage_level ?? '',
   });
-  const [files, setFiles] = useState<File[]>([]);
+  // each file keeps its own category: a camera photo is a photo, a gallery document is a document
+  const [files, setFiles] = useState<{ file: File; category: 'incident_photo' | 'document' }[]>([]);
   const [camera, setCamera] = useState(false);
   const [fileCategory, setFileCategory] = useState<'incident_photo' | 'document'>('incident_photo');
   const [uploadMsg, setUploadMsg] = useState('');
@@ -57,8 +58,6 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
   const [fail, setFail] = useState('');
   const set = (k: string, val: string) => setV((p) => ({ ...p, [k]: val }));
   const photoTypes = config?.attachments.photo_types ?? [];
-  const docTypes = config?.attachments.document_types ?? [];
-  const acceptList = fileCategory === 'document' ? docTypes : photoTypes;
   const isPhone = v.channel === 'phone';
 
 
@@ -75,15 +74,19 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
       } else {
         body.client_at = new Date().toISOString();
         const r = await api.post<{ incident_id: number; incident_number: string }>('/incidents', body);
-        if (files.length) {
+        // photos and documents are sent at the same time (one request per kind)
+        const sends = (['incident_photo', 'document'] as const).map(async (cat) => {
+          const group = files.filter((x) => x.category === cat);
+          if (!group.length) return;
           const form = new FormData();
-          form.append('category', fileCategory);
-          files.forEach((f) => form.append('files[]', f));
+          form.append('category', cat);
+          group.forEach((x) => form.append('files[]', x.file));
           try {
             const up = await upload<{ rejected: { name: string; reason: string }[] }>(`/incidents/${r.incident_id}/attachments`, form);
             if (up.rejected?.length) setUploadMsg(up.rejected.map((x) => `${x.name} : ${t(`att.reason.${x.reason}`)}`).join(' · '));
           } catch { setUploadMsg(t('rec.uploadFailed')); }
-        }
+        });
+        await Promise.all(sends);
         onSaved(r);
       }
     } catch (err) {
@@ -96,7 +99,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      {camera && <CameraCapture onClose={() => setCamera(false)} onCapture={(f) => setFiles((x) => [...x, f])} />}
+      {camera && <CameraCapture onClose={() => setCamera(false)} onCapture={(f) => setFiles((x) => [...x, { file: f, category: 'incident_photo' }])} />}
 
       <Section title={t('rec.sectionWhen')} icon="fa-clock">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -143,14 +146,12 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
               <option value="incident_photo">{t('att.incident_photo')}</option>
               <option value="document">{t('att.document')}</option>
             </select>
-            {fileCategory === 'incident_photo' && (
-              <button type="button" className="btn-ghost" onClick={() => setCamera(true)}><i className="fa-solid fa-camera" />{t('att.takePhoto')}</button>
-            )}
+            <button type="button" className="btn-primary" onClick={() => setCamera(true)}><i className="fa-solid fa-camera" />{t('att.takePhoto')}</button>
             <label className="btn-ghost cursor-pointer"><i className="fa-solid fa-image" />{fileCategory === 'incident_photo' ? t('att.fromGallery') : t('att.chooseFiles')}
-              <input type="file" multiple accept={acceptList.map((x) => `.${x}`).join(',')} className="hidden" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ''; setFiles((f) => [...f, ...list]); }} /></label>
+              <input type="file" multiple accept={fileCategory === 'incident_photo' ? photoTypes.map((x) => `.${x}`).join(',') : undefined} className="hidden" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ''; setFiles((f) => [...f, ...list.map((x) => ({ file: x, category: fileCategory }))]); }} /></label>
           </div>
-          {files.length > 0 && <ul className="mt-3 space-y-1 text-sm text-slate-700">{files.map((f, i) => <li key={i} className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-1.5"><span className="truncate">{f.name}</span><button type="button" className="text-slate-400 hover:text-red-600" onClick={() => setFiles((x) => x.filter((_, j) => j !== i))} aria-label={t('c.remove')}><i className="fa-solid fa-xmark" /></button></li>)}</ul>}
-          <p className="text-xs text-slate-500">{t('att.limits')} : {acceptList.join(', ')} · {t('att.maxSize')} {config?.attachments.max_size_mb ?? 10} Mo</p>
+          {files.length > 0 && <ul className="mt-3 space-y-1 text-sm text-slate-700">{files.map((f, i) => <li key={i} className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-1.5"><span className="truncate">{f.file.name}</span><span className="ml-2 shrink-0 text-xs text-slate-500">{f.category === 'incident_photo' ? t('att.incident_photo') : t('att.document')}</span><button type="button" className="text-slate-400 hover:text-red-600" onClick={() => setFiles((x) => x.filter((_, j) => j !== i))} aria-label={t('c.remove')}><i className="fa-solid fa-xmark" /></button></li>)}</ul>}
+          <p className="text-xs text-slate-500">{t('att.limits')} : {fileCategory === 'incident_photo' ? photoTypes.join(', ') : t('att.anyType')} · {t('att.maxSize')} {config?.attachments.max_size_mb ?? 10} Mo</p>
         </Section>
       )}
 

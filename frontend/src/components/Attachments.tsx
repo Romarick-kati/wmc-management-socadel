@@ -63,13 +63,14 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
   const docExt = config?.attachments.document_types ?? [];
   const maxMb = config?.attachments.max_size_mb ?? 10;
 
-  async function sendFiles(list: File[]) {
+  async function sendFiles(list: File[], forced?: string) {
     if (!list.length) return;
-    const { ok, bad } = precheck(list, photoExt, docExt, maxMb, category);
+    const cat = forced ?? category;
+    const { ok, bad } = precheck(list, photoExt, docExt, maxMb, cat);
     if (!ok.length) { setMsg({ tone: 'red', text: `0 ${t('att.keptCount')} · ${bad.length} ${t('att.refusedCount')}`, list: bad.map((b) => ({ ...b, reason: t(b.reason) })) }); return; }
     setMsg(null);
     const form = new FormData();
-    form.append('category', category);
+    form.append('category', cat);
     if (description) form.append('description', description);
     ok.forEach((f) => form.append('files[]', f));
     try {
@@ -116,7 +117,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
             <input className="input" maxLength={255} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
           <div className="sm:col-span-3">
             <label className="label">{t('att.file')}</label>
-            {category !== 'document' && (
+            {(
               <button type="button" className="btn-primary" onClick={() => setCamera(true)}><i className="fa-solid fa-camera" />{t('att.takePhoto')}</button>
             )}
             <label className="btn-ghost cursor-pointer"><i className="fa-solid fa-image" />{category === 'document' ? t('att.chooseFiles') : t('att.fromGallery')}
@@ -124,7 +125,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
             <p className="mt-1 text-xs text-slate-500">{t('att.limits')} : {(category === 'document' ? docExt : photoExt).join(', ')} · {t('att.maxSize')} {maxMb} Mo</p>
           </div>
         </div>
-        {camera && <CameraCapture onClose={() => setCamera(false)} onCapture={(f) => sendFiles([f])} />}
+        {camera && <CameraCapture onClose={() => setCamera(false)} onCapture={(f) => sendFiles([f], 'incident_photo')} />}
       {msg && (
           <div className="mt-3"><Notice tone={msg.tone === 'red' ? 'red' : 'blue'} icon={msg.tone === 'red' ? 'fa-circle-exclamation' : 'fa-circle-check'}>
             <div>{msg.text}</div>

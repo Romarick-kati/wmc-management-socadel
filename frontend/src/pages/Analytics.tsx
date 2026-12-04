@@ -14,6 +14,7 @@ interface Analytics {
   network_by_status: { label: string; count: number }[];
   funnel: { step: string; key: string; count: number }[];
   totals: { incidents: number; closed: number; located: number };
+  kpi?: { mttr_hours: number | null; closed_measured: number; work_orders_done: number; work_orders_open: number; mtbf: null; sla: null };
 }
 
 const PALETTE = ['#0F3D66', '#1C74BC', '#0B7A43', '#FFCE08', '#C8102E', '#6d28d9', '#64748b', '#0891b2'];
@@ -42,6 +43,7 @@ export default function Analytics() {
         <Kpi icon="fa-triangle-exclamation" label={t('an.totalIncidents')} value={d.totals.incidents} />
         <Kpi icon="fa-circle-check" label={t('an.closedIncidents')} value={d.totals.closed} />
         <Kpi icon="fa-location-dot" label={t('an.locatedIncidents')} value={d.totals.located} />
+        <Kpi icon="fa-stopwatch" label={t('an.mttr')} value={d.kpi?.mttr_hours != null ? `${d.kpi.mttr_hours} h` : '—'} />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
