@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useI18n } from '../i18n';
+import { subscribeUploads } from '../lib/uploadQueue';
 
 /** Compact card on the registration page: the incident's attachment archive, named with its number. */
 export default function AttachmentArchiveCard({ incidentId, incidentNumber }: { incidentId: number; incidentNumber: string }) {
@@ -10,6 +11,8 @@ export default function AttachmentArchiveCard({ incidentId, incidentNumber }: { 
   useEffect(() => {
     api.get<{ data: unknown[] }>(`/incidents/${incidentId}/attachments`).then((r) => setCount(r.data.length)).catch(() => setCount(0));
   }, [incidentId]);
+  // refreshed when the background upload of this incident's files finishes a batch
+  useEffect(() => subscribeUploads(() => { api.get<{ data: unknown[] }>(`/incidents/${incidentId}/attachments`).then((r) => setCount(r.data.length)).catch(() => undefined); }), [incidentId]);
   const empty = count === 0;
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5">

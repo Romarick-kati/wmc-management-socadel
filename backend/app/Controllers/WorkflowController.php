@@ -245,6 +245,13 @@ class WorkflowController extends ApiController
                 return $this->fail("Transition {$from} → {$to} is not allowed by the configured rules.", 409, ['status' => 'transition']);
             }
         }
+        if ($key === 'execution' && $wo) {
+            // a blockage answered "Yes" holds the execution until its resolution is recorded (step 15)
+            $b = $this->latest((int) $wo['id'], 'blockage');
+            if ($b && ! empty($b['blocked']) && $this->latestId((int) $wo['id'], 'blockage_resolved') <= $this->latestId((int) $wo['id'], 'blockage')) {
+                return $this->fail('The work is blocked: record the resolution of the blockage (step 15) first.', 409, ['requires' => 'blockage_resolved']);
+            }
+        }
         if ($key === 'reference_update' && $wo) {
             $modified = db_connect()->table('work_orders')->select('network_modified')->where('id', (int) $wo['id'])->get()->getRowArray();
             if (empty($modified['network_modified'])) {

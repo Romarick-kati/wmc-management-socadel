@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ChoiceField from './ChoiceField';
 
 const VOLTAGES = ['LV — Low voltage (BT)', 'MV — Medium voltage (HTA)', 'HV — High voltage (HTB)'];
-import { ApiError, api, upload } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { MiniSpinner } from './MiniSpinner';
 import { useAuth } from '../lib/auth';
 import { channelOptions, sourceOptions } from '../lib/steps';
@@ -13,6 +13,7 @@ import CameraCapture from './CameraCapture';
 // The reception time defaults to the time on this device, when the form opens.
 const nowLocal = () => storedToLocalInput(new Date().toISOString().slice(0, 19).replace('T', ' '));
 import { storedToLocalInput, localInputToIso } from '../lib/time';
+import { queueUpload } from '../lib/uploadQueue';
 const toLocal = (v?: string | null) => storedToLocalInput(v);
 const TOWNS = ['Douala', 'Yaoundé', 'Buea', 'Limbé', 'other'];
 
@@ -74,19 +75,8 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
       } else {
         body.client_at = new Date().toISOString();
         const r = await api.post<{ incident_id: number; incident_number: string }>('/incidents', body);
-        // photos and documents are sent at the same time (one request per kind)
-        const sends = (['incident_photo', 'document'] as const).map(async (cat) => {
-          const group = files.filter((x) => x.category === cat);
-          if (!group.length) return;
-          const form = new FormData();
-          form.append('category', cat);
-          group.forEach((x) => form.append('files[]', x.file));
-          try {
-            const up = await upload<{ rejected: { name: string; reason: string }[] }>(`/incidents/${r.incident_id}/attachments`, form);
-            if (up.rejected?.length) setUploadMsg(up.rejected.map((x) => `${x.name} : ${t(`att.reason.${x.reason}`)}`).join(' · '));
-          } catch { setUploadMsg(t('rec.uploadFailed')); }
-        });
-        await Promise.all(sends);
+        // the registration is saved; the files are sent in the background (progress banner), the user goes on at once
+        queueUpload(r.incident_id, `${r.incident_number}`, files);
         onSaved(r);
       }
     } catch (err) {
@@ -150,7 +140,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
             <label className="btn-ghost cursor-pointer"><i className="fa-solid fa-image" />{fileCategory === 'incident_photo' ? t('att.fromGallery') : t('att.chooseFiles')}
               <input type="file" multiple accept={fileCategory === 'incident_photo' ? photoTypes.map((x) => `.${x}`).join(',') : undefined} className="hidden" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ''; setFiles((f) => [...f, ...list.map((x) => ({ file: x, category: fileCategory }))]); }} /></label>
           </div>
-          {files.length > 0 && <ul className="mt-3 space-y-1 text-sm text-slate-700">{files.map((f, i) => <li key={i} className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-1.5"><span className="truncate">{f.file.name}</span><span className="ml-2 shrink-0 text-xs text-slate-500">{f.category === 'incident_photo' ? t('att.incident_photo') : t('att.document')}</span><button type="button" className="text-slate-400 hover:text-red-600" onClick={() => setFiles((x) => x.filter((_, j) => j !== i))} aria-label={t('c.remove')}><i className="fa-solid fa-xmark" /></button></li>)}</ul>}
+          {files.length > 0 && <ul className="mt-3 space-y-1 text-sm text-slate-700">{files.map((f, i) => <li key={i} className="flex min-w-0 items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-1.5"><span className="min-w-0 flex-1 truncate" title={f.file.name}>{f.file.name}</span><span className="ml-2 shrink-0 text-xs text-slate-500">{f.category === 'incident_photo' ? t('att.incident_photo') : t('att.document')}</span><button type="button" className="text-slate-400 hover:text-red-600" onClick={() => setFiles((x) => x.filter((_, j) => j !== i))} aria-label={t('c.remove')}><i className="fa-solid fa-xmark" /></button></li>)}</ul>}
           <p className="text-xs text-slate-500">{t('att.limits')} : {fileCategory === 'incident_photo' ? photoTypes.join(', ') : t('att.anyType')} · {t('att.maxSize')} {config?.attachments.max_size_mb ?? 10} Mo</p>
         </Section>
       )}

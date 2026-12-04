@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import Notifications from '../components/Notifications';
+import UploadBanner from '../components/UploadBanner';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import UserMenu from '../components/UserMenu';
@@ -128,7 +129,8 @@ export default function AppLayout() {
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-4 lg:p-6"><OfflineBanner />
-          <div key={pathname} className="motion-page"><Outlet /></div></main>
+          <div key={pathname} className="motion-page"><Outlet /></div>
+          <UploadBanner /></main>
       </div>
     </div>
   );

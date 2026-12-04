@@ -26,17 +26,27 @@ export default function Teams() {
     setErr(''); setEdit(x);
     setV(x === 'new' ? blank : { name: x.name, base: x.base ?? '', zone: x.zone ?? '', leader_name: x.leader_name ?? '', members: x.members ?? '', availability: x.availability });
   };
-  async function save(e: React.FormEvent) {
-    e.preventDefault(); setErr('');
+  // one request id per form opening: a repeated click or resend returns the same team, never a second one
+  const [reqId, setReqId] = useState(() => crypto.randomUUID());
+  const [busy, setBusy] = useState(false);
+  const [same, setSame] = useState<{ base: string | null; zone: string | null }[]>([]);
+  async function send(confirmSame: boolean) {
+    setBusy(true); setErr('');
     try {
-      edit === 'new' ? await api.post('/field-teams', v) : await api.put(`/field-teams/${(edit as Team).id}`, v);
-      setEdit(null); load();
+      if (edit === 'new') await api.post('/field-teams', { ...v, request_id: reqId, confirm_same_name: confirmSame }, { 'X-Request-Id': reqId });
+      else await api.put(`/field-teams/${(edit as Team).id}`, v);
+      setEdit(null); setSame([]); setReqId(crypto.randomUUID()); load();
     } catch (x) {
-      if (x instanceof ApiError && x.status === 409) setErr(t('team.duplicate'));
+      if (x instanceof ApiError && x.status === 409 && x.errors?.name === 'exists') {
+        setSame(((x as unknown as { existing?: { base: string | null; zone: string | null }[] }).existing ?? []));
+        setErr(t('team.nameExists'));
+      }
       else if (x instanceof ApiError && x.status === 422) setErr(t('c.fillRequired'));
       else setErr(t('c.error'));
-    }
+    } finally { setBusy(false); }
   }
+  async function save(e: React.FormEvent) { e.preventDefault(); if (busy) return; await send(false); }
+
   const set = (k: string, x: string) => setV((p) => ({ ...p, [k]: x }));
 
   return (
@@ -70,6 +80,16 @@ export default function Teams() {
             <div><label className="label">{t('f.availability')}</label><select className="input" value={v.availability} onChange={(e) => set('availability', e.target.value)}>{TEAM_AVAILABILITY.map((a) => <option key={a} value={a}>{t(`av.${a}`)}</option>)}</select></div>
             <div className="sm:col-span-2"><label className="label">{t('f.members')}</label><textarea rows={3} className="input" placeholder={t('ex.members')} value={v.members} onChange={(e) => set('members', e.target.value)} /></div>
             {err && <p className="text-sm text-red-600 sm:col-span-2">{err}</p>}
+      {same.length > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">
+          <div className="font-semibold">{t('team.nameExistsList')}</div>
+          <ul className="mt-1 list-disc pl-5">{same.map((x, i) => <li key={i}>{t('team.base')} : {x.base ?? '—'} · {t('team.zone')} : {x.zone ?? '—'}</li>)}</ul>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" className="btn-ghost" onClick={() => setSame([])}>{t('team.changeName')}</button>
+            <button type="button" className="btn-primary" disabled={busy} onClick={() => send(true)}>{t('team.createAnyway')}</button>
+          </div>
+        </div>
+      )}
             <div className="flex items-center justify-between gap-2 sm:col-span-2">
               {isAdmin && edit !== 'new' ? <button type="button" className="btn-ghost !text-socadel-red" onClick={() => remove(edit as Team)}><i className="fa-solid fa-trash-can" />{t('team.delete')}</button> : <span />}
               <div className="flex gap-2"><button type="button" className="btn-ghost" onClick={() => setEdit(null)}><i className="fa-solid fa-xmark" aria-hidden="true" />{t('c.cancel')}</button><button className="btn-primary"><i className="fa-solid fa-floppy-disk" aria-hidden="true" />{t('c.save')}</button></div>

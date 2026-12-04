@@ -35,19 +35,19 @@ const outboxRead = (): Queued[] => { try { return JSON.parse(localStorage.getIte
 const outboxWrite = (list: Queued[]) => { localStorage.setItem(OUTBOX_KEY, JSON.stringify(list)); window.dispatchEvent(new Event('wmc:outbox')); };
 export const outboxCount = () => outboxRead().length;
 
-async function send(method: string, path: string, body?: unknown): Promise<Response> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+async function send(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<Response> {
+  const headers: Record<string, string> = { Accept: 'application/json', ...(extra ?? {}) };
   const token = tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   return fetch(`${BASE}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<T> {
   const token = tokenStore.get();
   let res: Response;
   try {
-    res = await send(method, path, body);
+    res = await send(method, path, body, extra);
   } catch {
     // No network: reads come from this device's copy; writes wait in the outbox.
     if (method === 'GET') {
@@ -94,7 +94,7 @@ if (typeof window !== 'undefined') {
 
 export const api = {
   get: <T>(p: string) => request<T>('GET', p),
-  post: <T>(p: string, b: unknown = {}) => request<T>('POST', p, b),
+  post: <T>(p: string, b: unknown = {}, h?: Record<string, string>) => request<T>('POST', p, b, h),
   put: <T>(p: string, b: unknown = {}) => request<T>('PUT', p, b),
 };
 

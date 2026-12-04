@@ -1020,6 +1020,16 @@ export const fr = {
   "s.reference_update": "Mise à jour du référentiel réseau",
   "f.update_status": "Statut de la mise à jour",
   "an.mttr": "Délai moyen de traitement (MTTR)",
+  "team.nameExists": "Ce nom d’équipe existe déjà.",
+  "team.nameExistsList": "Des équipes portent déjà ce nom :",
+  "team.changeName": "Changer le nom",
+  "team.createAnyway": "Créer quand même cette équipe",
+  "team.base": "Base",
+  "team.zone": "Zone",
+  "up.sending": "Envoi des pièces en cours…",
+  "up.done": "Pièces enregistrées",
+  "up.error": "Envoi interrompu",
+  "att.reason.already_in_folder": "Déjà dans ce dossier (même fichier)",
 } as const;
 
 export const en = {
@@ -2043,6 +2053,16 @@ export const en = {
   "s.reference_update": "Network reference update",
   "f.update_status": "Update status",
   "an.mttr": "Mean time to repair (MTTR)",
+  "team.nameExists": "This team name already exists.",
+  "team.nameExistsList": "Teams already use this name:",
+  "team.changeName": "Change the name",
+  "team.createAnyway": "Create this team anyway",
+  "team.base": "Base",
+  "team.zone": "Zone",
+  "up.sending": "Sending attachments…",
+  "up.done": "Attachments saved",
+  "up.error": "Upload interrupted",
+  "att.reason.already_in_folder": "Already in this folder (same file)",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

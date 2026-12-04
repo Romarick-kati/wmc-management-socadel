@@ -127,6 +127,12 @@ class AttachmentController extends ApiController
             // a photo must really be an image (a file renamed .png is refused); documents of any type are accepted
             if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'heic'], true) && ! str_starts_with($real, 'image/')) { $rejected[] = ['name' => $name, 'reason' => 'content_mismatch']; continue; }
 
+            // the same file is kept once per folder (registration, or one work order): no double storage
+            $dupHash = hash_file('sha256', $file->getTempName());
+            $dupQ = db_connect()->table('attachments')->where('sha256', $dupHash)->where('incident_id', $incidentId);
+            $dupQ = $woId === null ? $dupQ->where('work_order_id IS NULL', null, false) : $dupQ->where('work_order_id', $woId);
+            if ($dupQ->countAllResults() > 0) { $rejected[] = ['name' => $name, 'reason' => 'already_in_folder']; continue; }
+
             $dir = WRITEPATH . 'uploads/attachments/' . date('Y/m');
             if (! is_dir($dir) && ! mkdir($dir, 0775, true) && ! is_dir($dir)) { $rejected[] = ['name' => $name, 'reason' => 'storage']; continue; }
             $stored = bin2hex(random_bytes(20));
