@@ -79,7 +79,7 @@ export default function WorkOrderDetail() {
   if (!d) return <Spinner />;
   const { work_order: wo, incident } = d;
   const latest = (k: string) => [...d.events].filter((e) => e.step_key === k).sort((a, b) => b.id - a.id)[0];
-  const validated = latest('wmc_validation')?.data?.decision === 'validated';
+  const validated = latest('wmc_validation')?.data?.decision === 'Approved';
   const blockedNow = latest('blockage')?.data?.blocked === true && !(latest('blockage_resolved') && latest('blockage_resolved')!.id > latest('blockage')!.id);
   const closed = incident.status === 'Closed';
 

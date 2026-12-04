@@ -94,7 +94,7 @@ export const STEPS: Record<string, StepDef> = {
     T('work_summary', { req: true }), DT('actual_start'), DT('actual_end'), T('attachments_note'), B('team_signature'),
   ] },
   wmc_validation: { key: 'wmc_validation', no: '20', scope: 'work_order', requires: ['field_report'], phase: 5, fields: [
-    { name: 'decision', type: 'select', req: true, options: opt('dec', ['validated', 'rejected']) }, T('comments'),
+    { name: 'decision', type: 'text', req: true }, T('comments'),
   ] },
   network_decision: { key: 'network_decision', no: '21', scope: 'work_order', requires: ['wmc_validation'], phase: 5, fields: [
     B('network_modified', { req: true }),

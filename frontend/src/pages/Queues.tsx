@@ -94,7 +94,7 @@ export default function Queues({ kind }: { kind: Kind }) {
       {kind === 'interventions' && wrap(t('iv.title'), wos ? <WorkOrderTable rows={wos.filter((w) => ['Assigned', 'InProgress'].includes(w.status))} /> : <Spinner />)}
       {kind === 'validation' && (
         <>
-          {wrap(t('val.toValidate'), wos ? <WorkOrderTable rows={wos.filter((w) => w.status === 'Done' && w.validation !== 'validated')} /> : <Spinner />)}
+          {wrap(t('val.toValidate'), wos ? <WorkOrderTable rows={wos.filter((w) => w.status === 'Done' && w.validation !== 'Approved')} /> : <Spinner />)}
           {wrap(t('val.toClose'), closeList ? <IncidentTable rows={closeList} /> : <Spinner />)}
         </>
       )}

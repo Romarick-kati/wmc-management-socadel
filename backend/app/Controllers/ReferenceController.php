@@ -19,7 +19,6 @@ class ReferenceController extends ApiController
         [$d, $e] = Workflow::sanitize(['name' => ['t' => 'text', 'req' => true], 'zone' => ['t' => 'text']], $this->input());
         if ($e) { return $this->fail('Invalid or missing values.', 422, $e); }
         $m = new UnitModel();
-        if ($m->where('name', $d['name'])->first()) { return $this->fail('This unit already exists.', 409, ['name' => 'duplicate']); }
         $d['is_active']  = 1;
         $d['created_at'] = \App\Libraries\Clock::now();
         $id = $m->insert($d, true);
@@ -67,7 +66,6 @@ class ReferenceController extends ApiController
         [$d, $e] = Workflow::sanitize($this->teamSpec(true), $this->input());
         if ($e) { return $this->fail('Invalid or missing values.', 422, $e); }
         $m = new TeamModel();
-        if ($m->where('name', $d['name'])->first()) { return $this->fail('This team already exists.', 409, ['name' => 'duplicate']); }
         $d['availability'] = $d['availability'] ?? 'Available';
         $d['created_at']   = \App\Libraries\Clock::now();
         $id = $m->insert($d, true);
