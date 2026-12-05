@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
-import { downloadFile, openFile } from '../lib/files';
+import { downloadFile } from '../lib/files';
 import { useI18n } from '../i18n';
 import { Card, PageHeader, Spinner } from '../components/ui';
 import Attachments from '../components/Attachments';
@@ -17,6 +17,7 @@ const sizeOf = (n: number | null) => (n == null ? '—' : n > 1048576 ? `${(n / 
  */
 export default function IncidentArchive({ embedded = false }: { embedded?: boolean }) {
   const { id } = useParams<{ id: string }>();
+  const nav = useNavigate();
   const { t, fmtDate } = useI18n();
   const [number, setNumber] = useState<string | null>(null);
   const [rows, setRows] = useState<Att[] | null>(null);
@@ -46,7 +47,7 @@ export default function IncidentArchive({ embedded = false }: { embedded?: boole
   const total = rows?.length ?? 0;
   const photos = (rows ?? []).filter(isPhoto).length;
 
-  const view = async (a: Att) => { if (!(await openFile(a))) setMsg(t('c.error')); };
+  const view = (a: Att) => nav(`/attachments/${a.id}`, { state: { from: `/incidents/${id}?tab=attachments` } });
   const download = async (a: Att) => { if (!(await downloadFile(a))) setMsg(t('c.error')); };
 
   if (!rows || !number) return <Spinner />;

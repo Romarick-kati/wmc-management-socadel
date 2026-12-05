@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import { Card, PageHeader, Spinner } from '../components/ui';
 import { type AttRow, deleteFile, downloadFile, isPhotoRow, loadAllAttachments, openFile } from '../lib/files';
@@ -9,6 +9,8 @@ import { fetchBlob } from '../lib/api';
 export default function AttachmentViewer() {
   const { id } = useParams<{ id: string }>();
   const nav = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/attachments';
+  const [folders, setFolders] = useState<{ key: string; title: string; count: number }[]>([]);
   const { t, fmtDate } = useI18n();
   const [row, setRow] = useState<AttRow | null | undefined>(undefined);
   const [preview, setPreview] = useState<string | null>(null);
@@ -17,8 +19,23 @@ export default function AttachmentViewer() {
   const [confirm, setConfirm] = useState(false);
 
   useEffect(() => {
-    loadAllAttachments().then((rows) => setRow(rows.find((r) => String(r.id) === id) ?? null)).catch(() => setRow(null));
-  }, [id]);
+    loadAllAttachments().then((rows) => {
+      const me = rows.find((r) => String(r.id) === id) ?? null;
+      setRow(me);
+      if (me) {
+        // the other folders of the same incident, so the user can see and open them
+        const sameIncident = rows.filter((r) => r.incident_id === me.incident_id);
+        const map = new Map<string, { key: string; title: string; count: number }>();
+        for (const r of sameIncident) {
+          const key = r.work_order_id ? `wo-${r.work_order_id}` : 'registration';
+          const title = r.work_order_id ? `${t('arch2.fieldWork')} · ${r.wo_number ?? `OT #${r.work_order_id}`} · ${me.incident_number}` : `${t('arch2.registration')} · ${me.incident_number}`;
+          const f = map.get(key) ?? { key, title, count: 0 };
+          f.count += 1; map.set(key, f);
+        }
+        setFolders([...map.values()]);
+      }
+    }).catch(() => setRow(null));
+  }, [id, t]);
 
   useEffect(() => {
     if (!row) return;
@@ -45,7 +62,7 @@ export default function AttachmentViewer() {
   return (
     <>
       <PageHeader icon="fa-paperclip" title={row.original_name} subtitle={`${row.incident_number} · ${folder}`}
-        actions={<button type="button" className="btn-outline" onClick={() => nav('/attachments')}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('att.backToList')}</button>} />
+        actions={<button type="button" className="btn-outline" onClick={() => nav(from)}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{from.startsWith('/incidents/') ? t('att.backToIncident') : t('att.backToList')}</button>} />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-4 text-sm">
         <div className="card p-4"><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('att.all.colIncident')}</div><Link to={`/incidents/${row.incident_id}`} className="font-semibold text-socadel-navy hover:underline">{row.incident_number}</Link></div>
@@ -54,6 +71,16 @@ export default function AttachmentViewer() {
         <div className="card p-4"><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('arch2.colDate')}</div><div className="font-semibold text-socadel-navy">{fmtDate(row.created_at)}</div></div>
       </div>
 
+      {folders.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-semibold text-slate-600">{t('att.otherFolders')}:</span>
+          {folders.map((f) => (
+            <Link key={f.key} to={`/incidents/${row.incident_id}?tab=attachments`} className={`rounded-full border px-3 py-1 ${f.key === (row.work_order_id ? `wo-${row.work_order_id}` : 'registration') ? 'border-socadel-navy bg-socadel-navy text-white' : 'border-slate-300 bg-white text-socadel-navy hover:border-socadel-blue'}`}>
+              {f.title} ({f.count})
+            </Link>
+          ))}
+        </div>
+      )}
       <Card title={row.original_name} icon="fa-eye" className="mb-4">
         {kind === 'image' && (preview ? <img src={preview} alt={row.original_name} className="mx-auto max-h-[70vh] rounded-lg object-contain" /> : <Spinner />)}
         {kind === 'pdf' && (preview ? <iframe src={preview} title={row.original_name} className="h-[70vh] w-full rounded-lg border border-slate-200" /> : <Spinner />)}

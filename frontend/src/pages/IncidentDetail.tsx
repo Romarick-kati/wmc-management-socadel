@@ -76,7 +76,7 @@ export default function IncidentDetail() {
   const nav = useNavigate();
   const [d, setD] = useState<Detail | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
-  const [tab, setTab] = useState<Tab>(search.get('created') === '1' ? 'process' : 'overview');
+  const [tab, setTab] = useState<Tab>(search.get('tab') === 'attachments' ? 'attachments' : search.get('created') === '1' ? 'process' : 'overview');
   const [sel, setSel] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [creatingWo, setCreatingWo] = useState(false);

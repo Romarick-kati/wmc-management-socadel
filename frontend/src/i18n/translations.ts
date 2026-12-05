@@ -1068,6 +1068,8 @@ export const fr = {
   "att.openTab": "Ouvrir dans un onglet",
   "att.viewer.notFound": "Pièce jointe introuvable",
   "att.viewer.noPreview": "Aperçu non disponible pour ce type de fichier : utilisez Télécharger.",
+  "att.backToIncident": "Retour aux dossiers de l’incident",
+  "att.otherFolders": "Autres dossiers de cet incident",
 } as const;
 
 export const en = {
@@ -2139,6 +2141,8 @@ export const en = {
   "att.openTab": "Open in a new tab",
   "att.viewer.notFound": "Attachment not found",
   "att.viewer.noPreview": "No preview for this file type: use Download.",
+  "att.backToIncident": "Back to the incident folders",
+  "att.otherFolders": "Other folders of this incident",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
