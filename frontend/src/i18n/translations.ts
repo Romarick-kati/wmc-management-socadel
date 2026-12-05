@@ -1005,7 +1005,7 @@ export const fr = {
   "arch2.registration": "Rapport d’enregistrement",
   "arch2.registrationSub": "Photos et documents envoyés à l’enregistrement du signalement",
   "arch2.fieldWork": "Travaux terrain",
-  "arch2.fieldWorkSub": "Compte rendu et pièces de l’ordre de travail",
+  "arch2.fieldWorkSub": "Compte rendu et pièces de cette intervention",
   "arch2.allFolders": "Tous les dossiers",
   "arch2.folders": "Dossiers",
   "arch2.colName": "Nom",
@@ -1084,6 +1084,7 @@ export const fr = {
   "att.openIncident": "Ouvrir l’incident",
   "att.openInAttachments": "Ouvrir l’archive dans Pièces jointes",
   "att.inAttachments": "Toutes les pièces de cet incident, y compris le compte rendu terrain. Archive :",
+  "att.archive.count": "archive(s)",
 } as const;
 
 export const en = {
@@ -2092,7 +2093,7 @@ export const en = {
   "arch2.registration": "Registration report",
   "arch2.registrationSub": "Photos and documents sent when the report was registered",
   "arch2.fieldWork": "Field work",
-  "arch2.fieldWorkSub": "Field report and files of the work order",
+  "arch2.fieldWorkSub": "Field report and files of this work",
   "arch2.allFolders": "All folders",
   "arch2.folders": "Folders",
   "arch2.colName": "Name",
@@ -2171,6 +2172,7 @@ export const en = {
   "att.openIncident": "Open the incident",
   "att.openInAttachments": "Open the archive in Attachments",
   "att.inAttachments": "All files of this incident, including the field report. Archive:",
+  "att.archive.count": "archive(s)",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

@@ -3,7 +3,7 @@ import { api, del, fetchBlob, saveBlob } from './api';
 export interface AttRow {
   id: number; original_name: string; mime_type: string | null; category: string; size_bytes: number | null;
   created_at: string; uploaded_by_name?: string | null; work_order_id: number | null; wo_number?: string | null;
-  incident_id: number; incident_number: string;
+  incident_id: number; incident_number: string; team_name?: string | null;
 }
 
 export const isPhotoRow = (a: { category: string; mime_type: string | null }) =>

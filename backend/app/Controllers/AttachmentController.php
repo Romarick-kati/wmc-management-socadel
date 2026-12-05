@@ -38,10 +38,11 @@ class AttachmentController extends ApiController
         if ($deny = Access::deny('attachments')) { return $deny; }
         $q = trim((string) $this->request->getGet('q'));
         $b = db_connect()->table('attachments a')
-            ->select('a.id, a.incident_id, a.work_order_id, a.category, a.original_name, a.mime_type, a.size_bytes, a.created_at, u.full_name AS uploaded_by_name, w.wo_number, i.incident_number')
+            ->select('a.id, a.incident_id, a.work_order_id, a.category, a.original_name, a.mime_type, a.size_bytes, a.created_at, u.full_name AS uploaded_by_name, w.wo_number, w.team_id, t.name AS team_name, i.incident_number')
             ->join('incidents i', 'i.id = a.incident_id', 'left')
             ->join('users u', 'u.id = a.uploaded_by', 'left')
-            ->join('work_orders w', 'w.id = a.work_order_id', 'left');
+            ->join('work_orders w', 'w.id = a.work_order_id', 'left')
+            ->join('field_teams t', 't.id = w.team_id', 'left');
         if ($q !== '') {
             $b->groupStart()->like('a.original_name', $q)->orLike('i.incident_number', $q)->orLike('w.wo_number', $q)->groupEnd();
         }
