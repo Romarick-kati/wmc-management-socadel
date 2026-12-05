@@ -1035,6 +1035,9 @@ export const fr = {
   "pos.lat": "Latitude (saisie manuelle)",
   "pos.lng": "Longitude (saisie manuelle)",
   "pos.invalid": "Coordonnées invalides : latitude entre -90 et 90, longitude entre -180 et 180.",
+  "wo.returnedAt": "Renvoyé à l’étape",
+  "wo.noReason": "Aucun motif saisi.",
+  "wo.correctToContinue": "Corrigez cette étape pour continuer.",
 } as const;
 
 export const en = {
@@ -2073,6 +2076,9 @@ export const en = {
   "pos.lat": "Latitude (typed in)",
   "pos.lng": "Longitude (typed in)",
   "pos.invalid": "Invalid coordinates: latitude between -90 and 90, longitude between -180 and 180.",
+  "wo.returnedAt": "Returned at step",
+  "wo.noReason": "No reason given.",
+  "wo.correctToContinue": "Correct this step to continue.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

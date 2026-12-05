@@ -217,6 +217,23 @@ class WorkflowController extends ApiController
     {
         $db = db_connect();
 
+        if ($wo) {
+            // a refusal recorded now: the comment is mandatory
+            foreach (Workflow::REJECTION_RULES as $rule) {
+                if ($rule['step'] === $key && in_array($data[$rule['field']] ?? null, $rule['values'], true) && trim((string) ($data['comments'] ?? '')) === '') {
+                    return $this->fail('A refusal needs a comment: state the reason.', 422, ['comments' => 'required']);
+                }
+            }
+            // an open refusal blocks every step that is not a correction of it
+            foreach (Workflow::REJECTION_RULES as $rule) {
+                $last = $this->latest((int) $wo['id'], $rule['step']);
+                $open = $last !== null && in_array($last[$rule['field']] ?? null, $rule['values'], true);
+                if ($open && ! in_array($key, $rule['resolvers'], true)) {
+                    return $this->fail("The work was returned at step {$rule['step']}: correct it there first, then continue.", 409, ['returned_at' => $rule['step']]);
+                }
+            }
+        }
+
         if ($key === 'wmc_validation' && $wo) {
             $previous = $this->latestId((int) $wo['id'], 'wmc_validation');
             if ($previous > 0 && $this->latestId((int) $wo['id'], 'field_report') <= $previous) {
@@ -305,6 +322,15 @@ class WorkflowController extends ApiController
         $now  = \App\Libraries\Clock::now();
         $inc  = fn (array $set) => $db->table('incidents')->where('id', $incident['id'])->update($set + ['updated_at' => $now]);
         $ord  = fn (array $set) => $db->table('work_orders')->where('id', $wo['id'])->update($set + ['updated_at' => $now]);
+        // a refusal moves the work order (on hold or back in progress); a correction puts it back in progress
+        if ($wo) {
+            foreach (Workflow::REJECTION_RULES as $rule) {
+                if ($rule['step'] !== $key) { continue; }
+                $refused = in_array($data[$rule['field']] ?? null, $rule['values'], true);
+                if ($refused) { $ord(['status' => $rule['status']]); }
+                elseif (in_array($key, $rule['resolvers'], true) && in_array($wo['status'] ?? '', ['OnHold', 'Done'], true)) { $ord(['status' => 'InProgress']); }
+            }
+        }
         $team = function (?int $teamId, string $availability) use ($db, $now) {
             if ($teamId) {
                 $db->table('field_teams')->where('id', $teamId)->update(['availability' => $availability, 'updated_at' => $now]);
@@ -364,7 +390,10 @@ class WorkflowController extends ApiController
                 $ord(['intervention_status' => 'InProgress', 'status' => 'InProgress']);
                 break;
             case 'field_report':
-                $ord(['status' => 'Done', 'intervention_status' => null]);
+                // a field report returned for correction keeps the work in progress; a saved report is Done
+                $ord(in_array($data['report_status'] ?? null, ['Returned for Correction'], true)
+                    ? ['status' => 'InProgress']
+                    : ['status' => 'Done', 'intervention_status' => null]);
                 $team($wo['team_id'] ? (int) $wo['team_id'] : null, 'Available');
                 break;
             case 'wmc_validation':

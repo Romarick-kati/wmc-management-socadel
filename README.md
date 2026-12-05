@@ -72,6 +72,7 @@ python api_validation_loop_test.py # WMC validation: correction, resubmission, a
 python api_steps_21_26_test.py     # network decision, network reference update, closure, KPIs, feedback
 python api_blockage_team_files_test.py # blockage both ways; repeated team sends; same file once per folder
 python api_policy_test.py          # folder limits set by the administrator; GTR save by the operator; blockage on hold
+python api_rejections_test.py      # refusals: comment mandatory, work blocked until corrected, status follows
 python e2e_work_order_isolation.py  # browser: work orders always belong to the incident they were created on
 python e2e_ui_smoke.py        # browser: main flow on the current screens (sign-in, registration,
                                # qualification, work order, photos, archive)

@@ -32,6 +32,18 @@ class Workflow
     // CDC 13.3 (roles)
     public const ROLES = ['administrator', 'wmc_supervisor', 'wmc_operator', 'network_reference_manager', 'team_leader', 'field_technician'];
     // Step 23 (references named in the workflow)
+    /**
+     * A recorded value that refuses or returns the work (process document). While it is open, only the listed
+     * steps can be recorded: the work cannot move forward. A rejection needs a comment.
+     */
+    public const REJECTION_RULES = [
+        ['step' => 'wmc_validation', 'field' => 'decision', 'values' => ['Rejected', 'Requires Correction'], 'resolvers' => ['field_report', 'wmc_validation'], 'status' => 'InProgress'],
+        ['step' => 'planning', 'field' => 'permits_authorisations', 'values' => ['Rejected'], 'resolvers' => ['planning'], 'status' => 'OnHold'],
+        ['step' => 'execution', 'field' => 'authorisation_status', 'values' => ['Rejected'], 'resolvers' => ['execution'], 'status' => 'OnHold'],
+        ['step' => 'execution', 'field' => 'tests_checks', 'values' => ['Failed'], 'resolvers' => ['execution'], 'status' => 'InProgress'],
+        ['step' => 'field_report', 'field' => 'report_status', 'values' => ['Returned for Correction'], 'resolvers' => ['field_report'], 'status' => 'InProgress'],
+    ];
+
     public const NETWORK_SYSTEMS = ['sig', 'scada', 'dao', 'technical_data', 'plans_diagrams', 'knowledge_base'];
     // Step 5 (notification means named in the orientation document)
     public const NOTIFICATION_MEANS = ['message', 'phone', 'radio'];
@@ -104,6 +116,7 @@ class Workflow
                 'coordination_notes'   => ['t' => 'text'],
             ]],
             'planning' => ['no' => '8', 'scope' => 'work_order', 'requires' => ['preparation'], 'fields' => [
+                'comments' => ['t' => 'text'],
                 'planned_start'        => ['t' => 'dt'],
                 'planned_end'          => ['t' => 'dt'],
                 'permits_authorisations'=> ['t' => 'text'],
@@ -165,6 +178,7 @@ class Workflow
                 'resolution_notes' => ['t' => 'text'],
             ]],
             'execution' => ['no' => '16', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [
+                'comments' => ['t' => 'text'],
                 'authorisation_status' => ['t' => 'text'],
 
                 'work_done'    => ['t' => 'text', 'req' => true],
@@ -184,6 +198,7 @@ class Workflow
                 'returned_to_service'=> ['t' => 'bool'],
             ]],
             'field_report' => ['no' => '19', 'scope' => 'work_order', 'requires' => ['execution'], 'fields' => [
+                'comments' => ['t' => 'text'],
                 'report_status' => ['t' => 'text'],
 
                 'work_summary'        => ['t' => 'text', 'req' => true],

@@ -11,6 +11,7 @@ import StepForm from '../components/StepForm';
 import Timeline from '../components/Timeline';
 import Attachments from '../components/Attachments';
 import TravelPanel from '../components/TravelPanel';
+import { REJECTION_RULES } from '../lib/lists';
 import ArchiveDialog from '../components/ArchiveDialog';
 
 interface Detail { work_order: WorkOrder; incident: Incident; events: WfEvent[]; network_tasks: NetworkTask[] }
@@ -59,7 +60,7 @@ export default function WorkOrderDetail() {
   // Arrival time calculated on the departure step (seeds that step's ETA field).
   const [etaSeed, setEtaSeed] = useState<{ v: string; n: number } | null>(null);
   const { id } = useParams();
-  const { t } = useI18n();
+  const { t, fmtDate } = useI18n();
   const { config, user } = useAuth();
   const nav = useNavigate();
   const [d, setD] = useState<Detail | null>(null);
@@ -110,6 +111,30 @@ export default function WorkOrderDetail() {
         actions={<>{canArchive && <button className="btn-ghost !text-socadel-red" onClick={() => setArchiving(true)}><i className="fa-solid fa-box-archive" />{t('arch.workOrder')}</button>}
           <a className="btn-ghost" href={`/print/work-order/${wo.id}`} target="_blank" rel="noreferrer"><i className="fa-solid fa-file-pdf" />{t('rep.printWo')}</a>
           <button className="btn-ghost" onClick={() => nav(-1)}><i className="fa-solid fa-arrow-left" />{t('c.back')}</button></>} />
+
+      {/* open refusals: the work order cannot move forward until the step that refused it is corrected */}
+      {(() => {
+        const open = REJECTION_RULES.map((r) => {
+          const last = [...d.events].filter((e) => e.step_key === r.step).pop();
+          const data = (last?.data as Record<string, unknown>) ?? {};
+          return last && r.values.includes(String(data[r.field] ?? '')) ? { r, last, data } : null;
+        }).filter(Boolean) as { r: typeof REJECTION_RULES[number]; last: (typeof d.events)[number]; data: Record<string, unknown> }[];
+        if (!open.length) return null;
+        return (
+          <div className="mb-4 space-y-2">
+            {open.map(({ r, last, data }, i) => (
+              <div key={i} className="animate-rise flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+                <i className="fa-solid fa-rotate-left mt-0.5 text-red-600" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="font-semibold">{t('wo.returnedAt')} {t(`s.${r.step}`)} · {String(data[r.field])}</div>
+                  <div className="mt-0.5 text-red-800">{String(data.comments ?? '') || t('wo.noReason')}</div>
+                  <div className="mt-1 text-xs text-red-700">{last.user_name ?? '—'} · {fmtDate(last.created_at)} · {t('wo.correctToContinue')}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       <div className="card mb-4 grid gap-4 p-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div><span className="label">{t('wo.incident')}</span><Link className="font-semibold text-socadel-navy hover:underline" to={`/incidents/${incident.id}`}>{incident.incident_number}</Link> <PriorityBadge value={incident.priority} /></div>

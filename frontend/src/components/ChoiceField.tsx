@@ -7,8 +7,8 @@ const OTHER = '__other__';
  * A dropdown with the choices of the document, plus "Other": the user can then type a value.
  * An empty list still gives a usable field (only "Other" is offered).
  */
-export default function ChoiceField({ options, value, onChange, placeholder, label }: {
-  options: string[]; value: string; onChange: (v: string) => void; placeholder?: string; label: string;
+export default function ChoiceField({ options, value, onChange, placeholder, label, labels }: {
+  options: string[]; value: string; onChange: (v: string) => void; placeholder?: string; label: string; labels?: Record<string, string>;
 }) {
   const { t } = useI18n();
   const isOther = value !== '' && !options.includes(value);
@@ -26,7 +26,7 @@ export default function ChoiceField({ options, value, onChange, placeholder, lab
         }}
       >
         <option value="">{placeholder ?? t('c.select')}</option>
-        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        {options.map((o) => <option key={o} value={o}>{labels?.[o] ?? o}</option>)}
         <option value={OTHER}>{t('c.other')}</option>
       </select>
       {showText && (

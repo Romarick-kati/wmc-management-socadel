@@ -47,4 +47,21 @@ export const LISTS: Record<string, string[]> = {
   'closure.customer_satisfaction': ['Not Requested', 'Pending Feedback', 'Satisfied', 'Unsatisfied', 'No Feedback Received'],
 };
 
+/** Short names shown in the list (the stored value stays the same). */
+export const WO_TYPE_LABELS: Record<string, string> = {
+  'Preventive Maintenance': 'Preventive Maintenance (PM)',
+  'Corrective Maintenance': 'Corrective Maintenance (CM)',
+  'Network Restoration': 'Network Restoration (NR)',
+  'Emergency Intervention': 'Emergency Intervention (EI)',
+};
+
+/** Refusals of the process: the same rules as the server (Workflow::REJECTION_RULES). */
+export const REJECTION_RULES: { step: string; field: string; values: string[]; resolvers: string[] }[] = [
+  { step: 'wmc_validation', field: 'decision', values: ['Rejected', 'Requires Correction'], resolvers: ['field_report', 'wmc_validation'] },
+  { step: 'planning', field: 'permits_authorisations', values: ['Rejected'], resolvers: ['planning'] },
+  { step: 'execution', field: 'authorisation_status', values: ['Rejected'], resolvers: ['execution'] },
+  { step: 'execution', field: 'tests_checks', values: ['Failed'], resolvers: ['execution'] },
+  { step: 'field_report', field: 'report_status', values: ['Returned for Correction'], resolvers: ['field_report'] },
+];
+
 export const listFor = (step: string, field: string): string[] | undefined => LISTS[`${step}.${field}`];
