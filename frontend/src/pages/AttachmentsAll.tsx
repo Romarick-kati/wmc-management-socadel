@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import { Card, PageHeader, Spinner } from '../components/ui';
-import { type AttRow, deleteFile, downloadFile, isPhotoRow, loadAllAttachments, openFile } from '../lib/files';
+import { type AttRow, deleteFile, downloadFile, isPhotoRow, loadAllAttachments } from '../lib/files';
+import FilePreview, { type PreviewFile } from '../components/FilePreview';
 
 /** Every attachment of every incident in one list. Each row carries its incident number and folder, and the full file name. */
 export default function AttachmentsAll() {
@@ -11,6 +12,7 @@ export default function AttachmentsAll() {
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState('');
   const [tick, setTick] = useState(0);
+  const [preview, setPreview] = useState<PreviewFile | null>(null);
   useEffect(() => { loadAllAttachments().then(setRows).catch(() => { setRows([]); setMsg(t('c.error')); }); }, [tick, t]);
 
   const shown = useMemo(() => (rows ?? []).filter((r) => {
@@ -30,6 +32,7 @@ export default function AttachmentsAll() {
         <span className="text-sm text-slate-500">{shown.length} {t('arch2.files')}</span>
       </div>
       {msg && <p className="mb-3 text-sm text-red-600">{msg}</p>}
+      {preview && <FilePreview file={preview} onClose={() => setPreview(null)} />}
       <Card title={t('att.all.title')} icon="fa-paperclip" className="[&>div]:!p-0">
         {shown.length === 0 ? (
           <div className="px-6 py-10 text-center text-sm text-slate-500">{t('att.all.empty')}</div>
@@ -50,7 +53,7 @@ export default function AttachmentsAll() {
                     <td className="px-5 py-3 whitespace-nowrap text-slate-600">{fmtDate(r.created_at)}</td>
                     <td className="px-5 py-3 text-right whitespace-nowrap">
                       <span className="inline-flex gap-1">
-                        <button type="button" className="btn-ghost !py-1" title={t('att.view')} onClick={async () => { if (!(await openFile(r))) setMsg(t('c.error')); }}><i className="fa-solid fa-eye" aria-hidden="true" /></button>
+                        <button type="button" className="btn-ghost !py-1" title={t('att.view')} onClick={() => setPreview({ id: r.id, original_name: r.original_name, mime_type: r.mime_type, category: r.category, incident_number: r.incident_number, folder: folderOf(r) })}><i className="fa-solid fa-eye" aria-hidden="true" /></button>
                         <button type="button" className="btn-ghost !py-1" title={t('att.download')} onClick={async () => { if (!(await downloadFile(r))) setMsg(t('c.error')); }}><i className="fa-solid fa-download" aria-hidden="true" /></button>
                         <button type="button" className="btn-ghost !py-1 text-red-600" title={t('att.delete')} onClick={async () => { if (!window.confirm(t('att.confirmDelete'))) return; if (await deleteFile(r.id)) setTick((k) => k + 1); else setMsg(t('c.error')); }}><i className="fa-solid fa-trash" aria-hidden="true" /></button>
                       </span>

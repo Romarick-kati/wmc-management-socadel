@@ -57,6 +57,7 @@ $routes->group('api', static function (RouteCollection $routes) {
         $routes->get('planning', 'MapPlanningController::planning');
 
         // Attachments (incident photos/documents, field photos)
+        $routes->get('attachments', 'AttachmentController::listAll');
         $routes->get('incidents/(:num)/attachments', 'AttachmentController::listForIncident/$1');
         $routes->get('incidents/(:num)/attachments/folder', 'AttachmentController::folderForIncident/$1');
         $routes->post('incidents/(:num)/position', 'IncidentController::setPosition/$1');

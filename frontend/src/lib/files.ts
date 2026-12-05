@@ -31,17 +31,8 @@ export async function deleteFile(id: number): Promise<boolean> {
   try { await del(`/attachments/${id}`); return true; } catch { return false; }
 }
 
-/** Every attachment of every incident, each with its incident number and folder. */
+/** Every attachment in the system, of every incident (archived ones included), from the server in one call. */
 export async function loadAllAttachments(): Promise<AttRow[]> {
-  const incidents: { id: number; incident_number: string }[] = [];
-  for (let page = 1; page <= 50; page++) {
-    const r = await api.get<{ data: { id: number; incident_number: string }[] }>(`/incidents?per_page=100&page=${page}`);
-    incidents.push(...r.data);
-    if (r.data.length < 100) break;
-  }
-  const lists = await Promise.all(incidents.map((i) =>
-    api.get<{ data: Omit<AttRow, 'incident_id' | 'incident_number'>[] }>(`/incidents/${i.id}/attachments`)
-      .then((r) => r.data.map((a) => ({ ...a, incident_id: i.id, incident_number: i.incident_number })))
-      .catch(() => [] as AttRow[])));
-  return lists.flat().sort((x, y) => (y.created_at > x.created_at ? 1 : -1));
+  const r = await api.get<{ data: AttRow[] }>('/attachments');
+  return r.data;
 }

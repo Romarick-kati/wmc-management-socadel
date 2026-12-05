@@ -1070,6 +1070,8 @@ export const fr = {
   "att.viewer.noPreview": "Aperçu non disponible pour ce type de fichier : utilisez Télécharger.",
   "att.backToIncident": "Retour aux dossiers de l’incident",
   "att.otherFolders": "Autres dossiers de cet incident",
+  "att.preview.failed": "Impossible d’ouvrir le fichier : vérifiez la connexion au serveur, puis réessayez.",
+  "att.back": "Retour",
 } as const;
 
 export const en = {
@@ -2143,6 +2145,8 @@ export const en = {
   "att.viewer.noPreview": "No preview for this file type: use Download.",
   "att.backToIncident": "Back to the incident folders",
   "att.otherFolders": "Other folders of this incident",
+  "att.preview.failed": "Could not open the file: check the connection to the server, then try again.",
+  "att.back": "Back",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { downloadFile } from '../lib/files';
 import { useI18n } from '../i18n';
 import { Card, PageHeader, Spinner } from '../components/ui';
 import Attachments from '../components/Attachments';
+import FilePreview from '../components/FilePreview';
 
 interface Att { id: number; original_name: string; mime_type: string | null; category: string; size_bytes: number | null; work_order_id: number | null; wo_number?: string | null; uploaded_by_name?: string | null; created_at: string }
 const isPhoto = (a: Att) => a.category.includes('photo') || (a.mime_type ?? '').startsWith('image/');
@@ -17,7 +18,6 @@ const sizeOf = (n: number | null) => (n == null ? '—' : n > 1048576 ? `${(n / 
  */
 export default function IncidentArchive({ embedded = false }: { embedded?: boolean }) {
   const { id } = useParams<{ id: string }>();
-  const nav = useNavigate();
   const { t, fmtDate } = useI18n();
   const [number, setNumber] = useState<string | null>(null);
   const [rows, setRows] = useState<Att[] | null>(null);
@@ -47,7 +47,8 @@ export default function IncidentArchive({ embedded = false }: { embedded?: boole
   const total = rows?.length ?? 0;
   const photos = (rows ?? []).filter(isPhoto).length;
 
-  const view = (a: Att) => nav(`/attachments/${a.id}`, { state: { from: `/incidents/${id}?tab=attachments` } });
+  const [preview, setPreview] = useState<Att | null>(null);
+  const view = (a: Att) => setPreview(a);
   const download = async (a: Att) => { if (!(await downloadFile(a))) setMsg(t('c.error')); };
 
   if (!rows || !number) return <Spinner />;
@@ -69,6 +70,7 @@ export default function IncidentArchive({ embedded = false }: { embedded?: boole
         ))}
       </div>
 
+      {preview && <FilePreview file={{ id: preview.id, original_name: preview.original_name, mime_type: preview.mime_type, category: preview.category, incident_number: number ?? undefined, folder: current?.title }} onClose={() => setPreview(null)} />}
       {msg && <p className="mb-4 text-sm text-red-600">{msg}</p>}
 
       {!current && (

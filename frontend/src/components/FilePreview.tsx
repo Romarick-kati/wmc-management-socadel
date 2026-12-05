@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { Modal } from './ui';
+import { useI18n } from '../i18n';
+import { fetchBlob } from '../lib/api';
+import { downloadFile, openFile, isPhotoRow } from '../lib/files';
+
+export interface PreviewFile { id: number; original_name: string; mime_type: string | null; category: string; incident_number?: string; folder?: string }
+
+/** Opens a file over the current page: a picture or a PDF is shown here; other files are downloaded. */
+export default function FilePreview({ file, onClose }: { file: PreviewFile; onClose: () => void }) {
+  const { t } = useI18n();
+  const [url, setUrl] = useState<string | null>(null);
+  const [err, setErr] = useState<string>('');
+  const isImage = isPhotoRow(file) || (file.mime_type ?? '').startsWith('image/');
+  const isPdf = (file.mime_type ?? '') === 'application/pdf' || file.original_name.toLowerCase().endsWith('.pdf');
+  const previewable = isImage || isPdf;
+
+  // Loads the file once for this file. A result that arrives after the preview closed is ignored.
+  useEffect(() => {
+    if (!previewable) return;
+    let cancelled = false;
+    let made: string | null = null;
+    fetchBlob(`/attachments/${file.id}/view`)
+      .then((b) => { if (cancelled) return; made = URL.createObjectURL(b); setUrl(made); })
+      .catch(() => { if (!cancelled) setErr('failed'); });
+    return () => { cancelled = true; if (made) URL.revokeObjectURL(made); };
+  }, [file.id, previewable]);
+
+  return (
+    <Modal title={file.original_name} onClose={onClose} wide>
+      <div className="space-y-4">
+        {(file.incident_number || file.folder) && (
+          <p className="text-sm text-slate-600">{[file.incident_number, file.folder].filter(Boolean).join(' · ')}</p>
+        )}
+        <div className="flex min-h-[40vh] items-center justify-center rounded-xl bg-slate-50 p-3">
+          {!previewable && <p className="text-sm text-slate-600">{t('att.viewer.noPreview')}</p>}
+          {previewable && !url && !err && <p className="text-sm text-slate-500">{t('c.loading')}</p>}
+          {err && <p className="text-sm text-red-600">{t('att.preview.failed')}</p>}
+          {url && isImage && <img src={url} alt={file.original_name} className="max-h-[65vh] max-w-full rounded-lg object-contain" />}
+          {url && isPdf && !isImage && <iframe src={url} title={file.original_name} className="h-[65vh] w-full rounded-lg border border-slate-200 bg-white" />}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="btn-outline" onClick={async () => { if (!(await openFile(file))) setErr('failed'); }}>
+            <i className="fa-solid fa-up-right-from-square" aria-hidden="true" />{t('att.openTab')}
+          </button>
+          <button type="button" className="btn-primary" onClick={async () => { if (!(await downloadFile(file))) setErr('failed'); }}>
+            <i className="fa-solid fa-download" aria-hidden="true" />{t('att.download')}
+          </button>
+          <button type="button" className="btn-ghost" onClick={onClose}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('att.back')}</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
