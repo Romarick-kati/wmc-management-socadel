@@ -88,7 +88,7 @@ export default function IncidentArchive({ embedded = false }: { embedded?: boole
                 className="card group flex items-start gap-4 p-5 text-left transition hover:border-socadel-blue/40">
                 <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-blue-50 text-socadel-blue transition group-hover:bg-socadel-blue group-hover:text-white"><i className={`fa-solid ${f.icon} text-lg`} aria-hidden="true" /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold text-socadel-navy">{f.title}</span>
+                  <span className="block break-words font-semibold text-socadel-navy">{f.title}</span>
                   <span className="mt-0.5 block text-xs text-slate-500">{f.sub}</span>
                   <span className="mt-3 flex flex-wrap gap-2 text-xs">
                     <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{f.files.length} {t('arch2.files')}</span>

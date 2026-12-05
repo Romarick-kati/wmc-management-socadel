@@ -1072,6 +1072,15 @@ export const fr = {
   "att.otherFolders": "Autres dossiers de cet incident",
   "att.preview.failed": "Impossible d’ouvrir le fichier : vérifiez la connexion au serveur, puis réessayez.",
   "att.back": "Retour",
+  "att.preview.missing": "Ce fichier n’est plus sur le serveur : il doit être envoyé à nouveau.",
+  "att.preview.connection": "Connexion au serveur impossible : vérifiez que le serveur est démarré, puis réessayez.",
+  "att.archive.title": "Archive",
+  "att.archive.back": "Retour aux archives",
+  "att.archive.empty": "Aucune archive pour le moment : elle apparaît dès qu’un fichier est ajouté à un incident.",
+  "att.archive.folders": "dossier(s)",
+  "att.archive.files": "fichier(s)",
+  "att.archive.openHint": "Ouvrir l’archive",
+  "att.archive.none": "Aucun fichier",
 } as const;
 
 export const en = {
@@ -2147,6 +2156,15 @@ export const en = {
   "att.otherFolders": "Other folders of this incident",
   "att.preview.failed": "Could not open the file: check the connection to the server, then try again.",
   "att.back": "Back",
+  "att.preview.missing": "This file is no longer on the server: it must be uploaded again.",
+  "att.preview.connection": "Cannot reach the server: check that it is running, then try again.",
+  "att.archive.title": "Archive",
+  "att.archive.back": "Back to archives",
+  "att.archive.empty": "No archives yet: one appears as soon as a file is added to an incident.",
+  "att.archive.folders": "folder(s)",
+  "att.archive.files": "file(s)",
+  "att.archive.openHint": "Open the archive",
+  "att.archive.none": "No files",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
