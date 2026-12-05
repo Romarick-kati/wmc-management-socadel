@@ -1041,6 +1041,20 @@ export const fr = {
   "wo.prevStep": "Étape précédente",
   "wo.nextStep": "Étape suivante",
   "wo.doNow": "À faire maintenant :",
+  "srv.woFinished": "Chaque ordre de travail doit être terminé (Done) avant la clôture de l’incident.",
+  "srv.returned": "Le travail a été renvoyé à l’étape {x} : corrigez-la d’abord.",
+  "srv.blocked": "Le travail est bloqué : enregistrez d’abord la levée du blocage (étape 15).",
+  "srv.refUpdate": "Le référentiel réseau doit être mis à jour (étape 23) avant la clôture : {x}",
+  "srv.commentRefusal": "Un refus demande un commentaire : indiquez le motif.",
+  "srv.commentMandatory": "Le commentaire est obligatoire : indiquez le motif de la décision.",
+  "srv.notModified": "Sans objet : le réseau n’a pas été modifié à l’étape 21.",
+  "srv.mustFirst": "L’étape {x} doit être enregistrée d’abord.",
+  "srv.resubmit": "Le compte rendu doit être corrigé et réenregistré (étape 19) avant une nouvelle validation.",
+  "srv.mustOrient": "L’incident doit d’abord être orienté vers une exploitation (étape 5).",
+  "srv.noBlockage": "Aucun blocage n’est enregistré : le blocage a été répondu « Non » à l’étape 15.",
+  "srv.mustTeam": "Une équipe terrain doit être désignée d’abord (étape 9).",
+  "srv.noPosition": "L’incident n’a pas encore de position.",
+  "srv.invalid": "Certaines valeurs sont invalides ou manquantes.",
 } as const;
 
 export const en = {
@@ -2085,6 +2099,20 @@ export const en = {
   "wo.prevStep": "Previous step",
   "wo.nextStep": "Next step",
   "wo.doNow": "Do now:",
+  "srv.woFinished": "Every work order must be finished (Done) before the incident is closed.",
+  "srv.returned": "The work was returned at step {x}: correct it there first.",
+  "srv.blocked": "The work is blocked: record the blockage resolution (step 15) first.",
+  "srv.refUpdate": "The network reference must be updated (step 23) before closure: {x}",
+  "srv.commentRefusal": "A refusal needs a comment: state the reason.",
+  "srv.commentMandatory": "The comment is mandatory: state the reason of the decision.",
+  "srv.notModified": "Not required: the network was not modified at step 21.",
+  "srv.mustFirst": "Step {x} must be recorded first.",
+  "srv.resubmit": "The field report must be corrected and saved again (step 19) before a new WMC validation.",
+  "srv.mustOrient": "The incident must be oriented to an exploitation unit (step 5) first.",
+  "srv.noBlockage": "No blockage is recorded: the blockage was answered “No” at step 15.",
+  "srv.mustTeam": "A field team must be designated first (step 9).",
+  "srv.noPosition": "The incident has no position yet.",
+  "srv.invalid": "Some values are invalid or missing.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

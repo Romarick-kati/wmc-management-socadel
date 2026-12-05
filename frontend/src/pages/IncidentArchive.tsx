@@ -14,8 +14,8 @@ const sizeOf = (n: number | null) => (n == null ? '—' : n > 1048576 ? `${(n / 
  *  - "Registration report": the files sent when the incident was registered;
  *  - one folder per work order ("Field work · OT-…"): the files of its field work.
  */
-export default function IncidentArchive() {
-  const { id } = useParams();
+export default function IncidentArchive({ embedded = false }: { embedded?: boolean }) {
+  const { id } = useParams<{ id: string }>();
   const { t, fmtDate } = useI18n();
   const [number, setNumber] = useState<string | null>(null);
   const [rows, setRows] = useState<Att[] | null>(null);
@@ -32,14 +32,14 @@ export default function IncidentArchive() {
       const key = a.work_order_id ? `wo-${a.work_order_id}` : 'registration';
       if (!map.has(key)) {
         map.set(key, a.work_order_id
-          ? { key, title: `${t('arch2.fieldWork')} · ${a.wo_number ?? `OT #${a.work_order_id}`}`, sub: t('arch2.fieldWorkSub'), icon: 'fa-screwdriver-wrench', files: [] }
-          : { key, title: t('arch2.registration'), sub: t('arch2.registrationSub'), icon: 'fa-file-circle-plus', files: [] });
+          ? { key, title: `${t('arch2.fieldWork')} · ${a.wo_number ?? `OT #${a.work_order_id}`} · ${number ?? ''}`, sub: t('arch2.fieldWorkSub'), icon: 'fa-screwdriver-wrench', files: [] }
+          : { key, title: `${t('arch2.registration')} · ${number ?? ''}`, sub: t('arch2.registrationSub'), icon: 'fa-file-circle-plus', files: [] });
       }
       map.get(key)!.files.push(a);
     }
     // the registration folder first, then the work orders by number
     return [...map.values()].sort((x, y) => (x.key === 'registration' ? -1 : y.key === 'registration' ? 1 : x.title.localeCompare(y.title)));
-  }, [rows, t]);
+  }, [rows, t, number]);
 
   const current = folders.find((f) => f.key === open) ?? null;
   const total = rows?.length ?? 0;
@@ -58,11 +58,11 @@ export default function IncidentArchive() {
 
   return (
     <>
-      <PageHeader icon="fa-folder-open" title={`${t('arch2.title')} · ${number}`}
+      {!embedded && <PageHeader icon="fa-folder-open" title={`${t('arch2.title')} · ${number}`}
         subtitle={current ? `${t('arch2.title')} › ${current.title}` : t('arch2.subtitle')}
         actions={current
           ? <button type="button" className="btn-outline" onClick={() => setOpen(null)}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('arch2.allFolders')}</button>
-          : <Link to={`/incidents/${id}`} className="btn-outline"><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('arch2.back')}</Link>} />
+          : <Link to={`/incidents/${id}`} className="btn-outline"><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('arch2.back')}</Link>} />}
 
       <div className="mb-5 grid gap-4 sm:grid-cols-4">
         {[['fa-paperclip', t('arch2.total'), total], ['fa-image', t('arch2.photos'), photos], ['fa-file-lines', t('arch2.docs'), total - photos], ['fa-folder', t('arch2.folders'), folders.length]].map(([icon, label, value]) => (

@@ -8,6 +8,7 @@ import type { AppConfig } from '../lib/types';
 import { Badge, Notice } from './ui';
 import { useAuth } from '../lib/auth';
 import { listFor } from '../lib/lists';
+import { translateServerMessage } from '../lib/serverMessages';
 import ChoiceField from './ChoiceField';
 
 type Option = { value: string; label: string };
@@ -87,7 +88,7 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
       if (err instanceof ApiError) {
         if (err.status === 422) setErrors(err.errors);
         if (err.status === 403) setDenied(true);
-        setMsg({ ok: false, text: err.status === 409 ? (err.message || t('c.conflict')) : err.status === 403 ? t('c.forbidden') : err.status === 0 ? t('login.unreachable') : err.status === 422 ? t('c.fillRequired') : t('c.error') });
+        setMsg({ ok: false, text: err.status === 409 ? (translateServerMessage(err.message, t) || t('c.conflict')) : err.status === 403 ? t('c.forbidden') : err.status === 0 ? t('login.unreachable') : err.status === 422 ? t('c.fillRequired') : t('c.error') });
       } else setMsg({ ok: false, text: t('c.error') });
     } finally {
       setBusy(false);

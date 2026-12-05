@@ -10,9 +10,9 @@ import StepForm from '../components/StepForm';
 import IncidentForm from '../components/IncidentForm';
 import WorkOrderForm from '../components/WorkOrderForm';
 import Timeline from '../components/Timeline';
-import Attachments from '../components/Attachments';
 import PointsMap from '../components/PointsMap';
 import RegistrationSummary from '../components/RegistrationSummary';
+import IncidentArchive from './IncidentArchive';
 import { PositionPicker } from '../components/PositionMap';
 import { parsePoints } from '../lib/geo';
 import ArchiveDialog from '../components/ArchiveDialog';
@@ -291,7 +291,7 @@ export default function IncidentDetail() {
 
       {tab === 'attachments' && (
         <Card title={t('att.title')} icon="fa-paperclip">
-          <Attachments listPath={`/incidents/${inc.id}/attachments`} uploadPath={`/incidents/${inc.id}/attachments`} categories={['incident_photo', 'document']} onChanged={load} />
+          <IncidentArchive embedded />
         </Card>
       )}
 
