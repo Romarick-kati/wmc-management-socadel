@@ -15,7 +15,6 @@ interface Archive {
   incident_number: string;
   wo_id: number | null;
   wo_number: string | null;
-  team_name: string | null;
   files: AttRow[];
 }
 
@@ -40,7 +39,7 @@ export default function AttachmentsAll() {
       const key = r.work_order_id ? `wo-${r.work_order_id}` : `reg-${r.incident_id}`;
       let a = map.get(key);
       if (!a) {
-        a = { key, incident_id: r.incident_id, incident_number: r.incident_number, wo_id: r.work_order_id, wo_number: r.wo_number ?? null, team_name: r.team_name ?? null, files: [] };
+        a = { key, incident_id: r.incident_id, incident_number: r.incident_number, wo_id: r.work_order_id, wo_number: r.wo_number ?? null, files: [] };
         map.set(key, a);
       }
       a.files.push(r);
@@ -51,8 +50,9 @@ export default function AttachmentsAll() {
         : y.incident_number.localeCompare(x.incident_number));
   }, [rows]);
 
+  // the title names the work order and the incident only (no team)
   const titleOf = (a: Archive) => a.wo_id
-    ? `${t('arch2.fieldWork')} · ${a.wo_number ?? `OT #${a.wo_id}`}${a.team_name ? ` · ${a.team_name}` : ''} · ${a.incident_number}`
+    ? `${t('arch2.fieldWork')} · ${a.wo_number ?? `OT #${a.wo_id}`} · ${a.incident_number}`
     : `${t('arch2.registration')} · ${a.incident_number}`;
 
   // the incident filter comes from the address (opened from an incident); it can be removed
