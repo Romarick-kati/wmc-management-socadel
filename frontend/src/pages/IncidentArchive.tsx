@@ -55,6 +55,12 @@ export default function IncidentArchive({ embedded = false }: { embedded?: boole
 
   return (
     <>
+      {embedded && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-sm">
+          <span className="text-slate-700">{t('att.inAttachments')} <span className="font-semibold text-socadel-navy">{number}</span></span>
+          <Link to={`/attachments?incident=${id}`} className="btn-outline"><i className="fa-solid fa-folder-open" aria-hidden="true" />{t('att.openInAttachments')}</Link>
+        </div>
+      )}
       {!embedded && <PageHeader icon="fa-folder-open" title={`${t('arch2.title')} · ${number}`}
         subtitle={current ? `${t('arch2.title')} › ${current.title}` : t('arch2.subtitle')}
         actions={current

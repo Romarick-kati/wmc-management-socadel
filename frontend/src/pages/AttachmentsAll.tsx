@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import { Card, PageHeader, Spinner } from '../components/ui';
 import { type AttRow, deleteFile, downloadFile, isPhotoRow, loadAllAttachments } from '../lib/files';
@@ -21,10 +21,20 @@ export default function AttachmentsAll() {
   const [msg, setMsg] = useState('');
   const [tick, setTick] = useState(0);
   const [preview, setPreview] = useState<PreviewFile | null>(null);
+  const [search] = useSearchParams();
+  const fromIncident = Number(search.get('incident') ?? 0) || null;
+  // an archive named in the address opens directly (from an incident's Attachments tab)
+  const [deepDone, setDeepDone] = useState(false);
 
   useEffect(() => {
     loadAllAttachments().then(setRows).catch(() => { setRows([]); setMsg(t('att.preview.connection')); });
   }, [tick, t]);
+
+  useEffect(() => {
+    if (deepDone || !rows) return;
+    if (fromIncident && rows.some((r) => r.incident_id === fromIncident)) setOpen(fromIncident);
+    setDeepDone(true);
+  }, [rows, fromIncident, deepDone]);
 
   const archives = useMemo<Archive[]>(() => {
     const map = new Map<number, Archive>();
@@ -63,7 +73,7 @@ export default function AttachmentsAll() {
       <>
         {preview && <FilePreview file={preview} onClose={() => setPreview(null)} />}
         <PageHeader icon="fa-folder-open" title={`${t('att.archive.title')} · ${current.incident_number}`} subtitle={`${current.total} ${t('arch2.files')} · ${current.folders.length} ${t('att.archive.folders')}`}
-          actions={<button type="button" className="btn-outline" onClick={() => setOpen(null)}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('att.archive.back')}</button>} />
+          actions={<div className="flex flex-wrap gap-2"><Link to={`/incidents/${current.incident_id}?tab=attachments`} className="btn-outline"><i className="fa-solid fa-file-lines" aria-hidden="true" />{t('att.openIncident')}</Link><button type="button" className="btn-outline" onClick={() => setOpen(null)}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('att.archive.back')}</button></div>} />
         {msg && <p className="mb-3 text-sm text-red-600">{msg}</p>}
         <div className="space-y-5">
           {current.folders.map((f) => (

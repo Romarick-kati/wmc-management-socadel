@@ -34,5 +34,12 @@ export async function deleteFile(id: number): Promise<boolean> {
 /** Every attachment in the system, of every incident (archived ones included), from the server in one call. */
 export async function loadAllAttachments(): Promise<AttRow[]> {
   const r = await api.get<{ data: AttRow[] }>('/attachments');
-  return r.data;
+  // the server sends numbers as text: they are converted here, so comparisons between ids work
+  return r.data.map((x) => ({
+    ...x,
+    id: Number(x.id),
+    incident_id: Number(x.incident_id),
+    work_order_id: x.work_order_id == null ? null : Number(x.work_order_id),
+    size_bytes: x.size_bytes == null ? null : Number(x.size_bytes),
+  }));
 }

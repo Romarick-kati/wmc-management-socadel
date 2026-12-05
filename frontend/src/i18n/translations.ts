@@ -1081,6 +1081,9 @@ export const fr = {
   "att.archive.files": "fichier(s)",
   "att.archive.openHint": "Ouvrir l’archive",
   "att.archive.none": "Aucun fichier",
+  "att.openIncident": "Ouvrir l’incident",
+  "att.openInAttachments": "Ouvrir l’archive dans Pièces jointes",
+  "att.inAttachments": "Toutes les pièces de cet incident, y compris le compte rendu terrain. Archive :",
 } as const;
 
 export const en = {
@@ -2165,6 +2168,9 @@ export const en = {
   "att.archive.files": "file(s)",
   "att.archive.openHint": "Open the archive",
   "att.archive.none": "No files",
+  "att.openIncident": "Open the incident",
+  "att.openInAttachments": "Open the archive in Attachments",
+  "att.inAttachments": "All files of this incident, including the field report. Archive:",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
