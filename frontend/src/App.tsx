@@ -20,6 +20,8 @@ const Trash = lazy(() => import('./pages/Trash'));
 const ArchiveDetail = lazy(() => import('./pages/ArchiveDetail'));
 const WorkOrderCreate = lazy(() => import('./pages/WorkOrderCreate'));
 const IncidentArchive = lazy(() => import('./pages/IncidentArchive'));
+const AttachmentsAll = lazy(() => import('./pages/AttachmentsAll'));
+const AttachmentViewer = lazy(() => import('./pages/AttachmentViewer'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const MapPage = lazy(() => import('./pages/MapPage'));
 const Database = lazy(() => import('./pages/Database'));
@@ -87,6 +89,8 @@ function AppRoutes() {
         <Route path="settings" element={<Settings />} />
         <Route path="trash" element={<Trash />} />
         <Route path="archives/:id" element={<ArchiveDetail />} />
+        <Route path="attachments" element={<AttachmentsAll />} />
+        <Route path="attachments/:id" element={<AttachmentViewer />} />
         <Route path="work-orders/new" element={<WorkOrderCreate />} />
         <Route path="incidents/:id/archive" element={<IncidentArchive />} />
         <Route path="analytics" element={<Analytics />} />

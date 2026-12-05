@@ -13,6 +13,7 @@ const NAV: { group: string; items: { to: string; icon: string; key: string; modu
   { group: 'nav.workspace', items: [
     { to: '/', icon: 'fa-gauge-high', key: 'nav.overview', module: null },
     { to: '/incidents', icon: 'fa-triangle-exclamation', key: 'nav.incidents', module: 'reception' },
+    { to: '/attachments', icon: 'fa-paperclip', key: 'nav.attachments', module: null },
     { to: '/map', icon: 'fa-map-location-dot', key: 'nav.map', module: 'maps' },
     { to: '/analytics', icon: 'fa-chart-line', key: 'nav.analytics', module: null },
   ] },

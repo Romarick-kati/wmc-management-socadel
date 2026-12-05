@@ -1055,6 +1055,19 @@ export const fr = {
   "srv.mustTeam": "Une équipe terrain doit être désignée d’abord (étape 9).",
   "srv.noPosition": "L’incident n’a pas encore de position.",
   "srv.invalid": "Certaines valeurs sont invalides ou manquantes.",
+  "nav.attachments": "Pièces jointes",
+  "att.all.title": "Toutes les pièces jointes",
+  "att.all.subtitle": "Tous les fichiers de tous les incidents, avec le numéro de l’incident et le dossier.",
+  "att.all.search": "Rechercher par numéro d’incident, OT ou nom de fichier…",
+  "att.all.empty": "Aucune pièce jointe pour le moment.",
+  "att.all.colIncident": "Incident",
+  "att.all.colFolder": "Dossier",
+  "att.delete": "Supprimer",
+  "att.confirmDelete": "Supprimer ce fichier ? Cette action est définitive.",
+  "att.backToList": "Retour aux pièces jointes",
+  "att.openTab": "Ouvrir dans un onglet",
+  "att.viewer.notFound": "Pièce jointe introuvable",
+  "att.viewer.noPreview": "Aperçu non disponible pour ce type de fichier : utilisez Télécharger.",
 } as const;
 
 export const en = {
@@ -2113,6 +2126,19 @@ export const en = {
   "srv.mustTeam": "A field team must be designated first (step 9).",
   "srv.noPosition": "The incident has no position yet.",
   "srv.invalid": "Some values are invalid or missing.",
+  "nav.attachments": "Attachments",
+  "att.all.title": "All attachments",
+  "att.all.subtitle": "Every file of every incident, with its incident number and folder.",
+  "att.all.search": "Search by incident number, work order or file name…",
+  "att.all.empty": "No attachments yet.",
+  "att.all.colIncident": "Incident",
+  "att.all.colFolder": "Folder",
+  "att.delete": "Delete",
+  "att.confirmDelete": "Delete this file? This cannot be undone.",
+  "att.backToList": "Back to attachments",
+  "att.openTab": "Open in a new tab",
+  "att.viewer.notFound": "Attachment not found",
+  "att.viewer.noPreview": "No preview for this file type: use Download.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

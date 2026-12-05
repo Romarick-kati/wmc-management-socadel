@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api, fetchBlob, saveBlob } from '../lib/api';
+import { api } from '../lib/api';
+import { downloadFile, openFile } from '../lib/files';
 import { useI18n } from '../i18n';
 import { Card, PageHeader, Spinner } from '../components/ui';
 import Attachments from '../components/Attachments';
@@ -45,14 +46,8 @@ export default function IncidentArchive({ embedded = false }: { embedded?: boole
   const total = rows?.length ?? 0;
   const photos = (rows ?? []).filter(isPhoto).length;
 
-  const view = async (a: Att) => {
-    try { window.open(URL.createObjectURL(await fetchBlob(`/attachments/${a.id}/view`)), '_blank', 'noopener'); }
-    catch { setMsg(t('c.error')); }
-  };
-  const download = async (a: Att) => {
-    try { saveBlob(await fetchBlob(`/attachments/${a.id}/download`), a.original_name); }
-    catch { setMsg(t('c.error')); }
-  };
+  const view = async (a: Att) => { if (!(await openFile(a))) setMsg(t('c.error')); };
+  const download = async (a: Att) => { if (!(await downloadFile(a))) setMsg(t('c.error')); };
 
   if (!rows || !number) return <Spinner />;
 
