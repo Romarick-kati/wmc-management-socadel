@@ -94,10 +94,10 @@ export const STEPS: Record<string, StepDef> = {
     T('work_summary', { req: true }), DT('actual_start'), DT('actual_end'), T('attachments_note'), B('team_signature'),
   ] },
   wmc_validation: { key: 'wmc_validation', no: '20', scope: 'work_order', requires: ['field_report'], phase: 5, fields: [
-    { name: 'decision', type: 'text', req: true }, T('comments'),
+    { name: 'decision', type: 'text', req: true }, T('comments', { req: true }),
   ] },
   network_decision: { key: 'network_decision', no: '21', scope: 'work_order', requires: ['wmc_validation'], phase: 5, fields: [
-    B('network_modified', { req: true }),
+    B('network_modified', { req: true }), T('comment'),
   ] },
   reference_update: { key: 'reference_update', no: '23', scope: 'work_order', requires: ['network_decision'], phase: 5, fields: [
     { name: 'update_status', type: 'text', req: true }, { name: 'systems_updated', type: 'text' }, T('notes'),

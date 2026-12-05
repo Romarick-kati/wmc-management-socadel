@@ -72,7 +72,7 @@ W("network_decision", {"network_modified": False}, 409)   # needs validation
 W("field_report", {"work_summary": "OK", "team_signature": True})
 check("stats pending validation = 1", call("GET", "/stats", T).json()["work_orders"]["pending_validation"] >= 1)
 step("incidents", inc, "closure", {}, 409)                 # not validated yet
-W("wmc_validation", {"decision": "Approved"})
+W("wmc_validation", {"decision": "Approved", "comments": "Test reason"})
 W("network_decision", {"network_modified": True})
 tasks = call("GET", "/network-tasks", T).json()["data"]; check("step 22: GTR task auto-created", any(t["work_order_id"] == wo for t in tasks))
 tk = [t for t in tasks if t["work_order_id"] == wo][0]

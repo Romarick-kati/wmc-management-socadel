@@ -1030,6 +1030,11 @@ export const fr = {
   "up.done": "Pièces enregistrées",
   "up.error": "Envoi interrompu",
   "att.reason.already_in_folder": "Déjà dans ce dossier (même fichier)",
+  "f.comment": "Commentaire (motif de la décision)",
+  "wo.emergencyMaintenance": "Maintenance d’urgence (EM)",
+  "pos.lat": "Latitude (saisie manuelle)",
+  "pos.lng": "Longitude (saisie manuelle)",
+  "pos.invalid": "Coordonnées invalides : latitude entre -90 et 90, longitude entre -180 et 180.",
 } as const;
 
 export const en = {
@@ -2063,6 +2068,11 @@ export const en = {
   "up.done": "Attachments saved",
   "up.error": "Upload interrupted",
   "att.reason.already_in_folder": "Already in this folder (same file)",
+  "f.comment": "Comment (reason for the decision)",
+  "wo.emergencyMaintenance": "Emergency maintenance (EM)",
+  "pos.lat": "Latitude (typed in)",
+  "pos.lng": "Longitude (typed in)",
+  "pos.invalid": "Invalid coordinates: latitude between -90 and 90, longitude between -180 and 180.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

@@ -44,7 +44,7 @@ class SettingsController extends ApiController
                 'require_customer_satisfaction' => Settings::get('closure.require_customer_satisfaction'),
                 'require_archiving' => Settings::get('closure.require_archiving'),
             ],
-            'attachments'      => ['max_size_mb' => Settings::get('attachments.max_size_mb'), 'photo_types' => Settings::get('attachments.photo_types'), 'document_types' => Settings::get('attachments.document_types')],
+            'attachments'      => ['max_size_mb' => Settings::get('attachments.max_size_mb'), 'max_files_per_folder' => Settings::get('attachments.max_files_per_folder'), 'max_mb_per_folder' => Settings::get('attachments.max_mb_per_folder'), 'photo_types' => Settings::get('attachments.photo_types'), 'document_types' => Settings::get('attachments.document_types')],
             'roles'            => Workflow::ROLES,
             'step_roles'       => Settings::get('workflow.step_roles'),
             'role'             => $user['role'],

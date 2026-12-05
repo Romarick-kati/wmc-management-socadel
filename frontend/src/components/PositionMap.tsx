@@ -78,6 +78,9 @@ export function PositionPicker({ incidentId, latitude, longitude, onSaved }: {
   // the picker starts from the saved position of the incident
 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [latT, setLatT] = useState(pt ? pt[0].toFixed(7) : '');
+  const [lngT, setLngT] = useState(pt ? pt[1].toFixed(7) : '');
+  const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const save = async () => {
     if (!pt) return;
@@ -91,7 +94,17 @@ export function PositionPicker({ incidentId, latitude, longitude, onSaved }: {
   };
   return (
     <div className="space-y-3">
-      <PositionMap incident={pt} onPick={(la, lo) => setPt([la, lo])} height={300} />
+      <PositionMap incident={pt} onPick={(la, lo) => { setPt([la, lo]); setLatT(la.toFixed(7)); setLngT(lo.toFixed(7)); }} height={300} />
+      {/* the same point can be typed in: both ways stay in step */}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><label className="label">{t('pos.lat')}</label>
+          <input className="input" inputMode="decimal" value={latT} onChange={(e) => { setLatT(e.target.value); const v = Number(e.target.value.replace(',', '.')); const o = Number(lngT.replace(',', '.')); if (e.target.value !== '' && Math.abs(v) <= 90 && lngT !== '' && Math.abs(o) <= 180) { setPt([v, o]); setErr(''); } else if (e.target.value !== '' && Math.abs(v) > 90) setErr(t('pos.invalid')); }} placeholder="4.0500000" />
+        </div>
+        <div><label className="label">{t('pos.lng')}</label>
+          <input className="input" inputMode="decimal" value={lngT} onChange={(e) => { setLngT(e.target.value); const v = Number(e.target.value.replace(',', '.')); const o = Number(latT.replace(',', '.')); if (e.target.value !== '' && Math.abs(v) <= 180 && latT !== '' && Math.abs(o) <= 90) { setPt([o, v]); setErr(''); } else if (e.target.value !== '' && Math.abs(v) > 180) setErr(t('pos.invalid')); }} placeholder="9.7000000" />
+        </div>
+      </div>
+      {err && <p className="text-sm text-red-600">{err}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="btn-primary" onClick={save} disabled={!pt || busy}>{busy ? <MiniSpinner /> : <i className="fa-solid fa-floppy-disk" aria-hidden="true" />}{t('map.savePosition')}</button>
         {pt && <span className="font-mono text-xs text-slate-500">{pt[0].toFixed(6)}, {pt[1].toFixed(6)}</span>}

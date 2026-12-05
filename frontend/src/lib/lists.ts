@@ -12,7 +12,7 @@ export const LISTS: Record<string, string[]> = {
   'priority.requalification_reason': ['Significant deterioration', 'Increased aggravation risk or stronger impact', 'Loss of redundancy or major aggravation', 'Immediate danger to people', 'Other'],
   // Priority presentation, rule 9: the requesting unit may propose a priority, it cannot impose one
   'priority.unit_proposed_priority': ['P0', 'P1', 'P2', 'P3'],
-  'wo.intervention_type': ['Inspection', 'Diagnosis', 'Repair', 'Replacement', 'Preventive Maintenance', 'Corrective Maintenance', 'Network Restoration', 'Emergency Intervention', 'Other'],
+  'wo.intervention_type': ['Inspection', 'Diagnosis', 'Repair', 'Replacement', 'Preventive Maintenance', 'Corrective Maintenance', 'Network Restoration', 'Emergency Intervention', 'Emergency maintenance (EM)', 'Other'],
   'preparation.competency': ['Electrical Technician', 'Network Technician', 'Cable Technician', 'Transformer Technician', 'Civil Works Technician', 'Specialist Team', 'Other'],
   'preparation.materials_status': ['Not Started', 'In Preparation', 'Ready', 'Incomplete', 'Not Required'],
   'execution.authorisation_status': ['Pending', 'Approved', 'Rejected', 'Not Required'],

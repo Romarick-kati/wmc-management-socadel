@@ -127,6 +127,13 @@ class AttachmentController extends ApiController
             // a photo must really be an image (a file renamed .png is refused); documents of any type are accepted
             if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'heic'], true) && ! str_starts_with($real, 'image/')) { $rejected[] = ['name' => $name, 'reason' => 'content_mismatch']; continue; }
 
+            // the folder limits set by the administrator (number of files, total megabytes)
+            $folderQ = db_connect()->table('attachments')->select('COUNT(*) AS n, COALESCE(SUM(size_bytes),0) AS bytes')->where('incident_id', $incidentId);
+            $folderQ = $woId === null ? $folderQ->where('work_order_id IS NULL', null, false) : $folderQ->where('work_order_id', $woId);
+            $now = $folderQ->get()->getRowArray();
+            if ((int) $now['n'] + 1 > (int) Settings::get('attachments.max_files_per_folder')) { $rejected[] = ['name' => $name, 'reason' => 'folder_full']; continue; }
+            if ((int) $now['bytes'] + $file->getSize() > (int) Settings::get('attachments.max_mb_per_folder') * 1048576) { $rejected[] = ['name' => $name, 'reason' => 'folder_size']; continue; }
+
             // the same file is kept once per folder (registration, or one work order): no double storage
             $dupHash = hash_file('sha256', $file->getTempName());
             $dupQ = db_connect()->table('attachments')->where('sha256', $dupHash)->where('incident_id', $incidentId);

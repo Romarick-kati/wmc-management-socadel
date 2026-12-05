@@ -245,6 +245,10 @@ class WorkflowController extends ApiController
                 return $this->fail("Transition {$from} → {$to} is not allowed by the configured rules.", 409, ['status' => 'transition']);
             }
         }
+        if ($key === 'wmc_validation' && trim((string) ($data['comments'] ?? '')) === '') {
+            // a validation (accepted or rejected) always states its reason
+            return $this->fail('The comment is mandatory: state the reason of the decision.', 422, ['comments' => 'required']);
+        }
         if ($key === 'execution' && $wo) {
             // a blockage answered "Yes" holds the execution until its resolution is recorded (step 15)
             $b = $this->latest((int) $wo['id'], 'blockage');
@@ -351,10 +355,13 @@ class WorkflowController extends ApiController
                 }
                 break;
             case 'blockage':
-                $ord(['intervention_status' => ! empty($data['blocked']) ? ($data['status'] ?? 'Blocked') : 'InProgress']);
+                // a blockage puts the work on hold; without blockage the work goes on
+                $ord(! empty($data['blocked'])
+                    ? ['intervention_status' => $data['status'] ?? 'Blocked', 'status' => 'OnHold']
+                    : ['intervention_status' => 'InProgress', 'status' => 'InProgress']);
                 break;
             case 'blockage_resolved':
-                $ord(['intervention_status' => 'InProgress']);
+                $ord(['intervention_status' => 'InProgress', 'status' => 'InProgress']);
                 break;
             case 'field_report':
                 $ord(['status' => 'Done', 'intervention_status' => null]);

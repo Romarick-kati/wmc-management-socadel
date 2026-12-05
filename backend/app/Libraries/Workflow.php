@@ -199,6 +199,7 @@ class Workflow
             ]],
             'network_decision' => ['no' => '21', 'scope' => 'work_order', 'requires' => ['wmc_validation'], 'fields' => [
                 'network_modified' => ['t' => 'bool', 'req' => true],
+                'comment' => ['t' => 'text'],
             ]],
             'reference_update' => ['no' => '23', 'scope' => 'work_order', 'requires' => ['network_decision'], 'fields' => [
                 'update_status'  => ['t' => 'text'],

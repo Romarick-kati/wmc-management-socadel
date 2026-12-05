@@ -51,7 +51,7 @@ class Access
         'work_orders' => [self::ROLE_OPERATOR, self::ROLE_SUPERVISOR, self::ROLE_LEADER, self::ROLE_TECH],
         'execution' => [self::ROLE_LEADER, self::ROLE_TECH],
         'validation' => [self::ROLE_OPERATOR, self::ROLE_SUPERVISOR],
-        'network' => [self::ROLE_NETWORK],
+        'network' => [self::ROLE_NETWORK, self::ROLE_OPERATOR],
         'rex' => [self::ROLE_SUPERVISOR],
         'attachments' => [self::ROLE_OPERATOR, self::ROLE_SUPERVISOR, self::ROLE_LEADER, self::ROLE_TECH, self::ROLE_NETWORK],
         'reporting' => [self::ROLE_SUPERVISOR],

@@ -64,12 +64,12 @@ for k, b in [("preparation", {}), ("planning", {"planned_start": "2027-01-10 08:
              ("departure", {"departure_confirmed": True}), ("arrival", {"area_secured": True}), ("diagnosis", {}), ("blockage", {"blocked": False}), ("execution", {"work_done": "ok"}), ("field_report", {"work_summary": "ok"})]:
     assert call("POST", f"/work-orders/{wo}/steps/{k}", OP, json=b).status_code == 201, k
 setv("validation.checklist", [{"id": "photos", "fr": "Photos présentes", "en": "Photos present", "required": True}, {"id": "times", "fr": "Temps réels", "en": "Actual times", "required": False}])
-check("required checklist item blocks validation", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved"}).status_code == 422)
-r = call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "checklist": ["photos", "bogus"]})
+check("required checklist item blocks validation", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "comments": "Test reason"}).status_code == 422)
+r = call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "comments": "Test reason", "checklist": ["photos", "bogus"]})
 check("checklist stored, unknown ids dropped", r.status_code == 201 and r.json()["event"]["data"]["checklist"] == ["photos"], r.text[:200])
 call("POST", f"/work-orders/{wo}/steps/field_report", OP, json={"work_summary": "Resubmitted", "team_signature": True})  # a new validation needs a resubmitted field report
-check("rejection needs no checklist", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Rejected"}).status_code == 201)
-call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "checklist": ["photos"]})
+check("rejection needs no checklist", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Rejected", "comments": "Test reason"}).status_code == 201)
+call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "comments": "Test reason", "checklist": ["photos"]})
 setv("validation.checklist", []); setv("closure.require_customer_satisfaction", True)
 check("closure condition enforced when configured", call("POST", f"/incidents/{inc}/steps/closure", OP, json={}).status_code == 422)
 setv("closure.require_customer_satisfaction", False)
@@ -140,7 +140,7 @@ check("permission matrix is no longer exposed", "permissions.matrix" not in [s["
 check("module switches are no longer exposed", "modules.enabled" not in [s["key"] for s in call("GET", "/settings", AD).json()["data"]])
 cfg = call("GET", "/config", OP).json()
 check("operator sees every operational screen, never administration", cfg["allowed"]["qualification"] is True and cfg["allowed"]["network"] is True and cfg["allowed"]["settings"] is False and cfg["allowed"].get("trash", False) is True)
-check("operator still cannot perform a network update (server-side)", raw("PUT", "/network-tasks/1", OP, json={"status": "Closed"}).status_code in (403, 404))
+check("operator performs the GTR update (network module)", raw("PUT", "/network-tasks/1", OP, json={"status": "Closed"}).status_code in (200, 404))
 check("network manager gets the network module", call("GET", "/config", NW).json()["allowed"]["network"] is True)
 
 # ---- Access requests: a profile asks for a step, the administrator decides
