@@ -1038,6 +1038,9 @@ export const fr = {
   "wo.returnedAt": "Renvoyé à l’étape",
   "wo.noReason": "Aucun motif saisi.",
   "wo.correctToContinue": "Corrigez cette étape pour continuer.",
+  "wo.prevStep": "Étape précédente",
+  "wo.nextStep": "Étape suivante",
+  "wo.doNow": "À faire maintenant :",
 } as const;
 
 export const en = {
@@ -2079,6 +2082,9 @@ export const en = {
   "wo.returnedAt": "Returned at step",
   "wo.noReason": "No reason given.",
   "wo.correctToContinue": "Correct this step to continue.",
+  "wo.prevStep": "Previous step",
+  "wo.nextStep": "Next step",
+  "wo.doNow": "Do now:",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

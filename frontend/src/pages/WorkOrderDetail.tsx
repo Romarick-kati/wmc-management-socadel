@@ -59,6 +59,7 @@ function TeamQuickCreate({ workOrderId, onDone }: { workOrderId: number; onDone:
 export default function WorkOrderDetail() {
   // Arrival time calculated on the departure step (seeds that step's ETA field).
   const [etaSeed, setEtaSeed] = useState<{ v: string; n: number } | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
   const { id } = useParams();
   const { t, fmtDate } = useI18n();
   const { config, user } = useAuth();
@@ -96,7 +97,7 @@ export default function WorkOrderDetail() {
     else if (key === 'network_decision' && keys.has('wmc_validation') && !validated) reason = t('wo.notApproved');
     return (
       <StepForm key={key} step={s} endpoint={`/work-orders/${wo.id}/steps/${key}`} events={d.events.filter((e) => e.step_key === key)}
-        missing={s.requires.filter((r) => !keys.has(r))} disabledReason={reason} defaultOpen={nextKey === key} onDone={load}
+        missing={s.requires.filter((r) => !keys.has(r))} disabledReason={reason} defaultOpen={nextKey === key || focus === key} onDone={load}
         checklist={key === 'wmc_validation' ? (config?.checklist ?? []) : []}
         {...(key === 'departure' && etaSeed ? { fillField: { name: 'eta', value: etaSeed.v, n: etaSeed.n } } : {})}
         {...(key === 'wmc_validation' ? (() => { const v = [...d.events].reverse().find((e) => e.step_key === 'wmc_validation'); const dec = String(((v?.data as Record<string, unknown>) ?? {}).decision ?? ''); return dec === 'Approved' ? { outcome: { label: t('val.Approved'), tone: 'emerald' as const } } : dec === 'Rejected' ? { outcome: { label: t('val.Rejected'), tone: 'red' as const } } : dec === 'Requires Correction' ? { outcome: { label: t('val.Requires Correction'), tone: 'amber' as const } } : {}; })() : {})}
@@ -147,12 +148,30 @@ export default function WorkOrderDetail() {
 
       <div className="grid gap-4 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">
+          {/* step navigation: previous, next, and the step to do now (the call to action) */}
+          {(() => {
+            const flat = SECTIONS.flatMap((x) => x.keys);
+            const cur = focus && flat.includes(focus) ? focus : nextKey ?? null;
+            const i = cur ? flat.indexOf(cur) : -1;
+            const go = (k: string) => { setFocus(k); setTimeout(() => document.getElementById(`step-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); };
+            return (
+              <div className="sticky top-2 z-10 grid grid-cols-1 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:grid-cols-[auto_1fr_auto]">
+                <button type="button" className="btn-outline" disabled={i <= 0} onClick={() => go(flat[i - 1])}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('wo.prevStep')}</button>
+                {nextKey && (
+                  <button type="button" className="btn-primary cta-ring justify-self-center whitespace-nowrap" onClick={() => go(nextKey)}>
+                    <span className="text-xs font-normal opacity-80">{t('wo.doNow')}</span> {t(`s.${nextKey}`)}<i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                  </button>
+                )}
+                <button type="button" className="btn-outline" disabled={i < 0 || i >= flat.length - 1} onClick={() => go(flat[i + 1])}>{t('wo.nextStep')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></button>
+              </div>
+            );
+          })()}
           {SECTIONS.map((sec) => (
             <section key={sec.phase}>
               <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{t(sec.phase)}</h2>
               {sec.phase === 'wo.phase4' && <div className="mb-2"><Notice tone="blue">{t('wo.t1t2')}</Notice></div>}
               {sec.phase === 'wo.phase5' && <div className="mb-2"><Notice tone="blue">{t('wo.validationNote')}</Notice></div>}
-              <div className="space-y-2">{sec.keys.map(form)}</div>
+              <div className="space-y-2">{sec.keys.map((k) => <div key={k} id={`step-${k}`}>{form(k)}</div>)}</div>
             </section>
           ))}
           {keys.has('network_decision') && (
