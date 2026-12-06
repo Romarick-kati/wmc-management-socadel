@@ -165,6 +165,19 @@ class AttachmentController extends ApiController
             $size   = $file->getSize();
             $file->move($dir, $stored);
 
+            // a TIFF or HEIC photo is converted to JPEG so that it shows in the browser; the JPEG replaces it
+            if ($category !== 'document' && in_array($ext, \App\Libraries\ImageConverter::CONVERTIBLE, true)) {
+                $jpeg = $dir . '/' . $stored . '.jpg';
+                if (\App\Libraries\ImageConverter::toJpeg($dir . '/' . $stored, $jpeg)) {
+                    @unlink($dir . '/' . $stored);
+                    $stored = $stored . '.jpg';
+                    $name   = preg_replace('/\.[^.]+$/', '', $name) . '.jpg';
+                    $real   = 'image/jpeg';
+                    $size   = (int) filesize($jpeg);
+                    $hash   = hash_file('sha256', $jpeg);
+                }
+            }
+
             $db->table('attachments')->insert([
                 'incident_id'   => $incidentId, 'work_order_id' => $woId, 'category' => $category,
                 'original_name' => mb_substr(preg_replace('/[\x00-\x1F\x7F\/\\\\]+/', '_', $name), 0, 255),

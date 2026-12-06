@@ -48,3 +48,13 @@ python e2e_ui_smoke.py
 - Archiving is open to the operator; permanent deletion stays with the administrator.
 - Validation decisions use the document's values: Pending Review, Approved, Rejected, Requires Correction.
 - Step records made in older versions keep their stored values.
+
+## Pictures in TIFF and HEIC (phone photos)
+
+Browsers cannot show TIFF and HEIC pictures, so the server converts them to JPEG when they are uploaded.
+This needs ImageMagick on the server (the `magick` or `convert` command, with HEIC support).
+
+- Install ImageMagick (version 7 or 6) and check with `magick -version` (or `convert -version`).
+- Without ImageMagick the files are still accepted and kept as they are; the preview then says the format
+  cannot be shown and offers the download.
+- The converted JPEG replaces the original file in the attachments.
