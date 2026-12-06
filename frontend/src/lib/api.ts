@@ -1,9 +1,12 @@
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080/api';
 const TOKEN_KEY = 'wmc.token';
 
+// A token is only ever a real string from the server. A missing or broken value (such as the text 'undefined')
+// is treated as no token, so that the application never sends 'Bearer undefined'.
+const cleanToken = (v: string | null) => (v && v !== 'undefined' && v !== 'null' && v.trim() !== '' ? v : null);
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
+  get: () => cleanToken(localStorage.getItem(TOKEN_KEY)),
+  set: (t: string) => { if (cleanToken(t)) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); },
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 

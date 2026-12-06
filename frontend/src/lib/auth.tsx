@@ -37,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const r = await api.post<{ token: string; user: User }>('/auth/login', { email, password });
+    if (!r || typeof r.token !== 'string' || r.token === '') throw new Error('no session token');
     tokenStore.set(r.token);
     setUser(r.user);
     setConfig(await api.get<AppConfig>('/config'));
