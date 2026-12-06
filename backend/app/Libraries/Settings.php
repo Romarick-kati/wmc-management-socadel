@@ -81,9 +81,9 @@ class Settings
                 'source' => 'Not confirmed whether coordinates are mandatory. Applied at qualification (step 3), never at reception.',
                 'default' => false],
             'attachments.max_files_per_folder' => ['type' => 'int', 'status' => 'provisional', 'group' => 'attachments',
-                'source' => 'Maximum number of files in one folder (registration report, or one work order). Set by the administrator.', 'default' => 200],
+                'source' => 'Maximum number of files in one folder (registration report, or one work order). Set by the administrator.', 'default' => 200, 'max' => 10000],
             'attachments.max_mb_per_folder' => ['type' => 'int', 'status' => 'provisional', 'group' => 'attachments',
-                'source' => 'Maximum total size, in megabytes, of one folder. Set by the administrator.', 'default' => 500],
+                'source' => 'Maximum total size, in megabytes, of one folder. Set by the administrator.', 'default' => 500, 'max' => 100000],
             'attachments.max_size_mb' => ['type' => 'int', 'status' => 'provisional', 'group' => 'attachments',
                 'source' => 'Documents mention attachments but give no size limit.', 'default' => 10],
             'attachments.photo_types' => ['type' => 'list', 'status' => 'provisional', 'group' => 'attachments',
@@ -163,7 +163,8 @@ class Settings
                 if ($value === null) { return 'invalid'; }
                 break;
             case 'int':
-                if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < 1 || (int) $value > 100) { return 'invalid'; }
+                $max = $def['max'] ?? 100; // a setting may allow a larger range
+                if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < 1 || (int) $value > $max) { return 'invalid'; }
                 $value = (int) $value;
                 break;
             case 'list':

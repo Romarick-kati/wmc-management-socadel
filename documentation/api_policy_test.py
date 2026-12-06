@@ -7,13 +7,16 @@ def check(n, c, x=""):
     global ok, fail; ok += bool(c); fail += (not c); print(("PASS " if c else "FAIL ") + n + ("" if c else f"  -> {x}"))
 H = {"Authorization": f"Bearer {session('operateur')}"}; A = {"Authorization": f"Bearer {session('admin')}"}; SFX = str(int(time.time()))
 inc = requests.post(B + "/incidents", json={"channel": "radio", "location": "POL " + SFX}, headers=H).json()["incident_id"]
-# folder limit set by the administrator: 2 files per folder
+# folder limit set by the administrator: 2 files per folder (the original value is restored at the end)
+orig = requests.get(B + "/settings", headers=A).json()
+orig_val = next((x["value"] for x in orig.get("data", orig.get("settings", [])) if x.get("key") == "attachments.max_files_per_folder"), 200) if isinstance(orig, dict) else 200
 r = requests.put(B + "/settings/attachments.max_files_per_folder", json={"value": 2}, headers=A)
 check("administrator sets the files per folder", r.status_code in (200, 201), r.text[:120])
 files = [("files[]", (f"lim{i}.txt", f"limit {i} {SFX}".encode(), "text/plain")) for i in range(3)]
 j = requests.post(B + f"/incidents/{inc}/attachments", headers=H, data={"category": "document"}, files=files).json()
 check("two kept, the third refused: folder full", len(j["saved"]) == 2 and any(x["reason"] == "folder_full" for x in j["rejected"]), j)
-requests.put(B + "/settings/attachments.max_files_per_folder", json={"value": 200}, headers=A)
+rr = requests.put(B + "/settings/attachments.max_files_per_folder", json={"value": int(orig_val)}, headers=A)
+check("the folder limit is put back to its original value", rr.status_code in (200, 201), rr.text[:120])
 
 # GTR save by the operator (the network task of the work order)
 r = requests.get(B + "/network-tasks", headers=H)

@@ -22,7 +22,10 @@ export default function FilePreview({ file, onClose }: { file: PreviewFile; onCl
   const [err, setErr] = useState<string>('');
   const isImage = isPhotoRow(file) || (file.mime_type ?? '').startsWith('image/');
   const isPdf = (file.mime_type ?? '') === 'application/pdf' || file.original_name.toLowerCase().endsWith('.pdf');
-  const previewable = isImage || isPdf;
+  // browsers cannot show these pictures (TIFF, HEIC): the file is offered for download instead
+  const browserCannotShow = /\.(tif|tiff|heic|heif)$/i.test(file.original_name) || /(tiff|heic|heif)/i.test(file.mime_type ?? '');
+  const [imgFailed, setImgFailed] = useState(false);
+  const previewable = (isImage && !browserCannotShow) || isPdf;
 
   // Loads the file once for this file. A result that arrives after the preview closed is ignored.
   useEffect(() => {
@@ -45,7 +48,9 @@ export default function FilePreview({ file, onClose }: { file: PreviewFile; onCl
           {!previewable && <p className="text-sm text-slate-600">{t('att.viewer.noPreview')}</p>}
           {previewable && !url && !err && <p className="text-sm text-slate-500">{t('c.loading')}</p>}
           {err && <p className="text-sm text-red-600">{t(MESSAGES[err] ?? 'att.preview.failed')}</p>}
-          {url && isImage && <img src={url} alt={file.original_name} className="max-h-[65vh] max-w-full rounded-lg object-contain" />}
+          {isImage && browserCannotShow && <p className="text-sm text-slate-600">{t('att.preview.unsupported')}</p>}
+          {url && isImage && !browserCannotShow && !imgFailed && <img src={url} alt={file.original_name} onError={() => setImgFailed(true)} className="max-h-[65vh] max-w-full rounded-lg object-contain" />}
+          {url && isImage && !browserCannotShow && imgFailed && <p className="text-sm text-slate-600">{t('att.preview.unsupported')}</p>}
           {url && isPdf && !isImage && <iframe src={url} title={file.original_name} className="h-[65vh] w-full rounded-lg border border-slate-200 bg-white" />}
         </div>
         <div className="flex flex-wrap gap-3">
