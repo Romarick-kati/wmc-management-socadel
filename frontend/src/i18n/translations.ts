@@ -1086,6 +1086,7 @@ export const fr = {
   "att.inAttachments": "Toutes les pièces de cet incident, y compris le compte rendu terrain. Archive :",
   "att.archive.count": "archive(s)",
   "att.preview.unsupported": "Ce format (TIFF, HEIC…) ne peut pas s’afficher dans le navigateur : téléchargez le fichier pour le voir.",
+  "a11y.back": "Retour",
 } as const;
 
 export const en = {
@@ -2175,6 +2176,7 @@ export const en = {
   "att.inAttachments": "All files of this incident, including the field report. Archive:",
   "att.archive.count": "archive(s)",
   "att.preview.unsupported": "This format (TIFF, HEIC…) cannot be shown in the browser: download the file to view it.",
+  "a11y.back": "Back",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

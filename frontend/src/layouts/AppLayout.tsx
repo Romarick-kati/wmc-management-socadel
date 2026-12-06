@@ -47,7 +47,8 @@ function DoualaClock() {
 }
 
 export default function AppLayout() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const { t, lang, setLang } = useI18n();
   const { config } = useAuth();
   const can = (m: string | null) => !config || m === null || (config.allowed[m] ?? false);
@@ -110,7 +111,13 @@ export default function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:px-6">
           <button className="btn-ghost !px-3 lg:hidden" onClick={() => setOpen(true)} aria-label={t('a11y.menu')}><i className="fa-solid fa-bars" /></button>
-          <form className="relative max-w-xl flex-1" onSubmit={(e) => { e.preventDefault(); nav(`/incidents?q=${encodeURIComponent(q)}`); }}>
+          {/* back: one step back in the history of the session (hidden on the first page of the session) */}
+          {location.key !== 'default' && (
+            <button type="button" className="btn-outline !px-3 !py-2 whitespace-nowrap" onClick={() => nav(-1)} aria-label={t('a11y.back')}>
+              <i className="fa-solid fa-arrow-left" aria-hidden="true" /><span className="hidden sm:inline">{t('a11y.back')}</span>
+            </button>
+          )}
+          <form className="relative min-w-0 max-w-xl flex-1" onSubmit={(e) => { e.preventDefault(); nav(`/incidents?q=${encodeURIComponent(q)}`); }}>
             <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className="input !pl-9" placeholder={t('top.search')} value={q} onChange={(e) => setQ(e.target.value)} />
           </form>
