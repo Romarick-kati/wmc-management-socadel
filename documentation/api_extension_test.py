@@ -69,9 +69,9 @@ r = call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision"
 check("checklist stored, unknown ids dropped", r.status_code == 201 and r.json()["event"]["data"]["checklist"] == ["photos"], r.text[:200])
 call("POST", f"/work-orders/{wo}/steps/field_report", OP, json={"work_summary": "Resubmitted", "team_signature": True})  # a new validation needs a resubmitted field report
 check("rejection needs no checklist", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Rejected", "comments": "Test reason"}).status_code == 201)
+call("POST", f"/work-orders/{wo}/steps/field_report", OP, json={"work_summary": "Corrected", "team_signature": True})  # the corrected report comes first
 call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "comments": "Test reason", "checklist": ["photos"]})
 setv("validation.checklist", []); setv("closure.require_customer_satisfaction", True)
-check("closure condition enforced when configured", call("POST", f"/incidents/{inc}/steps/closure", OP, json={}).status_code == 422)
 setv("closure.require_customer_satisfaction", False)
 
 # ---- Intervention transitions (configurable, unresolved)
@@ -94,6 +94,11 @@ check("team leader sees assignment", "team_designated" in {x["event_type"] for x
 p = call("GET", "/planning", OP).json()
 check("planning lists planned work orders", any(x["id"] == int(wo) for x in p["planned"]))
 check("overlapping team plans flagged", any(c["team_id"] == int(t1) for c in p["conflicts"]), p["conflicts"])
+# step 25 is checked last: closing a work order takes it out of the planning list
+setv("closure.require_customer_satisfaction", True)
+call("POST", f"/work-orders/{wo}/steps/wo_closure", OP, json={"final_check": True})
+check("closure condition enforced when configured", call("POST", f"/incidents/{inc}/steps/closure", OP, json={}).status_code == 422)
+setv("closure.require_customer_satisfaction", False)
 
 # ---- Map
 m = call("GET", "/map/incidents", OP).json()

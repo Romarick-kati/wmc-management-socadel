@@ -28,6 +28,7 @@ const FLOW: { key: string; phase: 1 | 2 | 3 | 4 | 5; kind: 'info' | 'form' | 'li
   { key: 'wo', phase: 3, kind: 'create' },
   { key: 'woExec', phase: 4, kind: 'link' },
   { key: 'closure', phase: 5, kind: 'form' },
+  { key: 'kpi_archive', phase: 5, kind: 'form' },
   { key: 'rex', phase: 5, kind: 'form' },
 ];
 
@@ -121,7 +122,7 @@ export default function IncidentDetail() {
       <StepForm key={key} step={s} endpoint={`/incidents/${inc.id}/steps/${key}`}
         events={d.events.filter((e) => e.step_key === key && !e.work_order_id)}
         missing={s.requires.filter((r) => !keys.has(r))} onDone={load}
-        disabledReason={closed && key !== 'rex' ? t('st.Closed') : undefined} {...extra} />
+        disabledReason={closed && key !== 'rex' && key !== 'kpi_archive' ? t('st.Closed') : undefined} {...extra} />
     );
   };
 

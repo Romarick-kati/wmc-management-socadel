@@ -54,7 +54,7 @@ class WorkflowController extends ApiController
         if (! $incident) {
             return $this->fail('Incident not found.', 404);
         }
-        if ($incident['status'] === 'Closed' && $key !== 'rex') {
+        if ($incident['status'] === 'Closed' && ! in_array($key, ['kpi_archive', 'rex'], true)) {
             return $this->fail('This incident is closed.', 409, ['status' => 'closed']);
         }
 
@@ -74,6 +74,9 @@ class WorkflowController extends ApiController
         $input = $this->input();
         [$data, $errors] = Workflow::sanitize($step['fields'], $input);
         $errors = $errors + $this->configErrors($key, $incident, $data, $input);
+        if (! $errors && $key === 'kpi_archive') {
+            $data = array_merge($data, $this->kpiSnapshot());
+        }
         if ($errors) {
             return $this->fail('Invalid or missing values.', 422, $errors);
         }
@@ -237,7 +240,7 @@ class WorkflowController extends ApiController
         if ($key === 'wmc_validation' && $wo) {
             $previous = $this->latestId((int) $wo['id'], 'wmc_validation');
             if ($previous > 0 && $this->latestId((int) $wo['id'], 'field_report') <= $previous) {
-                return $this->fail('The field report must be corrected and saved again (step 19) before a new WMC validation.', 409, ['requires' => 'field_report']);
+                return $this->fail('The field report must be corrected and saved again (step 20) before a new WMC validation.', 409, ['requires' => 'field_report']);
             }
         }
 
@@ -267,38 +270,43 @@ class WorkflowController extends ApiController
             return $this->fail('The comment is mandatory: state the reason of the decision.', 422, ['comments' => 'required']);
         }
         if ($key === 'execution' && $wo) {
-            // a blockage answered "Yes" holds the execution until its resolution is recorded (step 15)
+            // a blockage answered "Yes" holds the execution until its resolution is recorded (step 16)
             $b = $this->latest((int) $wo['id'], 'blockage');
             if ($b && ! empty($b['blocked']) && $this->latestId((int) $wo['id'], 'blockage_resolved') <= $this->latestId((int) $wo['id'], 'blockage')) {
-                return $this->fail('The work is blocked: record the resolution of the blockage (step 15) first.', 409, ['requires' => 'blockage_resolved']);
+                return $this->fail('The work is blocked: record the resolution of the blockage (step 16) first.', 409, ['requires' => 'blockage_resolved']);
+            }
+        }
+        if (in_array($key, ['gtr_sheet', 'reference_update'], true) && $wo) {
+            $modified = db_connect()->table('work_orders')->select('network_modified')->where('id', (int) $wo['id'])->get()->getRowArray();
+            if (empty($modified['network_modified'])) {
+                return $this->fail('Not required: the network was not modified at step 22.', 409, ['requires' => 'network_modified']);
             }
         }
         if ($key === 'reference_update' && $wo) {
+            $sheet = $this->latest((int) $wo['id'], 'gtr_sheet');
+            if (empty($sheet['sheet_validated'])) {
+                return $this->fail('The reference sheet (step 23) must be created and validated first.', 409, ['requires' => 'gtr_sheet']);
+            }
+        }
+        if ($key === 'wo_closure' && $wo) {
+            // Step 25 (work order): the validation (step 21) is approved; when the network changed, the reference (step 24) is complete
+            if (! $this->isValidated((int) $wo['id'])) {
+                return $this->fail('The work order must be validated by WMC (step 21) before it can be closed.', 409, ['requires' => 'wmc_validation']);
+            }
             $modified = db_connect()->table('work_orders')->select('network_modified')->where('id', (int) $wo['id'])->get()->getRowArray();
-            if (empty($modified['network_modified'])) {
-                return $this->fail('Not required: the network was not modified at step 21.', 409, ['requires' => 'network_modified']);
+            if (! empty($modified['network_modified']) && ! $this->referenceComplete((int) $wo['id'])) {
+                return $this->fail('The network reference must be updated (step 24) before this work order is closed.', 409, ['requires' => 'reference_update']);
             }
         }
         if ($key === 'network_decision' && Settings::get('workflow.enforce_order') && ! $this->isValidated((int) $wo['id'])) {
-            return $this->fail('The field report must be validated by WMC (step 20) first.', 409);
+            return $this->fail('The field report must be validated by WMC (step 21) first.', 409);
         }
         if ($key === 'closure') {
-            // Where the network was modified (step 21), the network reference must be updated first (step 23).
-            $pending = [];
-            foreach ($db->table('work_orders')->select('id, wo_number')->where('incident_id', $incident['id'])->where('network_modified', 1)->where('deleted_at IS NULL', null, false)->get()->getResultArray() as $w) {
-                $last = $this->latest((int) $w['id'], 'reference_update');
-                if (! in_array($last['update_status'] ?? '', ['Updated', 'Verified'], true)) { $pending[] = $w['wo_number']; }
-            }
-            if ($pending) {
-                return $this->fail('The network reference must be updated (step 23) before closure: ' . implode(', ', $pending), 409, ['reference_update' => 'pending']);
-            }
-        }
-        if ($key === 'closure') {
-            // Closing the incident closes all its work orders: each must be finished first (field report saved = Done).
+            // Step 25 (incident): closed only when every work order is closed (step 25, work order)
             $open = $db->table('work_orders')->where('incident_id', $incident['id'])
-                ->whereNotIn('status', ['Done', 'Closed'])->where('deleted_at IS NULL', null, false)->countAllResults();
+                ->whereNotIn('status', ['Closed'])->where('deleted_at IS NULL', null, false)->countAllResults();
             if ($open > 0) {
-                return $this->fail('Every work order must be finished (Done) before the incident is closed.', 409, ['work_orders' => 'open']);
+                return $this->fail('Every work order must be closed (step 25) before the incident is closed.', 409, ['work_orders' => 'open']);
             }
         }
         if ($key === 'closure' && Settings::get('closure.require_validated_reports')) {
@@ -308,12 +316,81 @@ class WorkflowController extends ApiController
             }
             foreach ($ids as $woId) {
                 if (! $this->isValidated((int) $woId)) {
-                    return $this->fail('Every work order must have a validated field report (step 20).', 409);
+                    return $this->fail('Every work order must have a validated field report (step 21).', 409);
                 }
             }
         }
 
         return null;
+    }
+
+    /** Step 24 is complete when SIG, SCADA and Carto/DAO are updated (or not applicable) and the quality check is done. */
+    private function referenceComplete(int $workOrderId): bool
+    {
+        $r = $this->latest($workOrderId, 'reference_update');
+        if (! $r) {
+            return false;
+        }
+        foreach (['sig_status', 'scada_status', 'dao_status'] as $f) {
+            if (! in_array($r[$f] ?? '', ['Updated', 'Not applicable'], true)) {
+                return false;
+            }
+        }
+
+        return ! empty($r['quality_checked']);
+    }
+
+    /**
+     * Step 26: the indicators of the process document. MTTR (reception to closure), time between consecutive steps,
+     * and the backlog. The SLA values are not in the document, so they are not computed here.
+     */
+    private function kpiSnapshot(): array
+    {
+        $db = db_connect();
+        $global = $db->query("SELECT AVG(TIMESTAMPDIFF(MINUTE, i.received_at, c.created_at)) AS m, COUNT(*) AS n
+            FROM incidents i JOIN workflow_events c ON c.incident_id = i.id AND c.step_key = 'closure'
+            WHERE i.deleted_at IS NULL AND i.status = 'Closed'")->getRowArray();
+        $order = ['qualify', 'safety', 'impact', 'priority', 'orient', 'preparation', 'planning', 'team_designation', 'monitoring',
+            'ccr', 'departure', 'arrival', 'diagnosis', 'blockage', 'execution', 't1', 't2', 'field_report', 'wmc_validation',
+            'network_decision', 'gtr_sheet', 'reference_update', 'wo_closure', 'closure', 'kpi_archive', 'rex'];
+        $rank = array_flip($order);
+        $closedIds = array_column($db->table('incidents')->select('id')->where('status', 'Closed')->where('deleted_at IS NULL', null, false)
+            ->get()->getResultArray(), 'id');
+        $spent = [];
+        foreach ($closedIds as $incidentId) {
+            $first = [];
+            foreach ($db->table('workflow_events')->select('step_key, MIN(created_at) AS at')->where('incident_id', $incidentId)
+                ->groupBy('step_key')->get()->getResultArray() as $row) {
+                if (isset($rank[$row['step_key']])) {
+                    $first[$row['step_key']] = strtotime($row['at']);
+                }
+            }
+            uksort($first, fn ($a, $b) => $rank[$a] <=> $rank[$b]);
+            $keys = array_keys($first);
+            for ($i = 1; $i < count($keys); $i++) {
+                $minutes = ($first[$keys[$i]] - $first[$keys[$i - 1]]) / 60;
+                $spent[$keys[$i]][] = max(0, $minutes);
+            }
+        }
+        $timePerStep = [];
+        foreach ($order as $key) {
+            if (! empty($spent[$key])) {
+                $timePerStep[] = ['step' => $key, 'samples' => count($spent[$key]), 'avg_hours' => round(array_sum($spent[$key]) / count($spent[$key]) / 60, 2)];
+            }
+        }
+        $backlogIncidents = (int) $db->table('incidents')->where('status !=', 'Closed')->where('deleted_at IS NULL', null, false)->countAllResults();
+        $backlogWorkOrders = (int) $db->table('work_orders')->where('status !=', 'Closed')->where('deleted_at IS NULL', null, false)->countAllResults();
+
+        return ['kpi' => [
+            'mttr_hours' => $global && $global['m'] !== null ? round(((float) $global['m']) / 60, 2) : null,
+            'closed_incidents_measured' => $global ? (int) $global['n'] : 0,
+            'time_per_step' => $timePerStep,
+            'backlog_incidents' => $backlogIncidents,
+            'backlog_work_orders' => $backlogWorkOrders,
+            'sla' => null,
+            'sla_note' => 'SLA values are not defined in the process document: to be confirmed by SOCADEL.',
+            'archived_at' => \App\Libraries\Clock::now(),
+        ]];
     }
 
     private function applyEffects(string $key, array $incident, ?array $wo, array $data): void
@@ -422,12 +499,27 @@ class WorkflowController extends ApiController
                     Notifier::emit('network_task_created', (int) $incident['id'], (int) $wo['id'], $number);
                 }
                 break;
+            case 'gtr_sheet':
+                $db->table('network_tasks')->where('work_order_id', $wo['id'])->update(['status' => 'InProgress', 'updated_at' => $now]);
+                break;
+            case 'reference_update':
+                $done = in_array($data['sig_status'] ?? '', ['Updated', 'Not applicable'], true)
+                    && in_array($data['scada_status'] ?? '', ['Updated', 'Not applicable'], true)
+                    && in_array($data['dao_status'] ?? '', ['Updated', 'Not applicable'], true)
+                    && ! empty($data['quality_checked']);
+                $db->table('network_tasks')->where('work_order_id', $wo['id'])->update(['status' => $done ? 'Updated' : 'InProgress', 'updated_at' => $now]);
+                break;
+            case 'wo_closure':
+                $ord(['status' => 'Closed']);
+                break;
             case 'closure':
                 $inc(['status' => 'Closed', 'current_step' => '25']);
-                $db->table('work_orders')->where('incident_id', $incident['id'])->update(['status' => 'Closed', 'updated_at' => $now]);
+                break;
+            case 'kpi_archive':
+                $inc(['current_step' => '26']);
                 break;
             case 'rex':
-                $inc(['current_step' => '26']);
+                $inc(['current_step' => '27']);
                 break;
         }
     }

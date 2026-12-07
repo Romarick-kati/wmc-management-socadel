@@ -77,9 +77,12 @@ W("network_decision", {"network_modified": True})
 tasks = call("GET", "/network-tasks", T).json()["data"]; check("step 22: GTR task auto-created", any(t["work_order_id"] == wo for t in tasks))
 tk = [t for t in tasks if t["work_order_id"] == wo][0]
 r = call("PUT", f"/network-tasks/{tk['id']}", T, json={"status": "Updated", "systems_updated": ["sig", "scada"]}); check("step 23: reference update", r.status_code == 200, r.text)
-W("reference_update", {"update_status": "Updated", "systems_updated": "SIG, SCADA"})  # step 23: the network reference is updated first
+W("gtr_sheet", {"location": "Akwa pole 45", "assets": "Pole P-045", "modified_data": "Pole replaced", "sheet_validated": True})  # step 23
+W("reference_update", {"sig_status": "Updated", "scada_status": "Updated", "dao_status": "Not applicable", "quality_checked": True})  # step 24
+W("wo_closure", {"final_check": True})  # step 25: the work order is closed first
 step("incidents", inc, "closure", {"supervisor_validation": True, "customer_satisfaction": "ok", "archiving_done": True})
 check("incident Closed", call("GET", f"/incidents/{inc}", T).json()["incident"]["status"] == "Closed")
-step("incidents", inc, "rex", {"lessons_learned": "x"})
+step("incidents", inc, "kpi_archive", {})  # step 26: indicators calculated and archived
+step("incidents", inc, "rex", {"lessons_learned": "x"})  # step 27
 ev = call("GET", f"/incidents/{inc}", T).json()["events"]; check("journal has all steps", len(ev) >= 20, len(ev))
 print(f"\n{ok} passed, {fail} failed"); sys.exit(1 if fail else 0)

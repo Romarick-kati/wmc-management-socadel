@@ -19,7 +19,7 @@ interface Detail { work_order: WorkOrder; incident: Incident; events: WfEvent[];
 const SECTIONS: { phase: string; keys: string[] }[] = [
   { phase: 'wo.phase3', keys: ['preparation', 'planning', 'team_designation', 'monitoring'] },
   { phase: 'wo.phase4', keys: ['ccr', 'departure', 'arrival', 'diagnosis', 'blockage', 'blockage_resolved', 'execution', 't1', 't2', 'field_report'] },
-  { phase: 'wo.phase5', keys: ['wmc_validation', 'network_decision', 'reference_update'] },
+  { phase: 'wo.phase5', keys: ['wmc_validation', 'network_decision', 'gtr_sheet', 'reference_update', 'wo_closure'] },
 ];
 
 /** Step 9 for the profile that performs it: create the field team here and record the step at once. */

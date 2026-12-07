@@ -3,10 +3,14 @@
  * by their text. A message that is not known is shown as the server sent it.
  */
 const RULES: { re: RegExp; key: string }[] = [
+  { re: /^Every work order must be closed/i, key: 'srv.woClosed' },
   { re: /^Every work order must be finished/i, key: 'srv.woFinished' },
+  { re: /^The reference sheet \(step 23\)/i, key: 'srv.refSheet' },
+  { re: /^The work order must be validated by WMC/i, key: 'srv.woValidated' },
+  { re: /^The network reference must be updated \(step 24\) before this work order/i, key: 'srv.refBeforeWo' },
   { re: /^The work was returned at step (\w+)/i, key: 'srv.returned' },
   { re: /^The work is blocked/i, key: 'srv.blocked' },
-  { re: /^The network reference must be updated \(step 23\)[^:]*:\s*(.*)$/i, key: 'srv.refUpdate' },
+  { re: /^The network reference must be updated \(step 24\)[^:]*:\s*(.*)$/i, key: 'srv.refUpdate' },
   { re: /^A refusal needs a comment/i, key: 'srv.commentRefusal' },
   { re: /^The comment is mandatory/i, key: 'srv.commentMandatory' },
   { re: /^Not required: the network was not modified/i, key: 'srv.notModified' },

@@ -105,7 +105,7 @@ class Workflow
                 'notes'              => ['t' => 'text'],
             ]],
             // ---- Phase 3 : prepare and coordinate (work order scope)
-            'preparation' => ['no' => '7', 'scope' => 'work_order', 'requires' => [], 'fields' => [
+            'preparation' => ['no' => '8', 'scope' => 'work_order', 'requires' => [], 'fields' => [
                 'competency' => ['t' => 'text'],
                 'materials_status' => ['t' => 'text'],
 
@@ -115,7 +115,7 @@ class Workflow
                 'safety_instructions'  => ['t' => 'text'],
                 'coordination_notes'   => ['t' => 'text'],
             ]],
-            'planning' => ['no' => '8', 'scope' => 'work_order', 'requires' => ['preparation'], 'fields' => [
+            'planning' => ['no' => '9', 'scope' => 'work_order', 'requires' => ['preparation'], 'fields' => [
                 'comments' => ['t' => 'text'],
                 'planned_start'        => ['t' => 'dt'],
                 'planned_end'          => ['t' => 'dt'],
@@ -123,24 +123,24 @@ class Workflow
                 'network_constraints'  => ['t' => 'text'],
                 'stakeholder_information' => ['t' => 'text'],
             ]],
-            'team_designation' => ['no' => '9', 'scope' => 'work_order', 'requires' => ['planning'], 'fields' => [
+            'team_designation' => ['no' => '10', 'scope' => 'work_order', 'requires' => ['planning'], 'fields' => [
                 'team_id'        => ['t' => 'int', 'req' => true],
                 'team_leader'    => ['t' => 'text'],
                 'briefing_notes' => ['t' => 'text'],
             ]],
-            'monitoring' => ['no' => '10', 'scope' => 'work_order', 'requires' => ['team_designation'], 'fields' => [
+            'monitoring' => ['no' => '11', 'scope' => 'work_order', 'requires' => ['team_designation'], 'fields' => [
                 'follow_up'   => ['t' => 'text', 'req' => true],
                 'escalation'  => ['t' => 'text'],
             ]],
             // ---- Phase 4 : execute
-            'ccr' => ['no' => '11', 'scope' => 'work_order', 'requires' => ['team_designation'], 'fields' => [
+            'ccr' => ['no' => '12', 'scope' => 'work_order', 'requires' => ['team_designation'], 'fields' => [
                 'manoeuvres'           => ['t' => 'text'],
                 'consignation_required'=> ['t' => 'bool'],
                 'consignation_done'    => ['t' => 'bool'],
                 'agreement_given'      => ['t' => 'bool'],
                 'notes'                => ['t' => 'text'],
             ]],
-            'departure' => ['no' => '12', 'scope' => 'work_order', 'requires' => ['team_designation'], 'fields' => [
+            'departure' => ['no' => '13', 'scope' => 'work_order', 'requires' => ['team_designation'], 'fields' => [
                 'departure_confirmation' => ['t' => 'text'],
                 'materials_check' => ['t' => 'text'],
 
@@ -148,7 +148,7 @@ class Workflow
                 'materials_checked'   => ['t' => 'bool'],
                 'eta'                 => ['t' => 'dt'],
             ]],
-            'arrival' => ['no' => '13', 'scope' => 'work_order', 'requires' => ['departure'], 'fields' => [
+            'arrival' => ['no' => '14', 'scope' => 'work_order', 'requires' => ['departure'], 'fields' => [
                 'arrival_status' => ['t' => 'text'],
                 'site_safety' => ['t' => 'text'],
                 'contact_status' => ['t' => 'text'],
@@ -157,7 +157,7 @@ class Workflow
                 'area_secured'   => ['t' => 'bool'],
                 'contact_person' => ['t' => 'text'],
             ]],
-            'diagnosis' => ['no' => '14', 'scope' => 'work_order', 'requires' => ['arrival'], 'fields' => [
+            'diagnosis' => ['no' => '15', 'scope' => 'work_order', 'requires' => ['arrival'], 'fields' => [
                 'diagnosis_result' => ['t' => 'text'],
 
                 'situation_analysis' => ['t' => 'text'],
@@ -165,7 +165,7 @@ class Workflow
                 'tests_measurements' => ['t' => 'text'],
                 'estimated_time'     => ['t' => 'text'],
             ]],
-            'blockage' => ['no' => '15', 'scope' => 'work_order', 'requires' => ['diagnosis'], 'fields' => [
+            'blockage' => ['no' => '16', 'scope' => 'work_order', 'requires' => ['diagnosis'], 'fields' => [
                 'blocked'         => ['t' => 'bool', 'req' => true],
                 'status'          => ['t' => 'enum', 'in' => ['Blocked', 'WaitingResource', 'WaitingConsignation', 'WaitingAuthorisation']],
                 'reason'          => ['t' => 'text'],
@@ -174,30 +174,30 @@ class Workflow
                 'delay'           => ['t' => 'text'],
                 'escalation'      => ['t' => 'text'],
             ]],
-            'blockage_resolved' => ['no' => '15', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [
+            'blockage_resolved' => ['no' => '16', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [
                 'resolution_notes' => ['t' => 'text'],
             ]],
-            'execution' => ['no' => '16', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [
+            'execution' => ['no' => '17', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [
                 'comments' => ['t' => 'text'],
                 'authorisation_status' => ['t' => 'text'],
 
                 'work_done'    => ['t' => 'text', 'req' => true],
                 'tests_checks' => ['t' => 'text'],
             ]],
-            't1' => ['no' => '17', 'scope' => 'work_order', 'requires' => ['execution'], 'fields' => [
+            't1' => ['no' => '18', 'scope' => 'work_order', 'requires' => ['execution'], 'fields' => [
                 'restored_at'        => ['t' => 'dt'],
                 'restoration_status' => ['t' => 'text'],
                 'service_restored'   => ['t' => 'text'],
                 'temporary_solution' => ['t' => 'text'],
                 'follow_up_needed'   => ['t' => 'text'],
             ]],
-            't2' => ['no' => '18', 'scope' => 'work_order', 'requires' => ['execution'], 'fields' => [
+            't2' => ['no' => '19', 'scope' => 'work_order', 'requires' => ['execution'], 'fields' => [
                 'completed_at'       => ['t' => 'dt'],
                 'resolution'         => ['t' => 'text'],
                 'final_tests'        => ['t' => 'text'],
                 'returned_to_service'=> ['t' => 'bool'],
             ]],
-            'field_report' => ['no' => '19', 'scope' => 'work_order', 'requires' => ['execution'], 'fields' => [
+            'field_report' => ['no' => '20', 'scope' => 'work_order', 'requires' => ['execution'], 'fields' => [
                 'comments' => ['t' => 'text'],
                 'report_status' => ['t' => 'text'],
 
@@ -208,32 +208,54 @@ class Workflow
                 'team_signature'      => ['t' => 'bool'],
             ]],
             // ---- Phase 5 : validate, update and close
-            'wmc_validation' => ['no' => '20', 'scope' => 'work_order', 'requires' => ['field_report'], 'fields' => [
+            'wmc_validation' => ['no' => '21', 'scope' => 'work_order', 'requires' => ['field_report'], 'fields' => [
                 'decision' => ['t' => 'enum', 'in' => ['Pending Review', 'Approved', 'Rejected', 'Requires Correction'], 'req' => true],
                 'comments' => ['t' => 'text'],
             ]],
-            'network_decision' => ['no' => '21', 'scope' => 'work_order', 'requires' => ['wmc_validation'], 'fields' => [
+            // Step 22: was the network modified? "Yes" creates the network task (step 23); "No" goes to closure (step 25).
+            'network_decision' => ['no' => '22', 'scope' => 'work_order', 'requires' => ['wmc_validation'], 'fields' => [
                 'network_modified' => ['t' => 'bool', 'req' => true],
                 'comment' => ['t' => 'text'],
             ]],
-            'reference_update' => ['no' => '23', 'scope' => 'work_order', 'requires' => ['network_decision'], 'fields' => [
-                'update_status'  => ['t' => 'text'],
-                'systems_updated' => ['t' => 'text'],
-                'notes'          => ['t' => 'text'],
+            // Step 23: creation of the network reference sheet by the GTR or the competent team.
+            'gtr_sheet' => ['no' => '23', 'scope' => 'work_order', 'requires' => ['network_decision'], 'fields' => [
+                'location' => ['t' => 'text'],
+                'assets' => ['t' => 'text'],
+                'modified_data' => ['t' => 'text', 'req' => true],
+                'evidence_notes' => ['t' => 'text'],
+                'sheet_validated' => ['t' => 'bool', 'req' => true],
             ]],
-            'closure' => ['no' => '24', 'scope' => 'incident', 'requires' => ['wmc_validation'], 'fields' => [
+            // Step 24: update of the reference systems SIG, SCADA and Carto/DAO, with a quality check.
+            'reference_update' => ['no' => '24', 'scope' => 'work_order', 'requires' => ['gtr_sheet'], 'fields' => [
+                'sig_status' => ['t' => 'enum', 'in' => ['Not updated', 'Updated', 'Not applicable'], 'req' => true],
+                'scada_status' => ['t' => 'enum', 'in' => ['Not updated', 'Updated', 'Not applicable'], 'req' => true],
+                'dao_status' => ['t' => 'enum', 'in' => ['Not updated', 'Updated', 'Not applicable'], 'req' => true],
+                'quality_checked' => ['t' => 'bool', 'req' => true],
+                'comments' => ['t' => 'text'],
+            ]],
+            // Step 25 (work orders): an order can be closed while its incident is still open.
+            'wo_closure' => ['no' => '25', 'scope' => 'work_order', 'requires' => ['wmc_validation'], 'fields' => [
+                'final_check' => ['t' => 'bool', 'req' => true],
+                'comments' => ['t' => 'text'],
+            ]],
+            // Step 25 (incident): closure once every work order is closed.
+            'closure' => ['no' => '25', 'scope' => 'incident', 'requires' => ['wo_closure'], 'fields' => [
                 'supervisor_validation' => ['t' => 'bool'],
                 'customer_satisfaction' => ['t' => 'text'],
-                'archiving_done'        => ['t' => 'bool'],
-                'notes'                 => ['t' => 'text'],
+                'archiving_done' => ['t' => 'bool'],
+                'comments' => ['t' => 'text'],
             ]],
-            'rex' => ['no' => '26', 'scope' => 'incident', 'requires' => ['closure'], 'fields' => [
+            // Step 26: MTTR, time per step, backlog, SLA (values to confirm), archived as a snapshot.
+            'kpi_archive' => ['no' => '26', 'scope' => 'incident', 'requires' => ['closure'], 'fields' => [
+                'comments' => ['t' => 'text'],
+            ]],
+            // Step 27: experience feedback, when the process requires it.
+            'rex' => ['no' => '27', 'scope' => 'incident', 'requires' => ['kpi_archive'], 'fields' => [
                 'rex_status' => ['t' => 'text'],
-
-                'causes_analysis'    => ['t' => 'text'],
+                'causes_analysis' => ['t' => 'text'],
                 'corrective_actions' => ['t' => 'text'],
-                'lessons_learned'    => ['t' => 'text'],
-                'good_practices'     => ['t' => 'text'],
+                'lessons_learned' => ['t' => 'text'],
+                'good_practices' => ['t' => 'text'],
             ]],
         ];
     }

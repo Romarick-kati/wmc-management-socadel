@@ -58,3 +58,16 @@ This needs ImageMagick on the server (the `magick` or `convert` command, with HE
 - Without ImageMagick the files are still accepted and kept as they are; the preview then says the format
   cannot be shown and offers the download.
 - The converted JPEG replaces the original file in the attachments.
+
+## Steps 21 to 27 aligned with the process document (latest version)
+
+The step numbers now follow the latest process document: validation is step 21, the network decision is step 22,
+the network reference sheet is step 23, the reference update is step 24, the closure of work orders and of the
+incident is step 25, the indicators and archive are step 26, and the experience feedback is step 27.
+
+- Events already recorded keep the step number they were recorded with. New events use the new numbers.
+- Incidents closed before this change stay closed. Their work orders are not changed.
+- Closing an incident now requires each of its work orders to be closed first (step 25, work order).
+- A network change needs the reference sheet (step 23) and a complete reference update (step 24) before the work order closes.
+- Step 7 (point of transition) is still marked "to be confirmed" in the document and is not implemented.
+- The SLA values are not in the document: they are shown as "to be confirmed" in the indicators.

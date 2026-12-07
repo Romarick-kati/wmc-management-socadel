@@ -74,6 +74,7 @@ python api_blockage_team_files_test.py # blockage both ways; repeated team sends
 python api_policy_test.py          # folder limits set by the administrator; GTR save by the operator; blockage on hold
 python api_rejections_test.py      # refusals: comment mandatory, work blocked until corrected, status follows
 python api_conversion_test.py      # TIFF photos converted to JPEG on upload (needs ImageMagick)
+python api_steps_21_26_test.py     # steps 21 to 27 as in the process document (sheet, reference, closure, indicators, feedback)
 python e2e_work_order_isolation.py  # browser: work orders always belong to the incident they were created on
 python e2e_ui_smoke.py        # browser: main flow on the current screens (sign-in, registration,
                                # qualification, work order, photos, archive)
