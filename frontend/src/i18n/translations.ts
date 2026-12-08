@@ -1108,6 +1108,7 @@ export const fr = {
   "f.final_check": "Contrôle final effectué",
   "time.endBeforeStart": "La fin doit être après le début. Corrigez les heures (une même journée ou un autre jour).",
   "time.occurredAfterReception": "L’heure de l’incident ne peut pas être après l’heure de réception.",
+  "time.beforePrevious": "Cette heure est antérieure à une heure déjà enregistrée (début prévu, arrivée sur site ou rétablissement). Corrigez-la.",
 } as const;
 
 export const en = {
@@ -2219,6 +2220,7 @@ export const en = {
   "f.final_check": "Final check done",
   "time.endBeforeStart": "The end must be after the start. Correct the times (same day or another day).",
   "time.occurredAfterReception": "The time of the fault cannot be after the time of reception.",
+  "time.beforePrevious": "This time is before a time already recorded (planned start, arrival on site or restoration). Correct it.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

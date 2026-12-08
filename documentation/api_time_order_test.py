@@ -37,4 +37,22 @@ check("intake: fault time 12:00 after reception 11:00 is refused", r.status_code
 r = requests.post(B + "/incidents", json={"channel": "radio", "location": "OCC2 " + SFX, "town": "Douala", "quarter": "Akwa",
                                          "received_at": "2026-12-08 12:00", "occurred_at": "2026-12-08 11:00"}, headers=H)
 check("intake: fault time 11:00 before reception 12:00 is accepted", r.status_code == 201, r.text[:150])
+# the times of one work order follow the process: planned start, arrival, restoration
+inc2, wo2 = wo_at_preparation()
+post(f"/work-orders/{wo2}/steps/planning", {"planned_start": "2026-12-08 08:00", "planned_end": "2026-12-08 12:00"})
+tm = requests.post(B + "/field-teams", json={"name": "TTM " + SFX + str(uuid.uuid4())[:6], "leader_name": "L"}, headers=H).json()["team"]["id"]
+for s_, b_ in [("team_designation", {"team_id": tm}), ("monitoring", {"follow_up": "RAS"}), ("ccr", {"consignation_required": False}),
+               ("departure", {"departure_confirmed": True})]:
+    post(f"/work-orders/{wo2}/steps/{s_}", b_)
+r = post(f"/work-orders/{wo2}/steps/arrival", {"arrived_at": "2026-12-08 07:00", "area_secured": True})
+check("arrival at 07:00 before the planned start at 08:00 is refused", r.status_code == 422 and "arrived_at" in r.text, r.status_code)
+r = post(f"/work-orders/{wo2}/steps/arrival", {"arrived_at": "2026-12-08 09:00", "area_secured": True})
+check("arrival at 09:00 after the planned start is accepted", r.status_code == 201, r.text[:150])
+for s_, b_ in [("diagnosis", {"fault_location": "Pole"}), ("blockage", {"blocked": False}), ("execution", {"work_done": "Done"})]:
+    post(f"/work-orders/{wo2}/steps/{s_}", b_)
+r = post(f"/work-orders/{wo2}/steps/t1", {"restored_at": "2026-12-08 08:30", "service_restored": "Fully Restored"})
+check("restoration at 08:30 before the arrival at 09:00 is refused", r.status_code == 422 and "restored_at" in r.text, r.status_code)
+r = post(f"/work-orders/{wo2}/steps/t1", {"restored_at": "2026-12-08 10:00", "service_restored": "Fully Restored"})
+check("restoration at 10:00 after the arrival is accepted", r.status_code == 201, r.text[:150])
+
 print(f"\n{ok} passed, {fail} failed"); sys.exit(1 if fail else 0)

@@ -73,7 +73,7 @@ class WorkflowController extends ApiController
 
         $input = $this->input();
         [$data, $errors] = Workflow::sanitize($step['fields'], $input);
-        $errors = $errors + Workflow::timeOrderErrors($key, $data) + $this->configErrors($key, $incident, $data, $input);
+        $errors = $errors + Workflow::timeOrderErrors($key, $data) + ($wo ? $this->chronologyErrors($key, (int) $wo['id'], $data) : []) + $this->configErrors($key, $incident, $data, $input);
         if (! $errors && $key === 'kpi_archive') {
             $data = array_merge($data, $this->kpiSnapshot());
         }
@@ -322,6 +322,37 @@ class WorkflowController extends ApiController
         }
 
         return null;
+    }
+
+    /**
+     * A time of this step cannot be before a time recorded at an earlier step of the same work order
+     * (planned start, arrival, temporary restoration). The field report's actual start is checked against the arrival.
+     */
+    private function chronologyErrors(string $key, int $workOrderId, array $data): array
+    {
+        $errors = [];
+        $latestValue = function (string $step, string $field) use ($workOrderId, $key) {
+            if ($step === $key) { return null; }
+            $row = $this->latest($workOrderId, $step);
+
+            return $row[$field] ?? null;
+        };
+        $own = array_values(array_filter(Workflow::TIME_CHAIN, fn ($c) => $c[0] === $key));
+        foreach ($own as [$step, $field]) {
+            $value = $data[$field] ?? null;
+            if (! $value) { continue; }
+            foreach (Workflow::TIME_CHAIN as [$earlierStep, $earlierField]) {
+                if ($earlierStep === $key) { break; }
+                $earlier = $latestValue($earlierStep, $earlierField);
+                if ($earlier && strtotime((string) $value) < strtotime((string) $earlier)) { $errors[$field] = 'before_previous'; }
+            }
+        }
+        if ($key === 'field_report' && ! empty($data['actual_start'])) {
+            $arrived = $latestValue('arrival', 'arrived_at');
+            if ($arrived && strtotime((string) $data['actual_start']) < strtotime((string) $arrived)) { $errors['actual_start'] = 'before_previous'; }
+        }
+
+        return $errors;
     }
 
     /** Step 24 is complete when SIG, SCADA and Carto/DAO are updated (or not applicable) and the quality check is done. */

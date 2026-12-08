@@ -50,6 +50,17 @@ class Workflow
         'field_report' => [['actual_start', 'actual_end']],
     ];
 
+    /**
+     * The times of one work order follow the process: planned start, then arrival on site, then the temporary
+     * restoration (T1), then the definitive repair (T2). A later time is never before an earlier one.
+     */
+    public const TIME_CHAIN = [
+        ['planning', 'planned_start'],
+        ['arrival', 'arrived_at'],
+        ['t1', 'restored_at'],
+        ['t2', 'completed_at'],
+    ];
+
     /** Returns the field errors when an end time is not after its start time (same as the screen). */
     public static function timeOrderErrors(string $stepKey, array $data): array
     {

@@ -77,3 +77,4 @@ incident is step 25, the indicators and archive are step 26, and the experience 
 - A planned or actual end time must be after its start time, on the same day or on a later day.
 - The time of a fault cannot be after the time of its reception.
 - Events recorded before this change are not changed.
+- The times of one work order follow the process: planned start, then arrival, then the temporary restoration, then the definitive repair. A later time cannot be before an earlier one.

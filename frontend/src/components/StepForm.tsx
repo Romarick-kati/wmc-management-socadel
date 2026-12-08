@@ -96,7 +96,7 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
   }
 
   const set = (n: string, v: unknown) => setVals((p) => ({ ...p, [n]: v }));
-  const err = (f: FieldDef) => errors[f.name] && <p className="mt-1 text-xs text-red-600">{errors[f.name] === 'required' ? t('c.required') : errors[f.name] === 'before_start' ? t('time.endBeforeStart') : t('c.invalid')}</p>;
+  const err = (f: FieldDef) => errors[f.name] && <p className="mt-1 text-xs text-red-600">{errors[f.name] === 'required' ? t('c.required') : errors[f.name] === 'before_start' ? t('time.endBeforeStart') : errors[f.name] === 'before_previous' ? t('time.beforePrevious') : t('c.invalid')}</p>;
 
     const tone = outcome ? outcome.tone : last ? 'emerald' : null;
     const ring = tone === 'red' ? 'border-red-200' : tone === 'amber' ? 'border-amber-200' : tone === 'emerald' ? 'border-emerald-200' : 'border-slate-200';
