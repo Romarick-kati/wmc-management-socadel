@@ -44,9 +44,11 @@ tm = requests.post(B + "/field-teams", json={"name": "TTM " + SFX + str(uuid.uui
 for s_, b_ in [("team_designation", {"team_id": tm}), ("monitoring", {"follow_up": "RAS"}), ("ccr", {"consignation_required": False}),
                ("departure", {"departure_confirmed": True})]:
     post(f"/work-orders/{wo2}/steps/{s_}", b_)
-r = post(f"/work-orders/{wo2}/steps/arrival", {"arrived_at": "2026-12-08 07:00", "area_secured": True})
+r = r0 = post(f"/work-orders/{wo2}/steps/arrival", {"area_secured": True})
+check("an arrival without its time and status is refused (not saved empty)", r0.status_code == 422 and "arrived_at" in r0.text and "arrival_status" in r0.text, r0.text[:200])
+post(f"/work-orders/{wo2}/steps/arrival", {"arrival_status": "On site", "arrived_at": "2026-12-08 07:00", "area_secured": True})
 check("arrival at 07:00 before the planned start at 08:00 is refused", r.status_code == 422 and "arrived_at" in r.text, r.status_code)
-r = post(f"/work-orders/{wo2}/steps/arrival", {"arrived_at": "2026-12-08 09:00", "area_secured": True})
+r = post(f"/work-orders/{wo2}/steps/arrival", {"arrival_status": "On site", "arrived_at": "2026-12-08 09:00", "area_secured": True})
 check("arrival at 09:00 after the planned start is accepted", r.status_code == 201, r.text[:150])
 for s_, b_ in [("diagnosis", {"fault_location": "Pole"}), ("blockage", {"blocked": False}), ("execution", {"work_done": "Done"})]:
     post(f"/work-orders/{wo2}/steps/{s_}", b_)

@@ -61,7 +61,7 @@ call("POST", f"/incidents/{inc}/steps/orient", OP, json={"target_unit_id": u})
 wo = call("POST", "/work-orders", OP, json={"incident_id": inc, "intervention_type": "curative", "actions": "x"}).json()["work_order"]["id"]
 t1 = call("POST", "/field-teams", OP, json={"name": "T1 " + SFX}).json()["team"]["id"]
 for k, b in [("preparation", {}), ("planning", {"planned_start": "2027-01-10 08:00", "planned_end": "2027-01-10 12:00"}), ("team_designation", {"team_id": t1}),
-             ("departure", {"departure_confirmed": True}), ("arrival", {"area_secured": True}), ("diagnosis", {}), ("blockage", {"blocked": False}), ("execution", {"work_done": "ok"}), ("field_report", {"work_summary": "ok"})]:
+             ("departure", {"departure_confirmed": True}), ("arrival", {"arrival_status": "On site", "arrived_at": "2027-01-10 10:30", "area_secured": True}), ("diagnosis", {}), ("blockage", {"blocked": False}), ("execution", {"work_done": "ok"}), ("field_report", {"work_summary": "ok"})]:
     assert call("POST", f"/work-orders/{wo}/steps/{k}", OP, json=b).status_code == 201, k
 setv("validation.checklist", [{"id": "photos", "fr": "Photos présentes", "en": "Photos present", "required": True}, {"id": "times", "fr": "Temps réels", "en": "Actual times", "required": False}])
 check("required checklist item blocks validation", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "comments": "Test reason"}).status_code == 422)
@@ -77,7 +77,7 @@ setv("closure.require_customer_satisfaction", False)
 # ---- Intervention transitions (configurable, unresolved)
 setv("intervention.transitions", {"InProgress": ["Blocked"]})
 wo2 = call("POST", "/work-orders", OP, json={"incident_id": inc, "intervention_type": "x", "actions": "y"}).json()["work_order"]["id"]
-for k, b in [("preparation", {}), ("planning", {"planned_start": "2027-01-10 10:00", "planned_end": "2027-01-10 11:00"}), ("team_designation", {"team_id": t1}), ("departure", {"departure_confirmed": True}), ("arrival", {}), ("diagnosis", {})]:
+for k, b in [("preparation", {}), ("planning", {"planned_start": "2027-01-10 10:00", "planned_end": "2027-01-10 11:00"}), ("team_designation", {"team_id": t1}), ("departure", {"departure_confirmed": True}), ("arrival", {"arrival_status": "On site", "arrived_at": "2027-01-10 10:30", "area_secured": True}), ("diagnosis", {})]:
     call("POST", f"/work-orders/{wo2}/steps/{k}", OP, json=b)
 check("transition outside configured rules refused", call("POST", f"/work-orders/{wo2}/steps/blockage", OP, json={"blocked": True, "status": "WaitingResource"}).status_code == 409)
 check("allowed transition accepted", call("POST", f"/work-orders/{wo2}/steps/blockage", OP, json={"blocked": True, "status": "Blocked"}).status_code == 201)

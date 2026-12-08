@@ -17,7 +17,7 @@ def wo_to_execution():
     post(f"/incidents/{inc}/steps/orient", {"target_unit_id": unit})
     wo = post("/work-orders", {"incident_id": inc, "intervention_type": "Repair", "actions": "BK"}).json()["work_order"]["id"]
     team = requests.post(B + "/field-teams", json={"name": "TBK " + SFX + str(uuid.uuid4())[:6], "leader_name": "L"}, headers=H).json()["team"]["id"]
-    for s, b in [("preparation", {"competencies_checked": True}), ("planning", {"planned_start": "2026-12-03T08:00:00Z", "planned_end": "2026-12-03T12:00:00Z"}), ("team_designation", {"team_id": team}), ("monitoring", {"follow_up": "RAS"}), ("ccr", {"consignation_required": False}), ("departure", {"departure_confirmed": True}), ("arrival", {"area_secured": True}), ("diagnosis", {"fault_location": "Pole"})]:
+    for s, b in [("preparation", {"competencies_checked": True}), ("planning", {"planned_start": "2026-12-03T08:00:00Z", "planned_end": "2026-12-03T12:00:00Z"}), ("team_designation", {"team_id": team}), ("monitoring", {"follow_up": "RAS"}), ("ccr", {"consignation_required": False}), ("departure", {"departure_confirmed": True}), ("arrival", {"arrival_status": "On site", "arrived_at": "2026-12-08 09:00", "area_secured": True}), ("diagnosis", {"fault_location": "Pole"})]:
         post(f"/work-orders/{wo}/steps/{s}", b)
     return wo
 wo = wo_to_execution()

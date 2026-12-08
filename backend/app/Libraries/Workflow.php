@@ -189,11 +189,11 @@ class Workflow
                 'eta'                 => ['t' => 'dt'],
             ]],
             'arrival' => ['no' => '14', 'scope' => 'work_order', 'requires' => ['departure'], 'fields' => [
-                'arrival_status' => ['t' => 'text'],
+                'arrival_status' => ['t' => 'text', 'req' => true],
                 'site_safety' => ['t' => 'text'],
                 'contact_status' => ['t' => 'text'],
 
-                'arrived_at'     => ['t' => 'dt'],
+                'arrived_at'     => ['t' => 'dt', 'req' => true],
                 'area_secured'   => ['t' => 'bool'],
                 'contact_person' => ['t' => 'text'],
             ]],

@@ -36,7 +36,7 @@ wo2 = wo_at_planning()
 for s, b in [("planning", {"planned_start": "2026-12-03T08:00:00Z", "planned_end": "2026-12-03T12:00:00Z", "permits_authorisations": "Approved"})]:
     post(f"/work-orders/{wo2}/steps/{s}", b)
 tm = requests.post(B + "/field-teams", json={"name": "TRJ " + SFX + str(uuid.uuid4())[:6], "leader_name": "L"}, headers=H).json()["team"]["id"]
-for s, b in [("team_designation", {"team_id": tm}), ("monitoring", {"follow_up": "RAS"}), ("ccr", {"consignation_required": False}), ("departure", {"departure_confirmed": True}), ("arrival", {"area_secured": True}), ("diagnosis", {"fault_location": "Pole"}), ("blockage", {"blocked": False}), ("execution", {"work_done": "Done"}), ("t1", {"service_restored": "Fully Restored"}), ("t2", {"resolution": "Final", "returned_to_service": True})]:
+for s, b in [("team_designation", {"team_id": tm}), ("monitoring", {"follow_up": "RAS"}), ("ccr", {"consignation_required": False}), ("departure", {"departure_confirmed": True}), ("arrival", {"arrival_status": "On site", "arrived_at": "2026-12-08 09:00", "area_secured": True}), ("diagnosis", {"fault_location": "Pole"}), ("blockage", {"blocked": False}), ("execution", {"work_done": "Done"}), ("t1", {"service_restored": "Fully Restored"}), ("t2", {"resolution": "Final", "returned_to_service": True})]:
     post(f"/work-orders/{wo2}/steps/{s}", b)
 r = post(f"/work-orders/{wo2}/steps/field_report", {"work_summary": "Incomplete", "report_status": "Returned for Correction"})
 check("the field report returned without a comment is refused", r.status_code == 422, r.status_code)

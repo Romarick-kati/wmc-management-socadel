@@ -63,7 +63,7 @@ W("team_designation", {"team_id": tid}); W("monitoring", {"follow_up": "RAS"}); 
 W("arrival", {}, 409)
 W("departure", {"departure_confirmed": True})
 check("team InIntervention", [t for t in call("GET", "/field-teams", T).json()["data"] if t["id"] == tid][0]["availability"] == "InIntervention")
-W("arrival", {"area_secured": True}); W("diagnosis", {"fault_location": "Poteau 12"})
+W("arrival", {"arrival_status": "On site", "arrived_at": "2026-12-08 09:00", "area_secured": True}); W("diagnosis", {"fault_location": "Poteau 12"})
 W("blockage", {"blocked": True, "status": "WaitingConsignation", "reason": "Consignation"})
 check("intervention WaitingConsignation", call("GET", f"/work-orders/{wo}", T).json()["work_order"]["intervention_status"] == "WaitingConsignation")
 W("blockage_resolved", {}); W("execution", {"work_done": "Poteau remplacé"})
