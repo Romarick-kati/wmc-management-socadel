@@ -38,6 +38,8 @@ class IncidentController extends ApiController
             $ts = strtotime((string) $in['received_at']);
             if ($ts === false) { $errors['received_at'] = 'invalid'; } else { $data['received_at'] = date('Y-m-d H:i:s', $ts); }
         }
+        // The occurrence time cannot be after the reception time (same rule as the screen).
+        $errors = $errors + Workflow::incidentTimeErrors($data);
         // A report received by telephone must record the caller's number (reception rule).
         if (($in['channel'] ?? '') === 'phone' && trim((string) ($in['reporter_phone'] ?? '')) === '') {
             $errors['reporter_phone'] = 'required';

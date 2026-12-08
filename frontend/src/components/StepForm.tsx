@@ -96,7 +96,7 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
   }
 
   const set = (n: string, v: unknown) => setVals((p) => ({ ...p, [n]: v }));
-  const err = (f: FieldDef) => errors[f.name] && <p className="mt-1 text-xs text-red-600">{errors[f.name] === 'required' ? t('c.required') : t('c.invalid')}</p>;
+  const err = (f: FieldDef) => errors[f.name] && <p className="mt-1 text-xs text-red-600">{errors[f.name] === 'required' ? t('c.required') : errors[f.name] === 'before_start' ? t('time.endBeforeStart') : t('c.invalid')}</p>;
 
     const tone = outcome ? outcome.tone : last ? 'emerald' : null;
     const ring = tone === 'red' ? 'border-red-200' : tone === 'amber' ? 'border-amber-200' : tone === 'emerald' ? 'border-emerald-200' : 'border-slate-200';
@@ -168,7 +168,7 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
                           {f.type === 'area' && !listFor(step.key, f.name) && <textarea rows={2} className="input" placeholder={exOf(f.name)} value={String(vals[f.name] ?? '')} onChange={(e) => set(f.name, e.target.value)} />}
                           {f.type === 'text' && !listFor(step.key, f.name) && <input className="input" placeholder={exOf(f.name)} value={String(vals[f.name] ?? '')} onChange={(e) => set(f.name, e.target.value)} />}
                           {(f.type === 'int' || f.type === 'float') && <input type="number" step={f.type === 'float' ? 'any' : 1} min={f.type === 'int' ? 0 : undefined} className="input" value={String(vals[f.name] ?? '')} onChange={(e) => set(f.name, e.target.value)} />}
-                          {f.type === 'dt' && <input type="datetime-local" className="input" value={String(vals[f.name] ?? '')} onChange={(e) => set(f.name, e.target.value)} />}
+                          {f.type === 'dt' && <input type="datetime-local" className="input" value={String(vals[f.name] ?? '')} min={f.name === 'planned_end' ? String(vals.planned_start ?? '') : f.name === 'actual_end' ? String(vals.actual_start ?? '') : undefined} onChange={(e) => set(f.name, e.target.value)} />}
                           {f.type === 'select' && !listFor(step.key, f.name) && (
                             <select className="input" value={String(vals[f.name] ?? '')} onChange={(e) => set(f.name, e.target.value)}>
                               <option value="">{t('c.select')}</option>

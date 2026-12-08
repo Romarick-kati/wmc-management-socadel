@@ -44,6 +44,35 @@ class Workflow
         ['step' => 'field_report', 'field' => 'report_status', 'values' => ['Returned for Correction'], 'resolvers' => ['field_report'], 'status' => 'InProgress'],
     ];
 
+    /** Pairs of times that must be in order: the end is after the start, on the same day or another day. */
+    public const TIME_ORDER = [
+        'planning' => [['planned_start', 'planned_end']],
+        'field_report' => [['actual_start', 'actual_end']],
+    ];
+
+    /** Returns the field errors when an end time is not after its start time (same as the screen). */
+    public static function timeOrderErrors(string $stepKey, array $data): array
+    {
+        $errors = [];
+        foreach (self::TIME_ORDER[$stepKey] ?? [] as [$start, $end]) {
+            if (! empty($data[$start]) && ! empty($data[$end]) && strtotime((string) $data[$end]) <= strtotime((string) $data[$start])) {
+                $errors[$end] = 'before_start';
+            }
+        }
+
+        return $errors;
+    }
+
+    /** The incident occurrence time (when the fault happened) cannot be after the reception time. */
+    public static function incidentTimeErrors(array $data): array
+    {
+        if (! empty($data['occurred_at']) && ! empty($data['received_at']) && strtotime((string) $data['occurred_at']) > strtotime((string) $data['received_at'])) {
+            return ['occurred_at' => 'after_reception'];
+        }
+
+        return [];
+    }
+
     public const NETWORK_SYSTEMS = ['sig', 'scada', 'dao', 'technical_data', 'plans_diagrams', 'knowledge_base'];
     // Step 5 (notification means named in the orientation document)
     public const NOTIFICATION_MEANS = ['message', 'phone', 'radio'];

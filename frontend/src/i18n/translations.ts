@@ -1106,6 +1106,8 @@ export const fr = {
   "f.dao_status": "Carto / DAO",
   "f.quality_checked": "Contrôle qualité effectué",
   "f.final_check": "Contrôle final effectué",
+  "time.endBeforeStart": "La fin doit être après le début. Corrigez les heures (une même journée ou un autre jour).",
+  "time.occurredAfterReception": "L’heure de l’incident ne peut pas être après l’heure de réception.",
 } as const;
 
 export const en = {
@@ -2215,6 +2217,8 @@ export const en = {
   "f.dao_status": "Mapping and drawings (DAO)",
   "f.quality_checked": "Quality check done",
   "f.final_check": "Final check done",
+  "time.endBeforeStart": "The end must be after the start. Correct the times (same day or another day).",
+  "time.occurredAfterReception": "The time of the fault cannot be after the time of reception.",
 } as const;
 
 export type TranslationKey = keyof typeof fr;

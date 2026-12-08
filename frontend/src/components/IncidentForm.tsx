@@ -85,7 +85,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
     } finally { setBusy(false); }
   }
 
-  const invalid = (k: string) => errors[k] && <p className="mt-1 text-xs text-red-600">{errors[k] === 'required' ? t('c.required') : t('c.invalid')}</p>;
+  const invalid = (k: string) => errors[k] && <p className="mt-1 text-xs text-red-600">{errors[k] === 'required' ? t('c.required') : errors[k] === 'after_reception' ? t('time.occurredAfterReception') : t('c.invalid')}</p>;
 
   return (
     <form onSubmit={submit} className="space-y-5">
@@ -94,7 +94,7 @@ export default function IncidentForm({ incident, onSaved, onCancel }: { incident
       <Section title={t('rec.sectionWhen')} icon="fa-clock">
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label className="label">{t('f.received_at')}</label><input type="datetime-local" className="input" value={v.received_at} onChange={(e) => set('received_at', e.target.value)} />{invalid('received_at')}</div>
-          <div><label className="label">{t('f.occurred_at')}</label><input type="datetime-local" className="input" value={v.occurred_at} onChange={(e) => set('occurred_at', e.target.value)} /></div>
+          <div><label className="label">{t('f.occurred_at')}</label><input type="datetime-local" className="input" value={v.occurred_at} max={v.received_at || undefined} onChange={(e) => set('occurred_at', e.target.value)} />{invalid('occurred_at')}</div>
           <div><label className="label">{t('f.channel')}</label>
             <select className="input" value={v.channel} onChange={(e) => set('channel', e.target.value)}><option value="">{t('c.select')}</option>{channelOptions.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}</select>{invalid('channel')}</div>
         </div>

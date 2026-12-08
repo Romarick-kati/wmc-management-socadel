@@ -71,3 +71,9 @@ incident is step 25, the indicators and archive are step 26, and the experience 
 - A network change needs the reference sheet (step 23) and a complete reference update (step 24) before the work order closes.
 - Step 7 (point of transition) is still marked "to be confirmed" in the document and is not implemented.
 - The SLA values are not in the document: they are shown as "to be confirmed" in the indicators.
+
+## Times are in order
+
+- A planned or actual end time must be after its start time, on the same day or on a later day.
+- The time of a fault cannot be after the time of its reception.
+- Events recorded before this change are not changed.

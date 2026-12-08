@@ -73,7 +73,7 @@ class WorkflowController extends ApiController
 
         $input = $this->input();
         [$data, $errors] = Workflow::sanitize($step['fields'], $input);
-        $errors = $errors + $this->configErrors($key, $incident, $data, $input);
+        $errors = $errors + Workflow::timeOrderErrors($key, $data) + $this->configErrors($key, $incident, $data, $input);
         if (! $errors && $key === 'kpi_archive') {
             $data = array_merge($data, $this->kpiSnapshot());
         }
