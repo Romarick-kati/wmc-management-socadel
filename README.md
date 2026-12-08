@@ -117,3 +117,8 @@ See `UPGRADE.md` when moving from an earlier version, and `documentation/README.
 2. Run the API and browser tests above before opening a merge request.
 3. Keep secrets, uploaded files and logs out of commits (see `.gitignore`).
 4. Open a merge request to `main` with a clear description of the change.
+
+## Team guide
+
+The team guide, with the logic, the steps, the database, the screens, the code, the users and the troubleshooting, is in `documentation/team/GUIDE_EQUIPE_WMC.md`.
+The text key check is `documentation/check_text_keys.py`.
