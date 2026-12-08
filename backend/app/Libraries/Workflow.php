@@ -174,7 +174,7 @@ class Workflow
                 'delay'           => ['t' => 'text'],
                 'escalation'      => ['t' => 'text'],
             ]],
-            'blockage_resolved' => ['no' => '16', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [
+            'blockage_resolved' => ['no' => '16a', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [
                 'resolution_notes' => ['t' => 'text'],
             ]],
             'execution' => ['no' => '17', 'scope' => 'work_order', 'requires' => ['blockage'], 'fields' => [

@@ -80,7 +80,7 @@ export const STEPS: Record<string, StepDef> = {
     { name: 'status', type: 'select', labelKey: 'f.blockage_status', options: opt('iv', ['Blocked', 'WaitingResource', 'WaitingConsignation', 'WaitingAuthorisation']) },
     T('reason'), T('responsible', { type: 'text' }), T('expected_action'), T('delay', { type: 'text' }), T('escalation'),
   ] },
-  blockage_resolved: { key: 'blockage_resolved', no: '16', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [T('resolution_notes')] },
+  blockage_resolved: { key: 'blockage_resolved', no: '16a', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [T('resolution_notes')] },
   execution: { key: 'execution', no: '17', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [ { name: 'authorisation_status', type: 'text' },
     T('work_done', { req: true }), T('tests_checks'),
   ] },

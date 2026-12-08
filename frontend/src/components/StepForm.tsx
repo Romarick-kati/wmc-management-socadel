@@ -106,10 +106,10 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
     <div className={`rounded-xl border ${ring} bg-white`}>
       <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
         <span className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-bold ${tone ? `${disc} text-white` : locked ? 'bg-slate-200 text-slate-500' : 'bg-socadel-navy text-white'}`}>
-          {tone === 'red' ? <i className="fa-solid fa-xmark" /> : tone === 'amber' ? <i className="fa-solid fa-rotate-left" /> : last ? <i className="fa-solid fa-check" /> : step.no}
+          {step.no}
         </span>
         <span className="flex-1">
-          <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-800">{t(`s.${step.key}`)}{outcome && <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${outcome.tone === 'red' ? 'bg-red-50 text-red-700' : outcome.tone === 'amber' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700'}`}>{outcome.label}</span>}</span>
+          <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-800">{tone === 'red' ? <i className="fa-solid fa-circle-xmark text-red-600" aria-hidden="true" /> : tone === 'amber' ? <i className="fa-solid fa-rotate-left text-amber-600" aria-hidden="true" /> : last ? <i className="fa-solid fa-circle-check text-emerald-600" aria-hidden="true" /> : null}{t(`s.${step.key}`)}{outcome && <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${outcome.tone === 'red' ? 'bg-red-50 text-red-700' : outcome.tone === 'amber' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700'}`}>{outcome.label}</span>}</span>
           {last && <span className="block text-xs text-slate-500">{fmtDate(last.created_at)}{last.user_name ? ` · ${t('c.by')} ${last.user_name}` : ''}{events.length > 1 ? ` · ${events.length} ${t('c.records')}` : ''}</span>}
         </span>
         {locked && !last && <Badge><i className="fa-solid fa-lock mr-1" />{t('c.locked')}</Badge>}

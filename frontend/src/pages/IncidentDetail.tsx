@@ -18,18 +18,18 @@ import { parsePoints } from '../lib/geo';
 import ArchiveDialog from '../components/ArchiveDialog';
 
 /** The incident's own sequence: phase, step key, and what kind of item it is. */
-const FLOW: { key: string; phase: 1 | 2 | 3 | 4 | 5; kind: 'info' | 'form' | 'link' | 'create' }[] = [
-  { key: 'reception', phase: 1, kind: 'info' },
-  { key: 'qualify', phase: 2, kind: 'form' },
-  { key: 'safety', phase: 2, kind: 'form' },
-  { key: 'impact', phase: 2, kind: 'form' },
-  { key: 'priority', phase: 2, kind: 'form' },
-  { key: 'orient', phase: 2, kind: 'form' },
-  { key: 'wo', phase: 3, kind: 'create' },
-  { key: 'woExec', phase: 4, kind: 'link' },
-  { key: 'closure', phase: 5, kind: 'form' },
-  { key: 'kpi_archive', phase: 5, kind: 'form' },
-  { key: 'rex', phase: 5, kind: 'form' },
+const FLOW: { key: string; phase: 1 | 2 | 3 | 4 | 5; kind: 'info' | 'form' | 'link' | 'create'; no: string }[] = [
+  { key: 'reception', phase: 1, kind: 'info', no: '2' },
+  { key: 'qualify', phase: 2, kind: 'form', no: '3' },
+  { key: 'safety', phase: 2, kind: 'form', no: '4a' },
+  { key: 'impact', phase: 2, kind: 'form', no: '4b' },
+  { key: 'priority', phase: 2, kind: 'form', no: '4c' },
+  { key: 'orient', phase: 2, kind: 'form', no: '5' },
+  { key: 'wo', phase: 3, kind: 'create', no: '6' },
+  { key: 'woExec', phase: 4, kind: 'link', no: '12 to 20' },
+  { key: 'closure', phase: 5, kind: 'form', no: '25' },
+  { key: 'kpi_archive', phase: 5, kind: 'form', no: '26' },
+  { key: 'rex', phase: 5, kind: 'form', no: '27' },
 ];
 
 type Tab = 'overview' | 'process' | 'workorders' | 'attachments' | 'history';
@@ -241,6 +241,7 @@ export default function IncidentDetail() {
                         <li key={f.key}>
                           <button onClick={() => setSel(f.key)} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors ${isCur ? 'bg-socadel-navy text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
                             <i className={`${isCur ? 'fa-solid fa-circle-dot text-white' : isDone ? 'fa-solid fa-circle-check text-emerald-500' : 'fa-regular fa-circle text-slate-400'} text-xs`} aria-hidden="true" />
+                            <span className="w-10 shrink-0 text-xs font-bold tabular-nums">{f.no}</span>
                             <span className="flex-1">{label(f.key)}</span>
                             {isDone && !isCur && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{t('proc.done')}</span>}
                           </button>
