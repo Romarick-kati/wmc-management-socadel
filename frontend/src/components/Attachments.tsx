@@ -129,7 +129,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
       {msg && (
           <div className="mt-3"><Notice tone={msg.tone === 'red' ? 'red' : 'blue'} icon={msg.tone === 'red' ? 'fa-circle-exclamation' : 'fa-circle-check'}>
             <div className="min-w-0 break-words [overflow-wrap:anywhere]">{msg.text}</div>
-            {msg.list?.map((x, i) => <div key={i} className="min-w-0 break-all text-xs [overflow-wrap:anywhere]">{x.name} — {x.reason}</div>)}
+            {msg.list?.map((x, i) => <div key={i} className="min-w-0 break-words text-xs [overflow-wrap:anywhere]">{x.name} — {x.reason}</div>)}
           </Notice></div>
         )}
       </form>
@@ -144,7 +144,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
             <tbody className="divide-y divide-slate-100 motion-rows">
               {rows.map((a) => (
                 <tr key={a.id} className="hover:bg-slate-50/70">
-                  <td className="td"><div className="flex min-w-0 items-start gap-2 break-all font-medium text-slate-800 [overflow-wrap:anywhere]"><i className={`fa-solid ${a.mime_type?.startsWith('image/') ? 'fa-image text-socadel-blue' : a.mime_type === 'application/pdf' ? 'fa-file-pdf text-red-600' : 'fa-file-lines text-slate-500'}`} aria-hidden="true" />{a.original_name}</div>
+                  <td className="td"><div className="flex min-w-[12rem] items-start gap-2 font-medium text-slate-800 [overflow-wrap:anywhere]"><i className={`fa-solid ${a.mime_type?.startsWith('image/') ? 'fa-image text-socadel-blue' : a.mime_type === 'application/pdf' ? 'fa-file-pdf text-red-600' : 'fa-file-lines text-slate-500'}`} aria-hidden="true" />{a.original_name}</div>
                     {a.description && <div className="text-xs text-slate-500">{a.description}</div>}
                     {a.wo_number && <div className="text-xs text-slate-400">{a.wo_number}</div>}</td>
                   <td className="td text-xs">{t(`att.${a.category}`)}</td>

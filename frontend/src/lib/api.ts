@@ -61,6 +61,9 @@ async function request<T>(method: string, path: string, body?: unknown, extra?: 
     const list = outboxRead();
     list.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, method, path, body, at: new Date().toISOString() });
     outboxWrite(list);
+    // retry soon after a queued save, so that the next steps open as soon as the server is back
+    setTimeout(() => { void flushOutbox(); }, 3000);
+    setTimeout(() => { void flushOutbox(); }, 10000);
     return { queued: true } as unknown as T;
   }
 

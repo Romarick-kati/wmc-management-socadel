@@ -146,8 +146,8 @@ export default function WorkOrderDetail() {
         {(['skills', 'materials', 'resources', 'authorisations'] as const).map((k) => wo[k] && <div key={k}><span className="label">{t(`f.${k}`)}</span><p className="whitespace-pre-line text-slate-700">{wo[k]}</p></div>)}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <div className="space-y-5 xl:col-span-2">
+      <div className="grid min-w-0 gap-4 2xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="min-w-0 space-y-5">
           {/* step navigation: previous, next, and the step to do now (the call to action) */}
           {(() => {
             const flat = SECTIONS.flatMap((x) => x.keys);
@@ -156,13 +156,13 @@ export default function WorkOrderDetail() {
             const go = (k: string) => { setFocus(k); setTimeout(() => document.getElementById(`step-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); };
             return (
               <div className="sticky top-2 z-10 grid grid-cols-1 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:grid-cols-[auto_1fr_auto]">
-                <button type="button" className="btn-outline" disabled={i <= 0} onClick={() => go(flat[i - 1])}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('wo.prevStep')}</button>
+                <button type="button" className="btn-outline whitespace-nowrap" disabled={i <= 0} onClick={() => go(flat[i - 1])}><i className="fa-solid fa-arrow-left" aria-hidden="true" />{t('wo.prevStep')}</button>
                 {nextKey && (
                   <button type="button" className="btn-primary cta-ring justify-self-center whitespace-nowrap" onClick={() => go(nextKey)}>
                     <span className="text-xs font-normal opacity-80">{t('wo.doNow')}</span> {t(`s.${nextKey}`)}<i className="fa-solid fa-arrow-right" aria-hidden="true" />
                   </button>
                 )}
-                <button type="button" className="btn-outline" disabled={i < 0 || i >= flat.length - 1} onClick={() => go(flat[i + 1])}>{t('wo.nextStep')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></button>
+                <button type="button" className="btn-outline whitespace-nowrap" disabled={i < 0 || i >= flat.length - 1} onClick={() => go(flat[i + 1])}>{t('wo.nextStep')}<i className="fa-solid fa-arrow-right" aria-hidden="true" /></button>
               </div>
             );
           })()}
@@ -180,7 +180,7 @@ export default function WorkOrderDetail() {
             </Notice>
           )}
         </div>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card title={t('att.title')} icon="fa-paperclip">
             <Attachments listPath={`/incidents/${incident.id}/attachments`} uploadPath={`/work-orders/${wo.id}/attachments`} categories={['field_photo', 'document']} onChanged={load} />
           </Card>

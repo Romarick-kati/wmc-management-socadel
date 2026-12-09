@@ -92,7 +92,7 @@ export default function AttachmentsAll() {
               <tbody className="divide-y divide-slate-100">
                 {current.files.map((r) => (
                   <tr key={r.id} className="align-top hover:bg-slate-50">
-                    <td className="px-5 py-3"><Link to={`/attachments/${r.id}`} className="flex items-start gap-3 break-all font-medium text-slate-800 hover:text-socadel-blue"><i className={`fa-solid ${isPhotoRow(r) ? 'fa-image text-socadel-blue' : 'fa-file-lines text-slate-500'} mt-0.5`} aria-hidden="true" />{r.original_name}</Link></td>
+                    <td className="px-5 py-3"><Link to={`/attachments/${r.id}`} className="flex min-w-[12rem] items-start gap-3 font-medium text-slate-800 [overflow-wrap:anywhere] hover:text-socadel-blue"><i className={`fa-solid ${isPhotoRow(r) ? 'fa-image text-socadel-blue' : 'fa-file-lines text-slate-500'} mt-0.5`} aria-hidden="true" />{r.original_name}</Link></td>
                     <td className="px-5 py-3"><span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${isPhotoRow(r) ? 'bg-blue-50 text-socadel-blue' : 'bg-slate-100 text-slate-700'}`}>{isPhotoRow(r) ? t('att.incident_photo') : t('att.document')}</span></td>
                     <td className="px-5 py-3 whitespace-nowrap text-slate-600">{sizeOf(r.size_bytes)}</td>
                     <td className="px-5 py-3 text-slate-600">{r.uploaded_by_name ?? '—'}</td>
