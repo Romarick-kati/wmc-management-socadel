@@ -122,3 +122,8 @@ See `UPGRADE.md` when moving from an earlier version, and `documentation/README.
 
 The team guide, with the logic, the steps, the database, the screens, the code, the users and the troubleshooting, is in `documentation/team/GUIDE_EQUIPE_WMC.md`.
 The text key check is `documentation/check_text_keys.py`.
+
+## Step audit
+
+`documentation/audit_steps.py` reads every step from the server definitions, sends valid values in the order of the process,
+and reports each step (saved or refused). Run it after any change to the steps: `python audit_steps.py`.

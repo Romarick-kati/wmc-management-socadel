@@ -6,10 +6,11 @@ def check(n, c, x=""):
     global ok, fail; ok += bool(c); fail += (not c); print(("PASS " if c else "FAIL ") + n + ("" if c else f"  -> {x}"))
 def sql(q): return subprocess.run(["mysql", "wmc_socadel", "-N", "-e", q], capture_output=True, text=True).stdout.strip()
 OP = {"Authorization": f"Bearer {session('operateur')}"}; AD = {"Authorization": f"Bearer {session('admin')}"}
-OFF = (int(time.time()) % 1000) / 100000.0
+import random
+LAT, LON = round(random.uniform(1.7, 13.0), 6), round(random.uniform(8.5, 16.0), 6)  # a place no other run uses: the nearest-first duplicate check then finds only this pair
 orig = requests.post(B + "/incidents", json={"channel": "radio", "location": "Original " + SFX}, headers=OP).json()["incident"]
 dup = requests.post(B + "/incidents", json={"channel": "sms", "location": "Copy " + SFX}, headers=OP).json()["incident"]
-sql(f"update incidents set latitude={4.05+OFF}, longitude={9.70+OFF} where id in ({orig['id']},{dup['id']})")
+sql(f"update incidents set latitude={LAT}, longitude={LON} where id in ({orig['id']},{dup['id']})")
 requests.post(B + f"/incidents/{dup['id']}/steps/qualify", json={"confirmed_location": "Copy"}, headers=OP)
 requests.get(B + f"/incidents/{dup['id']}/duplicates", headers=OP)  # the qualification screen runs the check
 check("duplicate is flagged by the system", sql(f"select duplicate_checked from incidents where id={dup['id']}") == "1")

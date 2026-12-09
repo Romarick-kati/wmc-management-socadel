@@ -24,9 +24,9 @@ function precheck(files: File[], _photoExt: string[], _docExt: string[], maxMb: 
   const bad: { name: string; reason: string }[] = [];
   const ok = files.filter((f) => {
     const ext = f.name.includes('.') ? f.name.split('.').pop()!.toLowerCase() : '';
-    if (!ext) { bad.push({ name: f.name, reason: 'att.reason.no_extension' }); return false; }
-    if (BLOCKED.includes(ext)) { bad.push({ name: f.name, reason: 'att.reason.type_not_allowed' }); return false; }
-    if (f.size > maxMb * 1048576 || f.size === 0) { bad.push({ name: f.name, reason: 'att.reason.size' }); return false; }
+    if (!ext) { bad.push({ name: f.name, reason: 'no_extension' }); return false; }
+    if (BLOCKED.includes(ext)) { bad.push({ name: f.name, reason: 'type_not_allowed' }); return false; }
+    if (f.size > maxMb * 1048576 || f.size === 0) { bad.push({ name: f.name, reason: 'size' }); return false; }
     return true;
   });
   return { ok, bad };
@@ -67,7 +67,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
     if (!list.length) return;
     const cat = forced ?? category;
     const { ok, bad } = precheck(list, photoExt, docExt, maxMb, cat);
-    if (!ok.length) { setMsg({ tone: 'red', text: `0 ${t('att.keptCount')} · ${bad.length} ${t('att.refusedCount')}`, list: bad.map((b) => ({ ...b, reason: t(b.reason) })) }); return; }
+    if (!ok.length) { setMsg({ tone: 'red', text: `0 ${t('att.keptCount')} · ${bad.length} ${t('att.refusedCount')}`, list: bad.map((b) => ({ ...b, reason: t(`att.reason.${b.reason}`) })) }); return; }
     setMsg(null);
     const form = new FormData();
     form.append('category', cat);
@@ -128,8 +128,8 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
         {camera && <CameraCapture onClose={() => setCamera(false)} onCapture={(f) => sendFiles([f], 'incident_photo')} />}
       {msg && (
           <div className="mt-3"><Notice tone={msg.tone === 'red' ? 'red' : 'blue'} icon={msg.tone === 'red' ? 'fa-circle-exclamation' : 'fa-circle-check'}>
-            <div>{msg.text}</div>
-            {msg.list?.map((x, i) => <div key={i} className="text-xs">{x.name} — {x.reason}</div>)}
+            <div className="min-w-0 break-words [overflow-wrap:anywhere]">{msg.text}</div>
+            {msg.list?.map((x, i) => <div key={i} className="min-w-0 break-all text-xs [overflow-wrap:anywhere]">{x.name} — {x.reason}</div>)}
           </Notice></div>
         )}
       </form>
@@ -144,7 +144,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
             <tbody className="divide-y divide-slate-100 motion-rows">
               {rows.map((a) => (
                 <tr key={a.id} className="hover:bg-slate-50/70">
-                  <td className="td"><div className="flex items-center gap-2 font-medium text-slate-800"><i className={`fa-solid ${a.mime_type?.startsWith('image/') ? 'fa-image text-socadel-blue' : a.mime_type === 'application/pdf' ? 'fa-file-pdf text-red-600' : 'fa-file-lines text-slate-500'}`} aria-hidden="true" />{a.original_name}</div>
+                  <td className="td"><div className="flex min-w-0 items-start gap-2 break-all font-medium text-slate-800 [overflow-wrap:anywhere]"><i className={`fa-solid ${a.mime_type?.startsWith('image/') ? 'fa-image text-socadel-blue' : a.mime_type === 'application/pdf' ? 'fa-file-pdf text-red-600' : 'fa-file-lines text-slate-500'}`} aria-hidden="true" />{a.original_name}</div>
                     {a.description && <div className="text-xs text-slate-500">{a.description}</div>}
                     {a.wo_number && <div className="text-xs text-slate-400">{a.wo_number}</div>}</td>
                   <td className="td text-xs">{t(`att.${a.category}`)}</td>

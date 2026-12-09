@@ -238,6 +238,7 @@ Run them from `documentation/` with the API running (and the web server for the 
 
 | Suite | What it proves |
 |---|---|
+| `audit_steps.py` | Every step of the process is saved in order, with the blockage path (run it after any change to a step) |
 | `check_text_keys.py` | Every text key exists in French and in English (run it, not a suite) |
 | `api_time_order_test.py` | Times are in order (end after start, arrival after the planned start, restoration after arrival, required arrival fields) |
 | `api_steps_21_26_test.py` | Steps 21 to 27: validation, network decision, sheet, reference update, closure, indicators, feedback |

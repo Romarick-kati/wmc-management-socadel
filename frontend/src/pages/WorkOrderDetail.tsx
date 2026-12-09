@@ -171,7 +171,7 @@ export default function WorkOrderDetail() {
               <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{t(sec.phase)}</h2>
               {sec.phase === 'wo.phase4' && <div className="mb-2"><Notice tone="blue">{t('wo.t1t2')}</Notice></div>}
               {sec.phase === 'wo.phase5' && <div className="mb-2"><Notice tone="blue">{t('wo.validationNote')}</Notice></div>}
-              <div className="space-y-2">{sec.keys.map((k) => <div key={k} id={`step-${k}`}>{form(k)}</div>)}</div>
+              <div className="space-y-2">{sec.keys.map((k) => <div key={k} id={`step-${k}`} className="scroll-mt-40">{form(k)}</div>)}</div>
             </section>
           ))}
           {keys.has('network_decision') && (
