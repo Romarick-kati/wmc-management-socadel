@@ -42,8 +42,8 @@ class Settings
             'travel.traffic_windows' => ['type' => 'json', 'status' => 'provisional', 'group' => 'travel',
                 'source' => 'Speed multiplier by time of day, Douala time. 1.0 = normal; 0.55 = traffic slows the trip to 55% of the normal speed.',
                 'default' => [['from' => '06:00', 'to' => '09:00', 'multiplier' => 0.55], ['from' => '16:00', 'to' => '20:00', 'multiplier' => 0.6]]],
-            'travel.routing_url' => ['type' => 'json', 'status' => 'provisional', 'group' => 'travel',
-                'source' => 'Optional road-routing server (OSRM, e.g. https://router.project-osrm.org). Empty = use the estimate only.', 'default' => ''],
+            'travel.routing_url' => ['type' => 'text', 'status' => 'provisional', 'group' => 'travel',
+                'source' => 'Road-routing server (OSRM) giving the real road distance and free-flow time. Public demo server by default; production should run its own OSRM. Empty = use the estimate only (straight line x road factor).', 'default' => 'https://router.project-osrm.org'],
             'assessment.field_information' => ['type' => 'list', 'status' => 'unresolved', 'group' => 'assessment',
                 'source' => 'Proposed sources of field information (not yet defined by Eneo). Can be changed in Settings.',
                 'default' => ['On-site observation', 'Customer call', 'Field team report', 'CCR information', 'Other']],
@@ -59,6 +59,10 @@ class Settings
             'workflow.enforce_order' => ['type' => 'bool', 'status' => 'provisional', 'group' => 'workflow',
                 'source' => 'The sequence comes from the consolidated chart; blocking out-of-order recording is an implementation choice.',
                 'default' => true],
+            // SLA targets (step 26): the document asks to measure the SLA but gives no values. Empty = not calculated.
+            'sla.targets_hours' => ['type' => 'json', 'status' => 'unresolved', 'group' => 'kpi',
+                'source' => 'Process document, step 26: SLA associated with the steps and the priority levels. Values to be confirmed by SOCADEL. Format: {"P0":hours,"P1":hours,"P2":hours,"P3":hours}.',
+                'default' => (object) []],
             'intervention.transitions' => ['type' => 'json', 'status' => 'unresolved', 'group' => 'workflow',
                 'source' => 'Transition rules between intervention statuses are not defined. Format: {"InProgress":["Blocked",...]}. Empty = unrestricted.',
                 'default' => (object) []],
@@ -173,6 +177,12 @@ class Settings
                 break;
             case 'json':
                 if (! is_array($value)) { return 'invalid'; }
+                break;
+            case 'text':
+                if (! is_string($value)) { return 'invalid'; }
+                $value = trim($value);
+                if (strlen($value) > 200) { return 'invalid'; }
+                if ($value !== '' && ! preg_match('#^https?://#i', $value)) { return 'invalid'; }
                 break;
         }
         if ($key === 'workflow.step_roles') {

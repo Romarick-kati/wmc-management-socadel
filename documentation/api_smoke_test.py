@@ -78,7 +78,7 @@ tasks = call("GET", "/network-tasks", T).json()["data"]; check("step 22: GTR tas
 tk = [t for t in tasks if t["work_order_id"] == wo][0]
 r = call("PUT", f"/network-tasks/{tk['id']}", T, json={"status": "Updated", "systems_updated": ["sig", "scada"]}); check("step 23: reference update", r.status_code == 200, r.text)
 W("gtr_sheet", {"location": "Akwa pole 45", "assets": "Pole P-045", "modified_data": "Pole replaced", "sheet_validated": True})  # step 23
-W("reference_update", {"sig_status": "Updated", "scada_status": "Updated", "dao_status": "Not applicable", "quality_checked": True})  # step 24
+W("reference_update", {"sig_updated": True, "scada_updated": True, "dao_updated": False, "quality_checked": True})  # step 24
 W("wo_closure", {"final_check": True})  # step 25: the work order is closed first
 step("incidents", inc, "closure", {"supervisor_validation": True, "customer_satisfaction": "ok", "archiving_done": True})
 check("incident Closed", call("GET", f"/incidents/{inc}", T).json()["incident"]["status"] == "Closed")

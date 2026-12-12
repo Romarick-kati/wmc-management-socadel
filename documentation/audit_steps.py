@@ -42,7 +42,7 @@ def build(inc, wo, team):
         "wmc_validation": {"decision": "Approved", "comments": "Checked"},
         "network_decision": {"network_modified": True, "comment": "Pole changed"},
         "gtr_sheet": {"location": "Akwa", "assets": "Pole", "modified_data": "Pole replaced", "sheet_validated": True},
-        "reference_update": {"sig_status": "Updated", "scada_status": "Updated", "dao_status": "Updated", "quality_checked": True},
+        "reference_update": {"sig_updated": True, "scada_updated": True, "dao_updated": True, "quality_checked": True},
         "wo_closure": {"final_check": True, "comments": "Closed"},
         "closure": {"comments": "Closed"},
         "blockage": {"blocked": False},

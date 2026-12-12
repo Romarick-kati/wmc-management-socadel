@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
-import { downloadFile } from '../lib/files';
+import { downloadFile, isImageRow } from '../lib/files';
 import { useI18n } from '../i18n';
 import { Card, PageHeader, Spinner } from '../components/ui';
 import Attachments from '../components/Attachments';
 import FilePreview from '../components/FilePreview';
 
 interface Att { id: number; original_name: string; mime_type: string | null; category: string; size_bytes: number | null; work_order_id: number | null; wo_number?: string | null; uploaded_by_name?: string | null; created_at: string }
-const isPhoto = (a: Att) => a.category.includes('photo') || (a.mime_type ?? '').startsWith('image/');
+const isPhoto = (a: Att) => isImageRow(a);
 const sizeOf = (n: number | null) => (n == null ? '—' : n > 1048576 ? `${(n / 1048576).toFixed(1)} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
 
 /**

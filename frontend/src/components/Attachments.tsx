@@ -6,6 +6,7 @@ import { del } from '../lib/api';
 import { useI18n } from '../i18n';
 import CameraCapture from './CameraCapture';
 import { Empty, Notice, Spinner } from './ui';
+import { kindKey } from '../lib/files';
 
 interface Props {
   /** GET list endpoint, e.g. /incidents/3/attachments */
@@ -138,7 +139,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="border-b border-slate-100 bg-slate-50/60"><tr>
-              <th className="th">{t('att.name')}</th><th className="th">{t('att.category')}</th><th className="th">{t('att.size')}</th>
+              <th className="th">{t('att.name')}</th><th className="th">{t('att.kind.header')}</th><th className="th">{t('att.size')}</th>
               <th className="th">{t('att.by')}</th><th className="th">{t('f.received_at')}</th><th className="th" />
             </tr></thead>
             <tbody className="divide-y divide-slate-100 motion-rows">
@@ -147,7 +148,7 @@ export default function Attachments({ listPath, uploadPath, categories, onChange
                   <td className="td"><div className="flex min-w-[12rem] items-start gap-2 font-medium text-slate-800 [overflow-wrap:anywhere]"><i className={`fa-solid ${a.mime_type?.startsWith('image/') ? 'fa-image text-socadel-blue' : a.mime_type === 'application/pdf' ? 'fa-file-pdf text-red-600' : 'fa-file-lines text-slate-500'}`} aria-hidden="true" />{a.original_name}</div>
                     {a.description && <div className="text-xs text-slate-500">{a.description}</div>}
                     {a.wo_number && <div className="text-xs text-slate-400">{a.wo_number}</div>}</td>
-                  <td className="td text-xs">{t(`att.${a.category}`)}</td>
+                  <td className="td text-xs">{t(kindKey(a))}</td>
                   <td className="td whitespace-nowrap text-xs text-slate-500">{sizeOf(a.size_bytes)}</td>
                   <td className="td text-xs text-slate-600">{a.uploaded_by_name ?? '—'}</td>
                   <td className="td whitespace-nowrap text-xs text-slate-500">{fmtDate(a.created_at)}</td>

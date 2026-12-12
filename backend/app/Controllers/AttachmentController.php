@@ -128,7 +128,6 @@ class AttachmentController extends ApiController
             return $this->fail('No file received.', 422, ['file' => 'required']);
         }
 
-        $allowedExt = array_map('strtolower', (array) Settings::get($category === 'document' ? 'attachments.document_types' : 'attachments.photo_types'));
         $maxBytes   = (int) Settings::get('attachments.max_size_mb') * 1024 * 1024;
         $db         = db_connect();
         $saved      = [];
@@ -142,8 +141,13 @@ class AttachmentController extends ApiController
             if (in_array($ext, self::BLOCKED_EXT, true) || $ext === '') { $rejected[] = ['name' => $name, 'reason' => $ext === '' ? 'no_extension' : 'type_not_allowed']; continue; }
             if ($file->getSize() > $maxBytes || $file->getSize() === 0) { $rejected[] = ['name' => $name, 'reason' => 'size']; continue; }
             $real = (new \finfo(FILEINFO_MIME_TYPE))->file($file->getTempName()) ?: 'application/octet-stream';
-            // a photo must really be an image (a file renamed .png is refused); documents of any type are accepted
-            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'heic'], true) && ! str_starts_with($real, 'image/')) { $rejected[] = ['name' => $name, 'reason' => 'content_mismatch']; continue; }
+            // the type follows the content: an image is a photo, any other file is a document (documents of any type are accepted)
+            $isImage = str_starts_with($real, 'image/');
+            // a file named as an image that is not an image (renamed or damaged) is refused; any other non-image is a document
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'heic'], true) && ! $isImage && $category !== 'document') {
+                $rejected[] = ['name' => $name, 'reason' => 'content_mismatch']; continue;
+            }
+            $fileCategory = ($category !== 'document' && $isImage) ? $category : 'document';
 
             // the folder limits set by the administrator (number of files, total megabytes)
             $folderQ = db_connect()->table('attachments')->select('COUNT(*) AS n, COALESCE(SUM(size_bytes),0) AS bytes')->where('incident_id', $incidentId);
@@ -179,13 +183,13 @@ class AttachmentController extends ApiController
             }
 
             $db->table('attachments')->insert([
-                'incident_id'   => $incidentId, 'work_order_id' => $woId, 'category' => $category,
+                'incident_id'   => $incidentId, 'work_order_id' => $woId, 'category' => $fileCategory,
                 'original_name' => mb_substr(preg_replace('/[\x00-\x1F\x7F\/\\\\]+/', '_', $name), 0, 255),
                 'stored_name'   => date('Y/m') . '/' . $stored, 'mime_type' => $real, 'size_bytes' => $size, 'sha256' => $hash,
                 'description'   => $description ?: null, 'uploaded_by' => Auth::id(), 'created_at' => \App\Libraries\Clock::now(),
             ]);
             $attId = (int) $db->insertID();
-            $this->journal($incidentId, $woId, $stepKey, $stepNo, ['attachment_id' => $attId, 'name' => $name, 'category' => $category, 'size_bytes' => $size]);
+            $this->journal($incidentId, $woId, $stepKey, $stepNo, ['attachment_id' => $attId, 'name' => $name, 'category' => $fileCategory, 'size_bytes' => $size]);
             $saved[] = ['id' => $attId, 'name' => $name];
         }
 

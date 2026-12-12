@@ -6,8 +6,12 @@ export interface AttRow {
   incident_id: number; incident_number: string; team_name?: string | null;
 }
 
-export const isPhotoRow = (a: { category: string; mime_type: string | null }) =>
-  a.category.includes('photo') || (a.mime_type ?? '').startsWith('image/');
+/** A file is a photo when its content is an image (the type follows the file, not the category chosen at upload). */
+export const isImageRow = (a: { original_name?: string; mime_type: string | null }) =>
+  (a.mime_type ?? '').startsWith('image/') || (!a.mime_type && /\.(jpe?g|png|gif|webp|bmp|tiff?|heic)$/i.test(a.original_name ?? ''));
+export const isPhotoRow = (a: { original_name?: string; category?: string; mime_type: string | null }) => isImageRow(a);
+/** Translation key of the type shown on the screens: Photo or Document. */
+export const kindKey = (a: { original_name?: string; mime_type: string | null }) => (isImageRow(a) ? 'att.kind.photo' : 'att.kind.document');
 
 /** Opens a file in a new tab. The tab opens at once (so a popup blocker does not stop it), then the file is loaded into it. */
 export async function openFile(a: { id: number }): Promise<boolean> {

@@ -16,8 +16,11 @@ peak = requests.post(B + f"/incidents/{inc}/travel", json={"from_lat": 4.05, "fr
 check("off-peak uses the normal speed", off["traffic_multiplier"] == 1.0, off)
 check("morning peak applies the traffic multiplier", peak["traffic_multiplier"] < 1.0, peak)
 check("peak trip takes longer than the same trip off-peak", peak["duration_min"] > off["duration_min"], (off, peak))
-check("distance is the straight line times the road factor", abs(off["distance_km"] - off["straight_line_km"] * 1.35) < 0.02, off)
-check("method is reported honestly (no routing server configured)", off["method"] == "estimate", off["method"])
+check("the method is reported honestly (road network when the routing server answers, otherwise the estimate)", off["method"] in ("estimate", "road_network"), off["method"])
+if off["method"] == "estimate":
+    check("estimate distance is the straight line times the road factor", abs(off["distance_km"] - off["straight_line_km"] * 1.35) < 0.02, off)
+else:
+    check("road distance is the distance given by the routing server", off["distance_km"] > 0, off)
 from datetime import datetime, timedelta
 dep = datetime.strptime("2026-12-02 06:30:00", "%Y-%m-%d %H:%M:%S")
 check("arrival = departure + duration", datetime.strptime(peak["eta_utc"], "%Y-%m-%d %H:%M:%S") == dep + timedelta(minutes=peak["duration_min"]), peak["eta_utc"])

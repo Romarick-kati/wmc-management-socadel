@@ -127,3 +127,9 @@ The text key check is `documentation/check_text_keys.py`.
 
 `documentation/audit_steps.py` reads every step from the server definitions, sends valid values in the order of the process,
 and reports each step (saved or refused). Run it after any change to the steps: `python audit_steps.py`.
+
+## Calculations and users
+
+`documentation/team/CALCULS_ET_UTILISATEURS.md` explains every figure (indicators of step 26, feedback step 27, travel distance and time, traffic),
+the provisional rules, where each one is written, and how the user accounts are created.
+The road route test is `documentation/api_travel_route_test.py` (it uses a stand-in routing server on this machine).

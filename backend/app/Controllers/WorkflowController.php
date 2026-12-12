@@ -257,6 +257,26 @@ class WorkflowController extends ApiController
             }
         }
         if ($key === 'blockage') {
+            // Step 16 (document): "Blocage ?" is answered Yes or No. Only a Yes carries a status and a reason.
+            if (! empty($data['blocked'])) {
+                $missing = [];
+                if (empty($data['status'])) { $missing['status'] = 'required'; }
+                if (empty($data['reason'])) { $missing['reason'] = 'required'; }
+                if ($missing) {
+                    return $this->fail('A blockage needs its status and its reason (step 16).', 422, $missing);
+                }
+            } else {
+                $details = array_keys(array_filter(
+                    ['status' => $data['status'] ?? null, 'reason' => $data['reason'] ?? null, 'expected_action' => $data['expected_action'] ?? null,
+                     'responsible' => $data['responsible'] ?? null, 'delay' => $data['delay'] ?? null, 'escalation' => $data['escalation'] ?? null],
+                    fn ($v) => $v !== null && $v !== ''
+                ));
+                if ($details) {
+                    return $this->fail('No blockage was found: the blockage details are not needed (step 16).', 422, array_fill_keys($details, 'not_allowed'));
+                }
+            }
+        }
+        if ($key === 'blockage') {
             // Status transition rules are not defined by the documents: only enforced when configured.
             $rules = Settings::get('intervention.transitions') ?? [];
             $to    = ! empty($data['blocked']) ? ($data['status'] ?? 'Blocked') : 'InProgress';
@@ -362,13 +382,8 @@ class WorkflowController extends ApiController
         if (! $r) {
             return false;
         }
-        foreach (['sig_status', 'scada_status', 'dao_status'] as $f) {
-            if (! in_array($r[$f] ?? '', ['Updated', 'Not applicable'], true)) {
-                return false;
-            }
-        }
-
-        return ! empty($r['quality_checked']);
+        // provisional rule (the document does not give it): at least one of SIG, SCADA, Carto/DAO is updated, and the quality check is done
+        return ! empty($r['quality_checked']) && (! empty($r['sig_updated']) || ! empty($r['scada_updated']) || ! empty($r['dao_updated']));
     }
 
     /**
@@ -411,6 +426,30 @@ class WorkflowController extends ApiController
         }
         $backlogIncidents = (int) $db->table('incidents')->where('status !=', 'Closed')->where('deleted_at IS NULL', null, false)->countAllResults();
         $backlogWorkOrders = (int) $db->table('work_orders')->where('status !=', 'Closed')->where('deleted_at IS NULL', null, false)->countAllResults();
+        $oldest = $db->query("SELECT MIN(received_at) AS at FROM incidents WHERE status <> 'Closed' AND deleted_at IS NULL")->getRowArray();
+        $oldestDays = $oldest && $oldest['at'] ? round((time() - strtotime((string) $oldest['at'])) / 86400, 1) : null;
+
+        // SLA respected (step 26): a closed incident is respected when its MTTR is within the target of its priority.
+        // The targets are not in the document: when none is set, the SLA is not calculated.
+        $targets = (array) Settings::get('sla.targets_hours');
+        $sla = null;
+        if ($targets) {
+            $rows = $db->query("SELECT i.priority, TIMESTAMPDIFF(MINUTE, i.received_at, c.created_at) / 60 AS hours
+                FROM incidents i JOIN workflow_events c ON c.incident_id = i.id AND c.step_key = 'closure'
+                WHERE i.deleted_at IS NULL AND i.status = 'Closed'")->getResultArray();
+            $measured = 0; $respected = 0;
+            foreach ($rows as $r) {
+                $target = $targets[$r['priority'] ?? ''] ?? null;
+                if ($target === null || $target === '') { continue; }
+                $measured++;
+                if ((float) $r['hours'] <= (float) $target) { $respected++; }
+            }
+            $sla = $measured ? ['respected_percent' => round(100 * $respected / $measured, 1), 'measured' => $measured] : ['respected_percent' => null, 'measured' => 0];
+        }
+
+        // Other indicators: closed incidents by priority and by channel (process document, step 26: "autres KPI").
+        $byPriority = $db->query("SELECT priority, COUNT(*) AS n FROM incidents WHERE status = 'Closed' AND deleted_at IS NULL GROUP BY priority")->getResultArray();
+        $byChannel  = $db->query("SELECT channel, COUNT(*) AS n FROM incidents WHERE status = 'Closed' AND deleted_at IS NULL GROUP BY channel")->getResultArray();
 
         return ['kpi' => [
             'mttr_hours' => $global && $global['m'] !== null ? round(((float) $global['m']) / 60, 2) : null,
@@ -418,8 +457,11 @@ class WorkflowController extends ApiController
             'time_per_step' => $timePerStep,
             'backlog_incidents' => $backlogIncidents,
             'backlog_work_orders' => $backlogWorkOrders,
-            'sla' => null,
-            'sla_note' => 'SLA values are not defined in the process document: to be confirmed by SOCADEL.',
+            'backlog_oldest_days' => $oldestDays,
+            'sla' => $sla,
+            'sla_note' => $sla === null ? 'SLA targets are not set in Settings yet (to be confirmed by SOCADEL): the SLA is not calculated.' : 'SLA calculated with the targets set in Settings.',
+            'closed_by_priority' => $byPriority,
+            'closed_by_channel' => $byChannel,
             'archived_at' => \App\Libraries\Clock::now(),
         ]];
     }
@@ -534,10 +576,7 @@ class WorkflowController extends ApiController
                 $db->table('network_tasks')->where('work_order_id', $wo['id'])->update(['status' => 'InProgress', 'updated_at' => $now]);
                 break;
             case 'reference_update':
-                $done = in_array($data['sig_status'] ?? '', ['Updated', 'Not applicable'], true)
-                    && in_array($data['scada_status'] ?? '', ['Updated', 'Not applicable'], true)
-                    && in_array($data['dao_status'] ?? '', ['Updated', 'Not applicable'], true)
-                    && ! empty($data['quality_checked']);
+                $done = ! empty($data['quality_checked']) && (! empty($data['sig_updated']) || ! empty($data['scada_updated']) || ! empty($data['dao_updated']));
                 $db->table('network_tasks')->where('work_order_id', $wo['id'])->update(['status' => $done ? 'Updated' : 'InProgress', 'updated_at' => $now]);
                 break;
             case 'wo_closure':

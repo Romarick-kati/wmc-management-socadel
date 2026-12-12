@@ -20,14 +20,22 @@ def oriented(token, label):
         requests.post(B + f"/incidents/{inc}/steps/{s}", json=b, headers=H)
     unit = requests.post(B + "/units", json={"name": "Unit " + label}, headers=H).json()["unit"]["id"]
     requests.post(B + f"/incidents/{inc}/steps/orient", json={"target_unit_id": unit}, headers=H)
+    d = requests.get(B + f"/incidents/{inc}", headers=H).json()
+    NUMS[inc] = (d.get("incident") or d)["incident_number"]
     return inc
+
+NUMS = {}  # incident id -> number, read during the set up (one session per account: no second sign in later)
+def number_of(inc):
+    return NUMS[inc]
 
 def create_wo(pg, inc, text):
     pg.goto(f"{W}/incidents/{inc}"); pg.wait_for_timeout(2200)
     pg.click('button:has-text("Traitement")'); pg.wait_for_timeout(600)
-    pg.click('aside button:has-text("Ordres de travail")'); pg.wait_for_timeout(700)
-    f = pg.locator("section form").filter(has=pg.locator("textarea")).first
-    f.locator("select").first.select_option("Repair")
+    pg.locator('a:has-text("Ordres de travail")').first.click(); pg.wait_for_timeout(700)
+    pg.locator('a:has-text("Nouvel ordre de travail")').first.click(); pg.wait_for_timeout(900)
+    pg.locator(f'button:has-text("{number_of(inc)}")').first.click(); pg.wait_for_timeout(900)  # step 1: this incident
+    f = pg.locator("form").filter(has=pg.locator("textarea")).first
+    f.locator("input").first.fill("Repair")  # the intervention type is free text
     f.locator("textarea").first.fill(text)
     f.locator("button.btn-primary").first.click(); pg.wait_for_timeout(1800)
 
@@ -37,7 +45,7 @@ ok = True
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1440, "height": 900})
     pg.goto(W + "/"); pg.wait_for_selector("input[type=email]", timeout=15000)
-    pg.fill("input[type=email]", "operateur@socadel.local"); pg.fill("input[type=password]", PWD); pg.click("button.btn-primary"); pg.wait_for_timeout(2500)
+    pg.fill("input[type=email]", "operateur@socadel.local"); pg.fill("input[type=password]", PWD); pg.click("button.btn-primary"); pg.wait_for_timeout(2500); pg.locator('button:has-text("FR")').first.click() if pg.locator('button:has-text("FR")').count() else None; pg.wait_for_timeout(300)
     create_wo(pg, A, f"{TAG} first on A")
     create_wo(pg, A, f"{TAG} second on A")
     create_wo(pg, C, f"{TAG} work on B")

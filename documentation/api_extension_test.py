@@ -68,7 +68,7 @@ check("required checklist item blocks validation", call("POST", f"/work-orders/{
 r = call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "comments": "Test reason", "checklist": ["photos", "bogus"]})
 check("checklist stored, unknown ids dropped", r.status_code == 201 and r.json()["event"]["data"]["checklist"] == ["photos"], r.text[:200])
 call("POST", f"/work-orders/{wo}/steps/field_report", OP, json={"work_summary": "Resubmitted", "team_signature": True})  # a new validation needs a resubmitted field report
-check("rejection needs no checklist", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Rejected", "comments": "Test reason"}).status_code == 201)
+check("rejection needs no checklist", call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Requires Correction", "comments": "Test reason"}).status_code == 201)
 call("POST", f"/work-orders/{wo}/steps/field_report", OP, json={"work_summary": "Corrected", "team_signature": True})  # the corrected report comes first
 call("POST", f"/work-orders/{wo}/steps/wmc_validation", OP, json={"decision": "Approved", "comments": "Test reason", "checklist": ["photos"]})
 setv("validation.checklist", []); setv("closure.require_customer_satisfaction", True)
@@ -79,8 +79,8 @@ setv("intervention.transitions", {"InProgress": ["Blocked"]})
 wo2 = call("POST", "/work-orders", OP, json={"incident_id": inc, "intervention_type": "x", "actions": "y"}).json()["work_order"]["id"]
 for k, b in [("preparation", {}), ("planning", {"planned_start": "2027-01-10 10:00", "planned_end": "2027-01-10 11:00"}), ("team_designation", {"team_id": t1}), ("departure", {"departure_confirmed": True}), ("arrival", {"arrival_status": "On site", "arrived_at": "2027-01-10 10:30", "area_secured": True}), ("diagnosis", {})]:
     call("POST", f"/work-orders/{wo2}/steps/{k}", OP, json=b)
-check("transition outside configured rules refused", call("POST", f"/work-orders/{wo2}/steps/blockage", OP, json={"blocked": True, "status": "WaitingResource"}).status_code == 409)
-check("allowed transition accepted", call("POST", f"/work-orders/{wo2}/steps/blockage", OP, json={"blocked": True, "status": "Blocked"}).status_code == 201)
+check("transition outside configured rules refused", call("POST", f"/work-orders/{wo2}/steps/blockage", OP, json={"blocked": True, "status": "WaitingResource", "reason": "Awaiting Materials"}).status_code == 409)
+check("allowed transition accepted", call("POST", f"/work-orders/{wo2}/steps/blockage", OP, json={"blocked": True, "status": "Blocked", "reason": "Awaiting Materials"}).status_code == 201)
 setv("intervention.transitions", {})
 
 # ---- Notifications (provisional rules)

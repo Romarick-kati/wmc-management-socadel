@@ -7,6 +7,8 @@ export interface FieldDef {
   options?: { value: string; label: string }[]; // label = dictionary key
   labelKey?: string; // overrides f.<name>
   wide?: boolean;
+  /** Shown and sent only when another field has this value (for example the blockage details need "Yes"). */
+  when?: { name: string; equals: boolean | string };
 }
 export interface StepDef {
   key: string;
@@ -18,7 +20,7 @@ export interface StepDef {
 }
 
 const opt = (prefix: string, values: string[]) => values.map((v) => ({ value: v, label: `${prefix}.${v}` }));
-export const CHANNELS = ['phone', 'sms', 'whatsapp', 'email', 'radio', 'internal_app', 'ticketing_tool', 'customer_request', 'agent_report', 'other'];
+export const CHANNELS = ['phone', 'sms', 'whatsapp', 'email', 'radio', 'internal_app', 'customer_request', 'agent_report', 'other'];
 export const SOURCES = ['customer', 'contact_center', 'ccr', 'exploitation', 'field_team', 'scada', 'agent', 'other'];
 export const PRIORITIES = ['P0', 'P1', 'P2', 'P3'];
 export const INCIDENT_STATUSES = ['New', 'Assigned', 'InProgress', 'Resolved', 'Closed', 'OnHold'];
@@ -69,7 +71,7 @@ export const STEPS: Record<string, StepDef> = {
   departure: { key: 'departure', no: '13', scope: 'work_order', requires: ['team_designation'], phase: 4, fields: [ { name: 'departure_confirmation', type: 'text' }, { name: 'materials_check', type: 'text' },
     B('departure_confirmed', { req: true }), B('materials_checked'), DT('eta'),
   ] },
-  arrival: { key: 'arrival', no: '14', scope: 'work_order', requires: ['departure'], phase: 4, fields: [ { name: 'arrival_status', type: 'text', req: true }, { name: 'site_safety', type: 'text' }, { name: 'contact_status', type: 'text' },
+  arrival: { key: 'arrival', no: '14', scope: 'work_order', requires: ['departure'], phase: 4, fields: [ { name: 'arrival_status', type: 'text' }, { name: 'site_safety', type: 'text' }, { name: 'contact_status', type: 'text' },
     DT('arrived_at', { req: true }), B('area_secured'), T('contact_person', { type: 'text' }),
   ] },
   diagnosis: { key: 'diagnosis', no: '15', scope: 'work_order', requires: ['arrival'], phase: 4, fields: [ { name: 'diagnosis_result', type: 'text' },
@@ -77,8 +79,8 @@ export const STEPS: Record<string, StepDef> = {
   ] },
   blockage: { key: 'blockage', no: '16', scope: 'work_order', requires: ['diagnosis'], phase: 4, fields: [
     B('blocked', { req: true }),
-    { name: 'status', type: 'select', labelKey: 'f.blockage_status', options: opt('iv', ['Blocked', 'WaitingResource', 'WaitingConsignation', 'WaitingAuthorisation']) },
-    T('reason'), T('responsible', { type: 'text' }), T('expected_action'), T('delay', { type: 'text' }), T('escalation'),
+    { name: 'status', type: 'select', labelKey: 'f.blockage_status', when: { name: 'blocked', equals: true }, req: true, options: opt('iv', ['Blocked', 'WaitingResource', 'WaitingConsignation', 'WaitingAuthorisation']) },
+    T('reason', { when: { name: 'blocked', equals: true }, req: true }), T('responsible', { type: 'text', when: { name: 'blocked', equals: true } }), T('expected_action', { when: { name: 'blocked', equals: true } }), T('delay', { type: 'text', when: { name: 'blocked', equals: true } }), T('escalation', { when: { name: 'blocked', equals: true } }),
   ] },
   blockage_resolved: { key: 'blockage_resolved', no: '16a', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [T('resolution_notes')] },
   execution: { key: 'execution', no: '17', scope: 'work_order', requires: ['blockage'], phase: 4, fields: [ { name: 'authorisation_status', type: 'text' },
@@ -94,7 +96,7 @@ export const STEPS: Record<string, StepDef> = {
     T('work_summary', { req: true }), DT('actual_start'), DT('actual_end'), T('attachments_note'), B('team_signature'),
   ] },
   wmc_validation: { key: 'wmc_validation', no: '21', scope: 'work_order', requires: ['field_report'], phase: 5, fields: [
-    { name: 'decision', type: 'text', req: true }, T('comments', { req: true }),
+    { name: 'decision', type: 'select', req: true, options: opt('dec', ['Approved', 'Requires Correction']) }, T('comments', { req: true }),
   ] },
   network_decision: { key: 'network_decision', no: '22', scope: 'work_order', requires: ['wmc_validation'], phase: 5, fields: [
     B('network_modified', { req: true }), T('comment'),
@@ -103,9 +105,7 @@ export const STEPS: Record<string, StepDef> = {
     T('location'), T('assets'), { name: 'modified_data', type: 'text', req: true }, T('evidence_notes'), B('sheet_validated', { req: true }),
   ] },
   reference_update: { key: 'reference_update', no: '24', scope: 'work_order', requires: ['gtr_sheet'], phase: 5, fields: [
-    { name: 'sig_status', type: 'select', req: true, options: opt('refst', ['Not updated', 'Updated', 'Not applicable']) },
-    { name: 'scada_status', type: 'select', req: true, options: opt('refst', ['Not updated', 'Updated', 'Not applicable']) },
-    { name: 'dao_status', type: 'select', req: true, options: opt('refst', ['Not updated', 'Updated', 'Not applicable']) },
+    B('sig_updated'), B('scada_updated'), B('dao_updated'),
     B('quality_checked', { req: true }), T('comments'),
   ] },
   wo_closure: { key: 'wo_closure', no: '25', scope: 'work_order', requires: ['wmc_validation'], phase: 5, fields: [
@@ -148,6 +148,7 @@ export const OFFICIAL_STEPS: { no: string; phase: 1 | 2 | 3 | 4 | 5; actor: stri
   { no: '14', phase: 4, actor: 'field', where: '/interventions' },
   { no: '15', phase: 4, actor: 'field', where: '/interventions' },
   { no: '16', phase: 4, actor: 'field', where: '/interventions' },
+  { no: '16a', phase: 4, actor: 'field', where: '/interventions' },
   { no: '17', phase: 4, actor: 'field', where: '/interventions' },
   { no: '18', phase: 4, actor: 'field', where: '/interventions' },
   { no: '19', phase: 4, actor: 'field', where: '/interventions' },

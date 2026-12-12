@@ -21,7 +21,7 @@ def wo_to_execution():
         post(f"/work-orders/{wo}/steps/{s}", b)
     return wo
 wo = wo_to_execution()
-post(f"/work-orders/{wo}/steps/blockage", {"blocked": True, "reason": "Awaiting Materials"})
+post(f"/work-orders/{wo}/steps/blockage", {"blocked": True, "status": "Blocked", "reason": "Awaiting Materials"})
 r = post(f"/work-orders/{wo}/steps/execution", {"work_done": "x"})
 check("blockage Yes: execution is held", r.status_code == 409, r.status_code)
 r = post(f"/work-orders/{wo}/steps/blockage_resolved", {})

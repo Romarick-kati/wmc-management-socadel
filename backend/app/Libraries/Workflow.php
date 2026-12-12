@@ -13,7 +13,7 @@ class Workflow
 {
     // Step 1 document: phone call, SMS, WhatsApp, e-mail, radio, internal application, customer request, agent report, other authorised channel.
     // Workflow chart also shows a ticketing tool.
-    public const CHANNELS   = ['phone', 'sms', 'whatsapp', 'email', 'radio', 'internal_app', 'ticketing_tool', 'customer_request', 'agent_report', 'other'];
+    public const CHANNELS   = ['phone', 'sms', 'whatsapp', 'email', 'radio', 'internal_app', 'customer_request', 'agent_report', 'other'];
     public const SOURCES    = ['customer', 'contact_center', 'ccr', 'exploitation', 'field_team', 'scada', 'agent', 'other'];
     public const PRIORITIES = ['P0', 'P1', 'P2', 'P3'];
     /** Indicative client-impact bands (priority presentation, rule 6): the count is never the only criterion. */
@@ -33,15 +33,12 @@ class Workflow
     public const ROLES = ['administrator', 'wmc_supervisor', 'wmc_operator', 'network_reference_manager', 'team_leader', 'field_technician'];
     // Step 23 (references named in the workflow)
     /**
-     * A recorded value that refuses or returns the work (process document). While it is open, only the listed
+     * A recorded value that returns the work (process document, step 21). While it is open, only the listed
      * steps can be recorded: the work cannot move forward. A rejection needs a comment.
      */
     public const REJECTION_RULES = [
-        ['step' => 'wmc_validation', 'field' => 'decision', 'values' => ['Rejected', 'Requires Correction'], 'resolvers' => ['field_report', 'wmc_validation'], 'status' => 'InProgress'],
-        ['step' => 'planning', 'field' => 'permits_authorisations', 'values' => ['Rejected'], 'resolvers' => ['planning'], 'status' => 'OnHold'],
-        ['step' => 'execution', 'field' => 'authorisation_status', 'values' => ['Rejected'], 'resolvers' => ['execution'], 'status' => 'OnHold'],
-        ['step' => 'execution', 'field' => 'tests_checks', 'values' => ['Failed'], 'resolvers' => ['execution'], 'status' => 'InProgress'],
-        ['step' => 'field_report', 'field' => 'report_status', 'values' => ['Returned for Correction'], 'resolvers' => ['field_report'], 'status' => 'InProgress'],
+        // Step 21 (document): "Demande de complément" returns the work for additional information.
+        ['step' => 'wmc_validation', 'field' => 'decision', 'values' => ['Requires Correction'], 'resolvers' => ['field_report', 'wmc_validation'], 'status' => 'InProgress'],
     ];
 
     /** Pairs of times that must be in order: the end is after the start, on the same day or another day. */
@@ -189,7 +186,7 @@ class Workflow
                 'eta'                 => ['t' => 'dt'],
             ]],
             'arrival' => ['no' => '14', 'scope' => 'work_order', 'requires' => ['departure'], 'fields' => [
-                'arrival_status' => ['t' => 'text', 'req' => true],
+                'arrival_status' => ['t' => 'text'],
                 'site_safety' => ['t' => 'text'],
                 'contact_status' => ['t' => 'text'],
 
@@ -249,7 +246,7 @@ class Workflow
             ]],
             // ---- Phase 5 : validate, update and close
             'wmc_validation' => ['no' => '21', 'scope' => 'work_order', 'requires' => ['field_report'], 'fields' => [
-                'decision' => ['t' => 'enum', 'in' => ['Pending Review', 'Approved', 'Rejected', 'Requires Correction'], 'req' => true],
+                'decision' => ['t' => 'enum', 'in' => ['Approved', 'Requires Correction'], 'req' => true],
                 'comments' => ['t' => 'text'],
             ]],
             // Step 22: was the network modified? "Yes" creates the network task (step 23); "No" goes to closure (step 25).
@@ -267,9 +264,9 @@ class Workflow
             ]],
             // Step 24: update of the reference systems SIG, SCADA and Carto/DAO, with a quality check.
             'reference_update' => ['no' => '24', 'scope' => 'work_order', 'requires' => ['gtr_sheet'], 'fields' => [
-                'sig_status' => ['t' => 'enum', 'in' => ['Not updated', 'Updated', 'Not applicable'], 'req' => true],
-                'scada_status' => ['t' => 'enum', 'in' => ['Not updated', 'Updated', 'Not applicable'], 'req' => true],
-                'dao_status' => ['t' => 'enum', 'in' => ['Not updated', 'Updated', 'Not applicable'], 'req' => true],
+                'sig_updated' => ['t' => 'bool'],
+                'scada_updated' => ['t' => 'bool'],
+                'dao_updated' => ['t' => 'bool'],
                 'quality_checked' => ['t' => 'bool', 'req' => true],
                 'comments' => ['t' => 'text'],
             ]],

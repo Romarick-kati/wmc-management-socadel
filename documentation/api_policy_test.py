@@ -36,7 +36,7 @@ check("the new work-order type is accepted", wo > 0, wo)
 tm = requests.post(B + "/field-teams", json={"name": "TPOL " + SFX, "leader_name": "L"}, headers=H).json()["team"]["id"]
 for s, b in [("preparation", {"competencies_checked": True}), ("planning", {"planned_start": "2026-12-03T08:00:00Z", "planned_end": "2026-12-03T12:00:00Z"}), ("team_designation", {"team_id": tm}), ("monitoring", {"follow_up": "RAS"}), ("ccr", {"consignation_required": False}), ("departure", {"departure_confirmed": True}), ("arrival", {"arrival_status": "On site", "arrived_at": "2026-12-08 09:00", "area_secured": True}), ("diagnosis", {"fault_location": "Pole"})]:
     requests.post(B + f"/work-orders/{wo}/steps/{s}", json=b, headers=H)
-r = requests.post(B + f"/work-orders/{wo}/steps/blockage", json={"blocked": True, "reason": "Awaiting Materials"}, headers=H)
+r = requests.post(B + f"/work-orders/{wo}/steps/blockage", json={"blocked": True, "status": "Blocked", "reason": "Awaiting Materials"}, headers=H)
 check("blockage recorded", r.status_code == 201, r.text[:120])
 st = requests.get(B + f"/work-orders/{wo}", headers=H).json()["work_order"]["status"]
 check("a blockage puts the work order on hold", st == "OnHold", st)

@@ -23,6 +23,7 @@ function toDraft(row: SettingRow): Draft {
       if (row.type === 'list') return ((v as string[]) ?? []).join('\n');
       if (row.type === 'bool') return Boolean(v);
       if (row.type === 'int') return Number(v);
+      if (row.type === 'text') return String(v ?? '');
       return '';
   }
 }

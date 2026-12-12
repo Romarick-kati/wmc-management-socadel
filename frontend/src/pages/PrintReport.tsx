@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import type { Attachment, Incident, IncidentDetail, NetworkTask, WfEvent, WorkOrder } from '../lib/types';
 import { useI18n } from '../i18n';
 import { Spinner } from '../components/ui';
+import { kindKey } from '../lib/files';
 
 /**
  * Printable professional report (use the browser's "Save as PDF").
@@ -123,7 +124,7 @@ export default function PrintReport({ kind }: { kind: 'incident' | 'work-order' 
       <section className="mt-5">
         <h2 className="mb-2 border-l-4 border-socadel-yellow pl-2 text-sm font-bold uppercase text-socadel-navy">{t('print.attachments')}</h2>
         {data.attachments.length === 0 ? <p className="text-sm text-slate-500">—</p> : (
-          <ul className="text-sm">{data.attachments.map((a) => <li key={a.id}>{a.original_name} · {t(`att.${a.category}`)} · {fmtDate(a.created_at)}</li>)}</ul>
+          <ul className="text-sm">{data.attachments.map((a) => <li key={a.id}>{a.original_name} · {t(kindKey(a))} · {fmtDate(a.created_at)}</li>)}</ul>
         )}
       </section>
 

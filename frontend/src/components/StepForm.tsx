@@ -72,7 +72,7 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
     e.preventDefault();
     setBusy(true); setErrors({}); setMsg(null);
     const payload: Record<string, unknown> = {};
-    step.fields.forEach((f) => {
+    shownFields.forEach((f) => {
       const v = vals[f.name];
       if (v === '' || v === undefined) return;
       payload[f.name] = f.type === 'dt' && typeof v === 'string' ? localInputToIso(v) : v;
@@ -96,6 +96,8 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
   }
 
   const set = (n: string, v: unknown) => setVals((p) => ({ ...p, [n]: v }));
+  // a field with a condition is shown and sent only when its condition holds
+  const shownFields = step.fields.filter((f) => !f.when || vals[f.when.name] === f.when.equals);
   const err = (f: FieldDef) => errors[f.name] && <p className="mt-1 text-xs text-red-600">{errors[f.name] === 'required' ? t('c.required') : errors[f.name] === 'before_start' ? t('time.endBeforeStart') : errors[f.name] === 'before_previous' ? t('time.beforePrevious') : t('c.invalid')}</p>;
 
     const tone = outcome ? outcome.tone : last ? 'emerald' : null;
@@ -143,14 +145,14 @@ export default function StepForm({ step, endpoint, events, missing = [], dynamic
             <>
               {step.key === 'priority' && <Notice tone="blue" icon="fa-circle-info">{t('q.priority.note')}</Notice>}
               <div className="grid gap-4 sm:grid-cols-2">
-                {step.fields.map((f) => {
+                {shownFields.map((f) => {
                   const wide = f.type === 'area' || f.wide;
                   // no option list configured yet (e.g. assessment levels): free text instead of an empty dropdown
                   if (f.type === 'select' && f.name === 'level' && optionsOf(f).length === 0) {
                     return (
                       <div key={f.name} className={wide ? 'sm:col-span-2' : ''}>
                         <label className="label">{label(f)}</label>
-                        <ChoiceField label={label(f)} options={optionsOf(f).map((o) => o.label)} value={String(vals[f.name] ?? '')} onChange={(v) => set(f.name, v)} />
+                        <input className="input" placeholder={exOf(f.name)} value={String(vals[f.name] ?? '')} onChange={(e) => set(f.name, e.target.value)} />
                       </div>
                     );
                   }

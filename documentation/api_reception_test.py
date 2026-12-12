@@ -11,12 +11,12 @@ OP, AD = login("operateur"), login("admin")
 H = lambda t: {"Authorization": f"Bearer {t}"}
 requests.put(B + "/settings/assessment.safety_levels", json={"value": []}, headers=H(AD))
 
-CHANNELS = ["phone", "sms", "whatsapp", "email", "radio", "internal_app", "ticketing_tool", "customer_request", "agent_report", "other"]
-r = requests.post(B + "/incidents", json={"channel": "ticketing_tool", "source": "contact_center", "location": "Akwa " + SFX}, headers=H(OP))
-check("ticketing tool channel accepted", r.status_code == 201, r.text[:200])
+CHANNELS = ["phone", "sms", "whatsapp", "email", "radio", "internal_app", "internal_app", "customer_request", "agent_report", "other"]
+r = requests.post(B + "/incidents", json={"channel": "internal_app", "source": "contact_center", "location": "Akwa " + SFX}, headers=H(OP))
+check("internal application channel accepted", r.status_code == 201, r.text[:200])
 inc = r.json()["incident_id"]
 d = requests.get(B + f"/incidents/{inc}", headers=H(OP)).json()["incident"]
-check("channel stored", d["channel"] == "ticketing_tool", d)
+check("channel stored", d["channel"] == "internal_app", d)
 check("channel details are no longer asked", d.get("channel_detail") in (None, ""))
 check("phone call without the caller number is refused", requests.post(B + "/incidents", json={"channel": "phone"}, headers=H(OP)).status_code == 422)
 check("phone call with the caller number is accepted", requests.post(B + "/incidents", json={"channel": "phone", "reporter_phone": "6 99 00 11 22"}, headers=H(OP)).status_code == 201)
@@ -35,7 +35,7 @@ check("attachment listed with uploader", any(a["original_name"] == "poteau.png" 
 
 # Statistics and export
 st = requests.get(B + "/stats", headers=H(OP)).json()["incidents"]["by_channel"]
-check("statistics count the ticketing channel", st.get("ticketing_tool", 0) >= 1, st)
+check("statistics count the internal application channel", st.get("internal_app", 0) >= 1, st)
 csv = requests.get(B + "/export/incidents.csv", headers=H(login("superviseur"))).content.decode("utf-8-sig")
 check("export has the channel column and no channel detail", "Canal" in csv.splitlines()[0] and "Précision" not in csv.splitlines()[0])
 print(f"\n{ok} passed, {fail} failed"); sys.exit(1 if fail else 0)

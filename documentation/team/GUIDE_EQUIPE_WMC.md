@@ -213,6 +213,8 @@ hash, so it cannot be read, and it must never be typed into the table.
 **To add a user today:** add the account to the list in `UserSeeder.php`, then run `php spark db:seed UserSeeder` in
 `backend/`. The seeder skips an email that already exists. A user administration screen is planned.
 
+**Calculations.** The indicators, the travel and the feedback step are explained in `documentation/team/CALCULS_ET_UTILISATEURS.md`.
+
 **Delegation.** The administrator can let another role perform a step (Settings, responsibilities). A profile without the
 right can send an access request, and the administrator approves or refuses it.
 

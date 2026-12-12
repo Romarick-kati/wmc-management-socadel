@@ -26,7 +26,7 @@ def events(tok, inc_id):
 def sign_in(pg, email):
     pg.goto(f"{WEB}/"); pg.wait_for_selector("input[type=email]", timeout=15000)
     pg.fill("input[type=email]", email); pg.fill("input[type=password]", PASSWORD)
-    pg.click("button.btn-primary"); pg.wait_for_timeout(2500)
+    pg.click("button.btn-primary"); pg.wait_for_timeout(2500); pg.locator('button:has-text("FR")').first.click() if pg.locator('button:has-text("FR")').count() else None; pg.wait_for_timeout(300)
     pg.evaluate("() => localStorage.setItem('wmc.lang','fr')"); pg.reload(); pg.wait_for_timeout(1500)
 
 def png(path):
@@ -59,6 +59,14 @@ with sync_playwright() as p:
     evs, d = events(op, inc_id)
     check("registration recorded with status New", d["incident"]["status"] == "New", d["incident"].get("status"))
 
+    # the incident must be rated and oriented before a work order can be created on it (process steps 2 to 5)
+    number = events(op, inc_id)[1]["incident"]["incident_number"]
+    for st, body in [("safety", {"level": "Level 2 — Low", "danger_people": "No Known Danger"}),
+                     ("impact", {"level": "Level 2 — Low", "customers_affected": 5, "customers_band": "Faible"}), ("priority", {"priority": "P2"})]:
+        requests.post(f"{API}/incidents/{inc_id}/steps/{st}", json=body, headers={"Authorization": f"Bearer {op}"})
+    unit = requests.post(f"{API}/units", json={"name": "Smoke unit " + SFX}, headers={"Authorization": f"Bearer {op}"}).json()["unit"]["id"]
+    requests.post(f"{API}/incidents/{inc_id}/steps/orient", json={"target_unit_id": unit}, headers={"Authorization": f"Bearer {op}"})
+
     # 2. qualification in the process view
     pg.wait_for_selector("text=Traitement", timeout=10000); pg.click('button:has-text("Traitement")'); pg.wait_for_timeout(800)
     pg.click('aside button:has-text("Qualification de l’incident")'); pg.wait_for_timeout(700)
@@ -77,17 +85,22 @@ with sync_playwright() as p:
 
     # 4. work order created inside the process
     pg.reload(); pg.wait_for_timeout(1200); pg.click('button:has-text("Traitement")'); pg.wait_for_timeout(600)
-    pg.click('aside button:has-text("Ordres de travail")'); pg.wait_for_timeout(700)
-    wo_form = pg.locator("section form").filter(has=pg.locator("textarea")).filter(has=pg.locator("select")).first
-    wo_form.locator("select").first.select_option("Repair")
+    pg.locator('a:has-text("Ordres de travail")').first.click(); pg.wait_for_timeout(700)
+    pg.locator('a:has-text("Nouvel ordre de travail")').first.click(); pg.wait_for_timeout(900)
+    pg.locator(f'button:has-text("{number}")').first.click(); pg.wait_for_timeout(900)  # step 1: choose the open incident
+    wo_form = pg.locator("form").filter(has=pg.locator("textarea")).first
+    wo_form.locator("input").first.fill("Repair")  # the intervention type is free text (document: \"Préciser le type d'intervention\")
     wo_form.locator("textarea").first.fill("Replace pole " + SFX)
     wo_form.locator("button.btn-primary").first.click(); pg.wait_for_timeout(1500)
     _, d = events(op, inc_id)
     check("work order created from the process", len(d.get("work_orders", [])) >= 1, d.get("work_orders"))
 
-    # 5. attachments: two photos selected at once, both listed
-    pg.click('button:has-text("Pièces jointes")'); pg.wait_for_timeout(700)
-    pg.locator("input[type=file]").first.set_input_files(["/tmp/smoke_a.png", "/tmp/smoke_b.png"]); pg.wait_for_timeout(2500)
+    # 5. attachments: two photos selected at once, both listed (the field report of the work order holds the upload)
+    wo_id = d["work_orders"][0]["id"]
+    pg.goto(f"{WEB}/work-orders/{wo_id}"); pg.wait_for_timeout(2500)
+    card = pg.locator("#step-field_report")
+    card.locator("button").first.click(); pg.wait_for_timeout(900)
+    card.locator("input[type=file]").first.set_input_files(["/tmp/smoke_a.png", "/tmp/smoke_b.png"]); pg.wait_for_timeout(2500)
     att = requests.get(f"{API}/incidents/{inc_id}/attachments", headers={"Authorization": f"Bearer {op}"}).json()["data"]
     check("two photos uploaded and listed", len(att) >= 2, att)
 

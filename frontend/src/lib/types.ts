@@ -77,6 +77,6 @@ export interface Notification {
 }
 
 export interface SettingRow {
-  key: string; type: 'bool' | 'int' | 'list' | 'json'; status: 'confirmed' | 'provisional' | 'unresolved'; group: string;
+  key: string; type: 'bool' | 'int' | 'list' | 'json' | 'text'; status: 'confirmed' | 'provisional' | 'unresolved'; group: string;
   source: string; value: unknown; default: unknown; customised: boolean; updated_at: string | null;
 }
